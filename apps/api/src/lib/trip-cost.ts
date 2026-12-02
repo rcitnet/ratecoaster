@@ -10,6 +10,7 @@ import {
 import {
   DESTINATION_AIRPORTS,
   APH_EPIC_TICKET_SLUG,
+  UOAP_EPIC_START_DATE,
   type DestinationSlug,
   type RateCode,
   type TripCostDay,
@@ -40,6 +41,8 @@ export interface TripCostInput {
   nights: number;
   parkDays: number;
   rateCode: RateCode;
+  /** True when the Pass Member holds a 3-Park or 4-Park pass that includes Epic Universe. */
+  passIncludesEpic?: boolean;
   propertySlug?: string;
   parkToPark: boolean;
   from: string;
@@ -257,8 +260,15 @@ export async function computeTripCosts(
         ticketByDate.set(date, adultCents * input.adults + childCents * input.children);
       }
 
-      if (ticketByDate.size === 0) notes.push("No ticket prices collected yet.");
+      if (ticketByDate.size === 0 && !(input.rateCode === "APH" && input.passIncludesEpic)) {
+        notes.push("No ticket prices collected yet.");
+      }
     }
+  }
+  if (input.rateCode === "APH" && input.passIncludesEpic) {
+    notes.push(
+      "Epic Universe Annual Pass coverage applies to visits starting January 4, 2027 ($0 added for admission from that date; advance reservations required, max 2 active)."
+    );
   }
 
   /* ---------- flights ---------- */
@@ -394,11 +404,19 @@ export function combineTripDays(
     } else {
       const firstParkDay =
         input.parkDays >= input.nights ? startDate : addDays(startDate, 1);
-      const found = ticketByDate.get(firstParkDay);
-      if (found === undefined) missing.push("tickets");
-      else {
-        ticketsCents = found;
-        noteOldest(oldestTicketObservedAt);
+      if (
+        input.rateCode === "APH" &&
+        input.passIncludesEpic &&
+        firstParkDay >= UOAP_EPIC_START_DATE
+      ) {
+        ticketsCents = 0;
+      } else {
+        const found = ticketByDate.get(firstParkDay);
+        if (found === undefined) missing.push("tickets");
+        else {
+          ticketsCents = found;
+          noteOldest(oldestTicketObservedAt);
+        }
       }
     }
 

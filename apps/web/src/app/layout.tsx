@@ -80,6 +80,7 @@ const NAV = [
   { href: "/plan", label: "Trip planner" },
   { href: "/hotels", label: "Hotels" },
   { href: "/tickets", label: "Tickets" },
+  { href: "/annual-passes", label: "Passes" },
   { href: "/express-pass", label: "Express Pass" },
   { href: "/waits", label: "Wait times" },
   { href: "/crowd-calendar", label: "Crowd calendar" },
@@ -176,6 +177,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <a href="/hotels">Hotel rates</a>
                   <br />
                   <a href="/tickets">Ticket prices</a>
+                  <br />
+                  <a href="/annual-passes">Annual passes</a>
                   <br />
                   <a href="/express-pass">Express Pass</a>
                   <br />

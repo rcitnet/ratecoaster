@@ -10,7 +10,13 @@ import {
   THEMEPARKS_WIKI_ATTRIBUTION,
 } from "./collectors/waits/providers.js";
 import { addDays, daysBetween, dayOfWeek, todayInTimezone } from "./collectors/framework/dates.js";
-import { eligibleTicketRows, recommendTicket, type TicketQuoteRow } from "./routes/trips.js";
+import {
+  completeTripTotal,
+  eligibleTicketRows,
+  passCoversEpicOnDate,
+  recommendTicket,
+  type TicketQuoteRow,
+} from "./routes/trips.js";
 import { buildCrowdCalendar, crowdDateWindow } from "./lib/crowds.js";
 
 /**
@@ -474,13 +480,25 @@ demoApp.get("/v1/trips/quote", (c) => {
       totalCents: Math.round(adultTotal * 0.95),
     });
   }
-  const ticket = recommendTicket(
-    eligibleTicketRows(ticketRows, query.rateCode),
-    tripDays,
-    query.adults,
-    query.children,
+  const ticketCoveredByPass = passCoversEpicOnDate(
+    query.rateCode,
+    query.passIncludesEpic,
     query.checkIn
   );
+  const ticket = ticketCoveredByPass
+    ? null
+    : recommendTicket(
+        eligibleTicketRows(
+          ticketRows,
+          query.rateCode,
+          query.passIncludesEpic,
+          query.checkIn
+        ),
+        tripDays,
+        query.adults,
+        query.children,
+        query.checkIn
+      );
   const hotel = hotels[0] ?? null;
   const partySize = query.adults + query.children;
   const flight = query.origin
@@ -502,10 +520,21 @@ demoApp.get("/v1/trips/quote", (c) => {
         bookingUrl: null,
       }
     : null;
-  const combinedTotalCents =
-    hotel && ticket && (!query.origin || flight)
-      ? hotel.subtotalCents + ticket.subtotalCents + (flight?.subtotalCents ?? 0)
-      : null;
+  const combinedTotalCents = completeTripTotal({
+    hotelCents: hotel?.subtotalCents ?? null,
+    ticketCents: ticket?.subtotalCents ?? null,
+    ticketRequired: !ticketCoveredByPass,
+    flightRequested: Boolean(query.origin),
+    flightCents: flight?.subtotalCents ?? null,
+  });
+
+  const ticketAssumption = ticketCoveredByPass
+    ? "Your Epic Universe-inclusive Annual Pass covers Universal Studios Florida, Islands of Adventure, and Epic Universe admission ($0 added for tickets). Advance Epic Universe reservations are required (up to 2 active at a time) and tier blockouts still apply."
+    : query.rateCode === "APH" && query.passIncludesEpic
+      ? "Epic Universe Annual Pass visits begin January 4, 2027, so this pre-launch estimate still adds one separately ticketed Epic Universe day."
+      : query.rateCode === "APH"
+        ? "Pass Member estimates for 2-Park or Volcano Bay passes add one separately ticketed Epic Universe day; Universal Studios Florida and Islands of Adventure are assumed to be covered by your pass."
+        : "Ticket estimates assume the first park day is check-in day and favor the widest park access for the closest available duration.";
 
   return c.json(
     TripQuote.parse({
@@ -518,6 +547,8 @@ demoApp.get("/v1/trips/quote", (c) => {
       children: query.children,
       origin: query.origin ?? null,
       rateCode: query.rateCode,
+      passIncludesEpic: query.passIncludesEpic,
+      ticketCoveredByPass,
       hotel,
       hotelAlternatives: hotels.slice(1, 7),
       ticket,
@@ -525,9 +556,7 @@ demoApp.get("/v1/trips/quote", (c) => {
       combinedTotalCents,
       assumptions: [
         "Hotel estimates use one room type for the entire stay and the tracked two-adult occupancy, multiplied by the number of rooms.",
-        query.rateCode === "APH"
-          ? "Annual Passholder estimates add only one day of Epic Universe admission; eligible admission at the other parks is assumed to be covered by the Annual Pass."
-          : "Ticket estimates assume the first park day is check-in day and favor the widest park access for the closest available duration.",
+        ticketAssumption,
         query.origin
           ? "Flight estimates use a sample cached round-trip fare multiplied by every traveler."
           : "Flights are excluded because no departure city was selected.",

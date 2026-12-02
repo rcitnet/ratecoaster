@@ -63,7 +63,16 @@ export default async function PlannerPage({
   const adults = sp.adults ?? "2";
   const children = sp.children ?? "0";
   const nights = sp.nights ?? "4";
-  const rateCode = sp.rateCode ?? "APH";
+  const passMode =
+    sp.passMode === "standard" || sp.passMode === "aph-2p" || sp.passMode === "aph-epic"
+      ? sp.passMode
+      : sp.rateCode === "STANDARD"
+        ? "standard"
+        : ["1", "true", "yes", "on"].includes((sp.passIncludesEpic ?? "").toLowerCase())
+          ? "aph-epic"
+          : "aph-2p";
+  const rateCode = passMode === "standard" ? "STANDARD" : "APH";
+  const passIncludesEpic = passMode === "aph-epic";
 
   const client = await getClient();
   const [me, result] = await Promise.all([
@@ -75,7 +84,8 @@ export default async function PlannerPage({
         adults: Number(adults),
         children: Number(children),
         nights: Number(nights),
-        rateCode: rateCode as "APH",
+        rateCode,
+        passIncludesEpic,
       }),
       EMPTY
     ),
@@ -129,11 +139,12 @@ export default async function PlannerPage({
 
           <label>
             <div className="tiny muted" style={{ fontWeight: 700, marginBottom: 6 }}>
-              RATE
+              RATE &amp; PASS ACCESS
             </div>
-            <select className="field" name="rateCode" defaultValue={rateCode}>
-              <option value="APH">Annual Passholder</option>
-              <option value="STANDARD">Standard (public)</option>
+            <select className="field" name="passMode" defaultValue={passMode}>
+              <option value="aph-2p">Pass Member — 2-Park / VB (+1-day Epic)</option>
+              <option value="aph-epic">Pass Member — Epic pass ($0 from Jan 4)</option>
+              <option value="standard">Standard (public)</option>
             </select>
           </label>
 
@@ -277,10 +288,18 @@ export default async function PlannerPage({
                     <tr>
                       <td>Tickets</td>
                       <td className="muted">
-                        {summary.parkDays}-day admission for {partySize}
-                        {/* Beside the line item, not stranded at the bottom of
-                            the page — this is the row they are pricing. */}
-                        <CompareButton linkKey="tickets-orlando" />
+                        {passIncludesEpic && best.components.ticketsCents === 0 ? (
+                          <>Covered by Epic-inclusive Annual Pass (advance reservation required)</>
+                        ) : (
+                          <>
+                            {rateCode === "APH"
+                              ? `1-day Epic Universe add-on for ${partySize}`
+                              : `${summary.parkDays}-day admission for ${partySize}`}
+                            {/* Beside the line item, not stranded at the bottom of
+                                the page — this is the row they are pricing. */}
+                            <CompareButton linkKey="tickets-orlando" />
+                          </>
+                        )}
                       </td>
                       <td className="num">{centsToDisplay(best.components.ticketsCents)}</td>
                     </tr>

@@ -4,8 +4,11 @@ import { TripQuoteQuery } from "@ratecoaster/shared";
 import {
   buildPlannerFlightEstimate,
   completeTripTotal,
+  eligibleTicketRows,
+  passCoversEpicOnDate,
   selectPlannerFare,
   type PlannerFareCandidate,
+  type TicketQuoteRow,
 } from "./trips.js";
 
 const OBSERVED = new Date("2026-09-01T12:00:00Z");
@@ -137,4 +140,40 @@ test("falls back to the median recent route fare when dates and lengths do not m
 
 test("returns no airfare estimate when the route has no recent observations", () => {
   assert.equal(selectPlannerFare([], "2026-10-01", 5), null);
+});
+
+test("Epic-inclusive Annual Pass covers tickets from January 4, 2027 onward", () => {
+  assert.equal(passCoversEpicOnDate("APH", true, "2027-01-04"), true);
+  assert.equal(passCoversEpicOnDate("APH", true, "2027-01-03"), false);
+  assert.equal(passCoversEpicOnDate("APH", false, "2027-02-10"), false);
+  assert.equal(passCoversEpicOnDate("STANDARD", true, "2027-02-10"), false);
+
+  const rows: TicketQuoteRow[] = [
+    {
+      productSlug: "uor-1-day-epic-universe",
+      productName: "1-Day Universal Epic Universe",
+      ticketDays: 1,
+      parkCount: 1,
+      guestCategory: "adult",
+      priceCents: 16_000,
+      totalCents: 16_000,
+    },
+  ];
+  assert.deepEqual(eligibleTicketRows(rows, "APH", true, "2027-01-04"), []);
+  assert.equal(eligibleTicketRows(rows, "APH", true, "2026-12-20").length, 1);
+
+  assert.equal(
+    completeTripTotal({
+      hotelCents: 80_000,
+      ticketCents: null,
+      ticketRequired: false,
+      flightRequested: false,
+      flightCents: null,
+    }),
+    80_000
+  );
+
+  const base = { checkIn: "2027-01-10", checkOut: "2027-01-14", rateCode: "APH" };
+  assert.equal(TripQuoteQuery.parse({ ...base, passIncludesEpic: "false" }).passIncludesEpic, false);
+  assert.equal(TripQuoteQuery.parse({ ...base, passIncludesEpic: "true" }).passIncludesEpic, true);
 });

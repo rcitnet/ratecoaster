@@ -229,3 +229,53 @@ test("reports the oldest observation feeding the total", () => {
   const [day] = combineTripDays(input({ to: "2026-11-01" }), t);
   assert.equal(day!.oldestObservedAt, older.toISOString());
 });
+
+test("Epic-inclusive APH pass zeros ticket cost starting January 4, 2027", () => {
+  const nights = new Map<string, number>([
+    ["2027-01-02", 20_000],
+    ["2027-01-03", 20_000],
+    ["2027-01-04", 20_000],
+    ["2027-01-05", 20_000],
+    ["2027-01-06", 20_000],
+    ["2027-01-07", 20_000],
+  ]);
+  const tickets = new Map<string, number>([["2027-01-03", 50_000]]);
+  const t = tables({
+    ratesByProperty: new Map([["prop-1", nights]]),
+    ticketByDate: tickets,
+    flightByDate: new Map(),
+  });
+
+  // Check-in 2027-01-02 -> firstParkDay is 2027-01-03 (before Epic pass launch): still prices ticket.
+  const [before] = combineTripDays(
+    input({
+      origin: undefined,
+      from: "2027-01-02",
+      to: "2027-01-02",
+      nights: 3,
+      parkDays: 2,
+      rateCode: "APH",
+      passIncludesEpic: true,
+    }),
+    t
+  );
+  assert.equal(before!.components.ticketsCents, 50_000);
+  assert.equal(before!.totalCents, 110_000);
+
+  // Check-in 2027-01-03 -> firstParkDay is 2027-01-04 (Epic pass live): $0 tickets even with empty ticket map.
+  const [after] = combineTripDays(
+    input({
+      origin: undefined,
+      from: "2027-01-03",
+      to: "2027-01-03",
+      nights: 3,
+      parkDays: 2,
+      rateCode: "APH",
+      passIncludesEpic: true,
+    }),
+    t
+  );
+  assert.equal(after!.components.ticketsCents, 0);
+  assert.deepEqual(after!.missing, []);
+  assert.equal(after!.totalCents, 60_000);
+});

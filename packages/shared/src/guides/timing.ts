@@ -8,7 +8,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       "Which weeks are reliably cheap, which are reliably expensive, what the tracked rates show month by month, and why the calendar beats any discount code.",
     category: "timing",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "The week you choose moves the total more than any promotion applied to a fixed week.",
       "Reliably cheaper: mid-January to early February, late April to mid-May, and late August through September.",
@@ -54,7 +54,7 @@ export const TIMING_GUIDES: GuideContent[] = [
         heading: "The 2026 and 2027 calendar",
         paragraphs: [
           "Events shift demand inside the seasonal pattern, and Universal publishes their dates well ahead. For the current cycle, Mardi Gras ran from February 7 to April 4, 2026. Halloween Horror Nights ran on select nights from August 28 to November 1, 2026. The holiday season, with the Grinch in Seuss Landing and Christmas in the Wizarding World, runs from November 14, 2026 to January 3, 2027.",
-          "One closure also matters for anyone travelling in the cooler months. Volcano Bay, the water park, closed for an extended refurbishment on October 26, 2026 and is scheduled to reopen on or before March 24, 2027. A winter or early spring trip in this cycle is a three-park trip, and the hotels beside Volcano Bay lose their walking-distance advantage for the duration.",
+          "One closure also matters for anyone travelling in the cooler months. Volcano Bay, the water park, closed for an extended refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027. A winter or early spring trip in this cycle is a three-park trip, and the hotels beside Volcano Bay lose their walking-distance advantage for the duration.",
         ],
       },
       {
@@ -318,12 +318,12 @@ export const TIMING_GUIDES: GuideContent[] = [
       "What RateCoaster's tracked hotel, ticket, and Express Pass observations show for December 2026 through March 2027 — where prices drop after New Year, how Volcano Bay's winter closure shifts hotel value, and when passholder rooms open up.",
     category: "timing",
     published: "2026-11-26",
-    updated: "2026-11-26",
+    updated: "2026-12-01",
     takeaways: [
       "The sharpest drop on the entire Universal Orlando calendar happens in the second week of January once holiday school breaks end.",
-      "Volcano Bay is closed for refurbishment through on or before March 24, 2027, reducing the location advantage of Cabana Bay and Aventura during winter trips.",
-      "Passholder (APH) discounts typically appear in waves 60 to 120 days ahead — late-January and February nights are the strongest winter window to watch right now.",
-      "Comparing the whole-trip total matters most in winter: cool mid-January weekdays pair lower hotel rates with lighter crowds and lower Express Pass pricing.",
+      "Volcano Bay is closed for refurbishment through on or before April 1, 2027, reducing the location advantage of Cabana Bay and Aventura during winter trips.",
+      "Pass Member (UOAP) access to Epic Universe opens January 4, 2027 with advance reservations (max 2 active), which may nudge January/February weekend demand at Epic higher than 2026.",
+      "Passholder (APH) hotel discounts typically appear in waves 60 to 120 days ahead — late-January and February nights remain the strongest winter window to watch right now.",
     ],
     live: "hotel-months",
     sections: [
@@ -372,14 +372,14 @@ export const TIMING_GUIDES: GuideContent[] = [
       {
         heading: "How Volcano Bay's closure changes winter hotel comparisons",
         paragraphs: [
-          "Volcano Bay closed for its extended seasonal refurbishment on October 26, 2026 and is scheduled to reopen on or before March 24, 2027. For winter travellers, that changes the relative value of two popular resorts: Cabana Bay Beach Resort and Universal Aventura Hotel normally command extra appeal because guests can walk straight to the water park.",
+          "Volcano Bay closed for its extended seasonal refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027. For winter travellers, that changes the relative value of two popular resorts: Cabana Bay Beach Resort and Universal Aventura Hotel normally command extra appeal because guests can walk straight to the water park.",
           "Without water-park access during winter, the decision between Endless Summer (Dockside and Surfside), Cabana Bay, Aventura, Terra Luna, and Stella Nova comes down much more cleanly to room price, bus or water-taxi convenience, and proximity to Epic Universe. Check the [hotel calendar](/hotels) across all Prime Value and Value resorts before assuming Cabana Bay is the default winter pick.",
         ],
       },
       {
         heading: "Epic Universe in its first full winter season",
         paragraphs: [
-          "With Epic Universe open through its first holiday and winter cycle, demand patterns across the resort are less lopsided toward Universal Studios Florida and Islands of Adventure than in earlier years. Guests staying at Helios Grand, Stella Nova, or Terra Luna are closest to Epic Universe, while Loews Portofino Bay, Hard Rock Hotel, and Loews Royal Pacific remain the only resorts whose rooms include Universal Express Unlimited at Universal Studios Florida and Islands of Adventure.",
+          "With Epic Universe open through its first holiday and winter cycle—and with Epic-inclusive Annual Pass Member visits launching January 4, 2027 under the new Bronze/Silver/Gold/Platinum lineup—demand patterns across the resort are shifting further toward Epic on winter weekends. Guests staying at Helios Grand, Stella Nova, or Terra Luna are closest to Epic Universe, while Loews Portofino Bay, Hard Rock Hotel, and Loews Royal Pacific remain the only resorts whose rooms include Universal Express Unlimited at Universal Studios Florida and Islands of Adventure.",
           "Before paying a winter premium for an Express-included Signature Collection hotel, run the math for your exact dates on the [Express Pass calendar](/express-pass). On quiet mid-January weekdays, standalone Express Pass prices drop dramatically — meaning a cheaper hotel plus selective Express (or no Express at all) often beats a Signature Collection room by several hundred dollars per night.",
         ],
       },

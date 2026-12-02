@@ -58,6 +58,15 @@ export default async function TicketsPage({
       </p>
       </PageIntro>
 
+      <div className="notice" style={{ marginBottom: 20 }}>
+        <b>Comparing Annual Passes with Epic Universe?</b> Universal renamed its four tiers to
+        Bronze, Silver, Gold and Platinum and added 3-Park and 4-Park Epic Universe passes (visits
+        from Jan 4, 2027).{" "}
+        <a href="/annual-passes" style={{ fontWeight: 700, textDecoration: "underline" }}>
+          Compare all Annual Pass prices &amp; break-even math →
+        </a>
+      </div>
+
       <div className="refresh-section-head"><div><h2>Find your ticket.</h2><p>Select a park ticket and guest age to compare the calendar.</p></div></div>
 
       <div className="chips">

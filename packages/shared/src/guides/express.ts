@@ -8,7 +8,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
       "What each Express product covers in 2026, which rides it no longer includes, when it pays for itself, and the cheaper ways to get the same result.",
     category: "express",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "Express buys time, not access. Its value is the queue you skip, so it is worth the most on the busiest days and close to nothing on the quietest.",
       "There are four products: Express (once per ride), Express Unlimited (original two parks only), a separate Epic Universe Express, and pay-per-ride Express Now.",
@@ -41,7 +41,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
           ],
         },
         after: [
-          "There is no Unlimited version at Epic Universe, and an Express pass for the original parks is not valid there. Volcano Bay has its own Express products, though the water park is closed for refurbishment until spring 2027.",
+          "There is no Unlimited version at Epic Universe, and an Express pass for the original parks is not valid there. Under Universal's December 2026 annual pass overhaul, Platinum Pass Members (formerly Premier) who hold an Epic-inclusive pass receive one-time Express per participating attraction after 4:00 PM at Epic Universe as well as USF and IOA during regular daytime hours. Volcano Bay has its own Express products, though the water park is closed for refurbishment until on or before April 1, 2027.",
           "Multi-day and multi-park combinations of these exist as well. When comparing them, always compare whole-pass totals for the same number of days. The [Express calendar](/express-pass) shows each product separately for that reason.",
         ],
       },
@@ -103,7 +103,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
       {
         question: "Is Express Pass valid at Epic Universe?",
         answer:
-          "Only the separate Epic Universe Express pass is valid there. It allows one use per participating ride. Express passes for the original parks and the hotel Express benefit do not work at Epic Universe.",
+          "Only the separate Epic Universe Express pass (and the Platinum Annual Pass's after-4:00 PM benefit on Epic-inclusive passes) is valid there. Both allow one use per participating ride. Express passes for the original parks and the hotel Express benefit do not work at Epic Universe.",
       },
       {
         question: "Does Express Pass include park admission?",
@@ -124,7 +124,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
       "A worked method for comparing the room premium at Portofino Bay, Hard Rock or Royal Pacific with the Express passes your party would otherwise buy.",
     category: "express",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "The room premium is paid once per night. Purchased Express is paid per person per day. Party size decides most cases.",
       "One hotel night covers two park days of Express, because the benefit runs from check-in day through check-out day.",
@@ -169,7 +169,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
           "The hotel benefit is narrower than the word Express suggests, and valuing it for days it does not cover is the commonest error.",
         ],
         bullets: [
-          "It covers Universal Studios Florida and Islands of Adventure. It does not cover Epic Universe, where Express is always a separate purchase, or Volcano Bay.",
+          "It covers Universal Studios Florida and Islands of Adventure. It does not cover Epic Universe—where Express is a separate purchase (or after-4:00 PM only with an Epic-inclusive Platinum Annual Pass)—or Volcano Bay.",
           "It does not cover Hagrid's Magical Creatures Motorbike Adventure, which left the Express programme on July 1, 2026.",
           "It does not include park admission. Everyone still needs a ticket.",
           "It is for registered guests in the room, up to the room's occupancy, for the nights booked.",

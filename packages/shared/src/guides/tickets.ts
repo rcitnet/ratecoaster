@@ -8,7 +8,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       "Why the same ticket changes price, how the 2026 rules for Epic Universe work, and how to match ticket length to the trip you are taking.",
     category: "tickets",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "Universal Orlando tickets are priced by the date of first use. The same ticket costs more on high-demand dates.",
       "The per-day cost falls steeply as days are added, most of all between one day and three.",
@@ -70,10 +70,10 @@ export const TICKET_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "Passholder trips need a different assumption",
+        heading: "Pass Member trips need a different assumption",
         paragraphs: [
-          "If someone in the party holds a Universal Orlando annual pass, their admission to Universal Studios Florida and Islands of Adventure is already covered on dates their tier allows. No pass tier includes Epic Universe as of late 2026, so a passholder buys Epic separately as a dated one-day ticket, at a passholder discount once the pass has been activated.",
-          "When the hotel search in the planner uses an Annual Passholder rate, it therefore does not attach a normal multi-park ticket. It assumes eligible admission is covered and considers only the separate Epic Universe day. Verify what your own pass includes on your dates, including any blockouts.",
+          "In December 2026 Universal Orlando overhauled its annual pass program, renaming the tiers to Bronze, Silver, Gold and Platinum and adding 3-Park and 4-Park configurations that include Epic Universe (with Pass Member Epic visits starting January 4, 2027, subject to advance reservations and a two-reservation cap).",
+          "If your party holds a 2-Park or Volcano Bay-only pass, admission to Universal Studios Florida and Islands of Adventure is covered on dates your tier allows and Epic Universe is still bought separately as a dated one-day ticket. If your party holds an Epic-inclusive pass, admission is covered across all three theme parks from January 4, 2027 onward—so the [trip planner](/plan) now lets you tell it whether your pass includes Epic Universe. Full tier pricing and break-even math live on the [Annual Passes page](/annual-passes) and in our [Epic Universe Annual Pass guide](/guides/universal-orlando-annual-pass-prices-epic-universe).",
         ],
       },
       {
@@ -106,7 +106,137 @@ export const TICKET_GUIDES: GuideContent[] = [
           "Generally yes. Prices are date-based and set in advance, and gate prices have typically been higher than online prices for the same ticket.",
       },
     ],
-    related: ["universal-orlando-park-to-park-tickets", "universal-trip-budget-checklist", "epic-universe-first-visit"],
+    related: [
+      "universal-orlando-annual-pass-prices-epic-universe",
+      "universal-orlando-park-to-park-tickets",
+      "epic-universe-first-visit",
+    ],
+  },
+  {
+    slug: "universal-orlando-annual-pass-prices-epic-universe",
+    title: "Universal Orlando Annual Passes with Epic Universe: prices, tiers and reservations",
+    summary:
+      "The December 2026 overhaul: Bronze, Silver, Gold and Platinum pricing for Florida and out-of-state guests, Epic Universe reservation rules, FlexPay changes, and when the Epic pass pays for itself.",
+    category: "tickets",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    takeaways: [
+      "Universal renamed Seasonal, Power, Preferred and Premier to Bronze, Silver, Gold and Platinum, raised 2-Park and Volcano Bay pass prices, and added 3-Park and 4-Park options that include Epic Universe.",
+      "Epic Universe pass visits start January 4, 2027 and require advance reservations on every tier, capped at two active reservations at a time.",
+      "FlexPay is no longer offered for new out-of-state pass purchases; only Florida Residents can finance new passes monthly.",
+      "At $120 to $250 extra on Bronze, Silver and Gold, visiting Epic Universe just twice in twelve months beats keeping a 2-Park pass and buying standalone Epic tickets.",
+    ],
+    live: "ticket-range",
+    sections: [
+      {
+        heading: "What changed in December 2026",
+        paragraphs: [
+          "After excluding Epic Universe from annual passes through its opening period, Universal Orlando restructured its pass program in December 2026. Passholders are now called Pass Members with digital passes in the Universal Orlando app, and the four legacy tier names were retired in favour of a precious-metal hierarchy: Seasonal became Bronze, Power became Silver, Preferred became Gold, and Premier became Platinum.",
+          "Every tier now comes in four park combinations: 2-Park (Universal Studios Florida and Islands of Adventure), 3-Park with Volcano Bay, 3-Park with Epic Universe, and 4-Park covering all four parks. There is no standalone Epic Universe annual pass.",
+        ],
+      },
+      {
+        heading: "New retail prices: non-Florida and Florida Resident",
+        paragraphs: [
+          "Base 2-Park and Volcano Bay passes rose across every tier ($25 to $60 for out-of-state buyers; $5 to $55 for Florida Residents). Adding Epic Universe costs an extra $150 to $370 for out-of-state buyers ($120 to $370 for Florida Residents) over the new 2-Park price. All figures below are pay-in-full adult prices before tax; you can model your own trip on the interactive [Annual Passes page](/annual-passes).",
+        ],
+        table: {
+          caption: "Non-Florida Resident pay-in-full pass prices (before tax)",
+          head: ["Tier (Former)", "2-Park (Old → New)", "3-Park w/ VB", "3-Park w/ Epic", "4-Park (All)"],
+          rows: [
+            ["Bronze (Seasonal)", "$424.99 → $449.99", "$509.99", "$599.99", "$659.99"],
+            ["Silver (Power)", "$474.99 → $509.99", "$579.99", "$699.99", "$769.99"],
+            ["Gold (Preferred)", "$629.99 → $669.99", "$739.99", "$919.99", "$989.99"],
+            ["Platinum (Premier)", "$904.99 → $949.99", "$1,074.99", "$1,319.99", "$1,444.99"],
+          ],
+        },
+        after: [
+          "Florida Residents pay $120 less than out-of-state guests across Silver, Gold and Platinum (and $120 to $150 less on Bronze), and retain access to monthly FlexPay.",
+        ],
+      },
+      {
+        heading: "Florida Resident prices and the FlexPay cutoff",
+        paragraphs: [
+          "Florida Resident pay-in-full prices before tax are listed below. For new purchases, Universal ended FlexPay for out-of-state buyers—non-Florida guests buying a new pass must now pay in full at checkout. Florida Residents still have FlexPay (a down payment followed by 11 monthly payments, with 3-Park Epic monthly installments around $28.32 on Bronze, $36.50 on Silver, $50.35 on Gold and $75.52 on Platinum).",
+        ],
+        table: {
+          caption: "Florida Resident pay-in-full pass prices (before tax)",
+          head: ["Tier (Former)", "2-Park (Old → New)", "3-Park w/ VB", "3-Park w/ Epic", "4-Park (All)"],
+          rows: [
+            ["Bronze (Seasonal)", "$324.99 → $329.99", "$389.99", "$449.99", "$509.99"],
+            ["Silver (Power)", "$374.99 → $389.99", "$459.99", "$579.99", "$649.99"],
+            ["Gold (Preferred)", "$529.99 → $549.99", "$619.99", "$799.99", "$869.99"],
+            ["Platinum (Premier)", "$789.99 → $829.99", "$954.99", "$1,199.99", "$1,324.99"],
+          ],
+        },
+      },
+      {
+        heading: "Epic Universe reservations, blockouts and start dates",
+        paragraphs: [
+          "Unlike Universal Studios Florida and Islands of Adventure, walking up to Epic Universe with an annual pass requires an advance park reservation on every tier—including Platinum and Gold. Reservations are first-come, first-served from a limited pass-member pool, and Pass Members can hold at most two active Epic Universe reservations at a time. Once you scan in or cancel a reservation, that slot opens back up.",
+          "The first eligible visit date for Pass Members at Epic Universe is January 4, 2027. December 2026 is not open to pass entry even if you upgrade earlier in the month.",
+        ],
+        bullets: [
+          "Platinum: no blockout dates at included parks, though Epic reservations are still capacity-limited.",
+          "Gold: no blockout dates at USF or IOA; select blockouts apply at Volcano Bay, and Epic visits require an open reservation.",
+          "Silver: peak holiday and Spring Break blockouts apply across included parks.",
+          "Bronze: extensive blockouts across all parks, including 2027 Epic Universe windows such as March 15–April 3, July 1–31, November 22–27, December 18–31 and major holiday weekends.",
+        ],
+      },
+      {
+        heading: "Tier perks that moved the needle",
+        paragraphs: [
+          "Core perks largely carried over under the new names, with one standout addition at the top of the lineup: Platinum Pass Members with an Epic-inclusive pass now get their daily after-4:00 PM Universal Express perk (one use per participating attraction) at Epic Universe as well as USF and IOA. That remains valid for regular daytime operations only, excluding Volcano Bay and separately ticketed events like Halloween Horror Nights.",
+        ],
+        bullets: [
+          "Platinum: Express after 4:00 PM (including Epic on Epic passes), daily Early Park Admission, free Valet or Prime self-parking, 15% food and merchandise discount, and one complimentary select-night HHN ticket.",
+          "Gold: free regular self-parking after the first visit (50% off Prime and Valet), select-day Early Park Admission, and 10% food and merchandise discounts.",
+          "Silver: 50% off regular self-parking after the first visit.",
+          "All four tiers: eligible for Annual Passholder (APH) hotel rates of up to 30% off select dates, tracked daily on the [hotel calendar](/hotels).",
+        ],
+      },
+      {
+        heading: "Upgrade windows and prorated credits",
+        paragraphs: [
+          "Existing Pass Members were given phased upgrade access in December 2026—Platinum on December 1, Gold on December 6, Silver on December 11, and Bronze on December 13—before general public sales later in the month. Between December 1, 2026 and January 31, 2027, Universal is offering a prorated upgrade credit based on what you paid for your existing pass and the months remaining on it.",
+          "Paid-in-full Pass Members inside their renewal window can upgrade online. FlexPay members and anyone upgrading outside their renewal window must upgrade via Universal's scheduled phone callback system or at Guest Services inside the resort. Standard paid-in-full renewals within 30 days of expiration continue to receive a 20% renewal discount.",
+        ],
+      },
+      {
+        heading: "When the Epic-inclusive pass pays for itself",
+        paragraphs: [
+          "Compare the Epic add-on premium against RateCoaster's tracked one-day Epic Universe ticket prices in the table below. On Bronze ($150 extra non-FL / $120 FL), Silver ($190), and Gold ($250), buying two standalone Epic Universe days—even with a passholder single-day discount—already costs more than upgrading to the 3-Park Epic pass. Only Platinum's $370 Epic premium typically takes three Epic days (or two Epic afternoons where after-4:00 PM Express replaces standalone Epic Express) to break even.",
+          "Use the [Annual Passes break-even calculator](/annual-passes) to combine your planned Epic days with tracked APH hotel savings before deciding between a 2-Park pass, a 3-Park Epic pass, or date-based tickets.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "When can Universal Orlando Annual Pass Members start visiting Epic Universe?",
+        answer:
+          "Epic Universe visits for Pass Members with a 3-Park or 4-Park Epic-inclusive pass begin January 4, 2027. Advance reservations are required and Pass Members can hold up to two active reservations at a time.",
+      },
+      {
+        question: "What happened to Seasonal, Power, Preferred and Premier passes?",
+        answer:
+          "Universal renamed them in December 2026: Seasonal is now Bronze, Power is Silver, Preferred is Gold, and Premier is Platinum. Core perks largely carried over, with Platinum's after-4:00 PM Express now extending to Epic Universe on Epic-inclusive passes.",
+      },
+      {
+        question: "Can out-of-state guests still use FlexPay for a new Universal Orlando Annual Pass?",
+        answer:
+          "No. Under the December 2026 terms, FlexPay monthly payments are restricted to Florida Residents for new pass purchases. Non-Florida residents buying a new pass must pay in full.",
+      },
+      {
+        question: "Is there an Epic Universe-only Annual Pass?",
+        answer:
+          "No. Epic Universe pass access is only available as part of a 3-Park pass (USF, IOA and Epic Universe) or a 4-Park pass (adding Volcano Bay).",
+      },
+    ],
+    related: [
+      "universal-annual-pass-hotel-discount-math",
+      "understanding-universal-ticket-pricing",
+      "epic-universe-first-visit",
+    ],
   },
   {
     slug: "universal-orlando-park-to-park-tickets",

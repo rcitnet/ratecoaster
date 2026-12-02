@@ -49,6 +49,7 @@ plannerRouter.get("/trip-cost", async (c) => {
     nights: q.nights,
     parkDays,
     rateCode: q.rateCode,
+    passIncludesEpic: q.passIncludesEpic,
     propertySlug: q.propertySlug,
     parkToPark: q.parkToPark,
     from: gate.from,

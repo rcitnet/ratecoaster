@@ -14,6 +14,7 @@ import {
   TripQuoteQuery,
   APH_EPIC_TICKET_SLUG,
   DESTINATION_AIRPORTS,
+  UOAP_EPIC_START_DATE,
   type TripFlightEstimate,
   type TripHotelOption,
   type TripRateCode,
@@ -95,11 +96,26 @@ export interface TicketQuoteRow {
   totalCents: number | null;
 }
 
-/** Passholders only need the separately ticketed Epic Universe admission. */
+/** True when an Epic-inclusive Annual Pass covers admission on the given date. */
+export function passCoversEpicOnDate(
+  rateCode: TripRateCode,
+  passIncludesEpic: boolean,
+  date: string
+): boolean {
+  return rateCode === "APH" && passIncludesEpic && date >= UOAP_EPIC_START_DATE;
+}
+
+/**
+ * Pass Members with Epic Universe coverage (from Jan 4, 2027) need no separate
+ * admission ticket; 2-Park / Volcano Bay passes still add 1-day Epic Universe.
+ */
 export function eligibleTicketRows(
   rows: TicketQuoteRow[],
-  rateCode: TripRateCode
+  rateCode: TripRateCode,
+  passIncludesEpic = false,
+  startDate = UOAP_EPIC_START_DATE
 ): TicketQuoteRow[] {
+  if (passCoversEpicOnDate(rateCode, passIncludesEpic, startDate)) return [];
   return rateCode === "APH"
     ? rows.filter((row) => row.productSlug === APH_EPIC_TICKET_SLUG)
     : rows;
@@ -158,10 +174,12 @@ export function recommendTicket(
 export function completeTripTotal(input: {
   hotelCents: number | null;
   ticketCents: number | null;
+  ticketRequired?: boolean;
   flightRequested: boolean;
   flightCents: number | null;
 }): number | null {
-  const components: Array<number | null> = [input.hotelCents, input.ticketCents];
+  const components: Array<number | null> = [input.hotelCents];
+  if (input.ticketRequired !== false) components.push(input.ticketCents);
   if (input.flightRequested) components.push(input.flightCents);
   return components.every((value): value is number => value !== null)
     ? components.reduce((sum, value) => sum + value, 0)
@@ -392,13 +410,25 @@ tripsRouter.get("/quote", async (c) => {
       } => row.ticketDays !== null && row.guestCategory !== "all-ages"
     )
     .map((row) => ({ ...row, ticketDays: row.ticketDays }));
-  const ticket = recommendTicket(
-    eligibleTicketRows(normalizedTicketRows, query.rateCode),
-    tripDays,
-    query.adults,
-    query.children,
+  const ticketCoveredByPass = passCoversEpicOnDate(
+    query.rateCode,
+    query.passIncludesEpic,
     query.checkIn
   );
+  const ticket = ticketCoveredByPass
+    ? null
+    : recommendTicket(
+        eligibleTicketRows(
+          normalizedTicketRows,
+          query.rateCode,
+          query.passIncludesEpic,
+          query.checkIn
+        ),
+        tripDays,
+        query.adults,
+        query.children,
+        query.checkIn
+      );
 
   const destinationAirport = DESTINATION_AIRPORTS["universal-orlando"];
   let flight: TripFlightEstimate | null = null;
@@ -446,9 +476,18 @@ tripsRouter.get("/quote", async (c) => {
   const combinedTotalCents = completeTripTotal({
     hotelCents: hotel?.subtotalCents ?? null,
     ticketCents: ticket?.subtotalCents ?? null,
+    ticketRequired: !ticketCoveredByPass,
     flightRequested: Boolean(query.origin),
     flightCents: flight?.subtotalCents ?? null,
   });
+
+  const ticketAssumption = ticketCoveredByPass
+    ? "Your Epic Universe-inclusive Annual Pass covers Universal Studios Florida, Islands of Adventure, and Epic Universe admission ($0 added for tickets). Advance Epic Universe reservations are required (up to 2 active at a time) and tier blockouts still apply."
+    : query.rateCode === "APH" && query.passIncludesEpic
+      ? "Epic Universe Annual Pass visits begin January 4, 2027, so this pre-launch estimate still adds one separately ticketed Epic Universe day."
+      : query.rateCode === "APH"
+        ? "Pass Member estimates for 2-Park or Volcano Bay passes add one separately ticketed Epic Universe day; Universal Studios Florida and Islands of Adventure are assumed to be covered by your pass."
+        : "Ticket estimates assume the first park day is check-in day and favor the widest park access for the closest available duration.";
 
   return c.json(
     TripQuote.parse({
@@ -461,6 +500,8 @@ tripsRouter.get("/quote", async (c) => {
       children: query.children,
       origin: query.origin ?? null,
       rateCode: query.rateCode,
+      passIncludesEpic: query.passIncludesEpic,
+      ticketCoveredByPass,
       hotel,
       hotelAlternatives: hotelOptions.slice(1, 7),
       ticket,
@@ -468,9 +509,7 @@ tripsRouter.get("/quote", async (c) => {
       combinedTotalCents,
       assumptions: [
         "Hotel estimates use one room type for the entire stay and the tracked two-adult occupancy, multiplied by the number of rooms.",
-        query.rateCode === "APH"
-          ? "Annual Passholder estimates add only one day of Epic Universe admission; eligible admission at the other parks is assumed to be covered by the Annual Pass."
-          : "Ticket estimates assume the first park day is check-in day and favor the widest park access for the closest available duration.",
+        ticketAssumption,
         query.origin && flight?.basis === "exact-date"
           ? "The airfare component uses a recently observed cached fare for the selected dates, multiplied by every traveler."
           : query.origin && flight?.basis === "nearby-date"

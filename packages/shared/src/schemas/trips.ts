@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Cents, IsoDate } from "./common.js";
+import { Cents, IsoDate, QueryBoolean } from "./common.js";
 import { PropertyTier } from "./hotels.js";
 import { IataCode } from "./flights.js";
 
@@ -15,6 +15,11 @@ export const TripQuoteQuery = z.object({
   adults: z.coerce.number().int().min(1).max(8).default(2),
   children: z.coerce.number().int().min(0).max(8).default(0),
   rateCode: TripRateCode.default("STANDARD"),
+  /**
+   * True when the Pass Member holds one of the 3-Park or 4-Park passes that
+   * include Universal Epic Universe (valid for Epic visits from 2027-01-04).
+   */
+  passIncludesEpic: QueryBoolean.default(false),
 });
 export type TripQuoteQuery = z.infer<typeof TripQuoteQuery>;
 
@@ -80,6 +85,9 @@ export const TripQuote = z.object({
   children: z.number().int().nonnegative(),
   origin: IataCode.nullable(),
   rateCode: TripRateCode,
+  passIncludesEpic: z.boolean().default(false),
+  /** True when admission for the visit is fully covered by an Epic-inclusive Annual Pass. */
+  ticketCoveredByPass: z.boolean().default(false),
   hotel: TripHotelOption.nullable(),
   hotelAlternatives: z.array(TripHotelOption),
   ticket: TripTicketRecommendation.nullable(),
@@ -89,5 +97,5 @@ export const TripQuote = z.object({
   assumptions: z.array(z.string()),
 });
 export type TripQuote = z.infer<typeof TripQuote>;
-/** Annual passes currently require separate admission only for Epic Universe. */
+/** 2-Park and Volcano Bay-only passes still require separate admission for Epic Universe (and all passes do before 2027-01-04). */
 export const APH_EPIC_TICKET_SLUG = "uor-1-day-epic-universe";

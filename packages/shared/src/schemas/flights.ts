@@ -140,6 +140,11 @@ export const TripPlannerQuery = z.object({
    */
   parkDays: z.coerce.number().int().min(0).max(21).optional(),
   rateCode: RateCode.default("APH"),
+  /**
+   * True when the Pass Member holds a 3-Park or 4-Park pass that includes
+   * Universal Epic Universe (usable for Epic visits from 2027-01-04).
+   */
+  passIncludesEpic: QueryBoolean.default(false),
   /** Restrict the hotel leg to one property instead of the cheapest available. */
   propertySlug: z.string().optional(),
   /**

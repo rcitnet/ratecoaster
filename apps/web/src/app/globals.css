@@ -1038,7 +1038,7 @@ tbody tr:hover .sticky-col { background: var(--cream); }
   .pricing-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 701px) and (max-width: 1279px) {
+@media (min-width: 701px) and (max-width: 1359px) {
   .masthead-inner {
     flex-wrap: wrap;
     gap: 8px 16px;
@@ -1202,12 +1202,12 @@ body:has(.home-refresh), body:has(.page-refresh) { background: #fcfaf7; }
 .refresh-navigation a { padding-inline: 10px; }
 .shell:has(> .home-refresh) { max-width: 1320px; }
 .refresh-navigation a[aria-current="page"] { background: #efebfa; color: #5a3bc4; }
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 1360px) and (max-width: 1480px) {
   .masthead-inner { gap: 12px; }
   .brand-logo { width: 225px; }
   .refresh-navigation a { padding-inline: 8px; font-size: 14px; }
 }
-@media (min-width: 701px) and (max-width: 1279px) {
+@media (min-width: 701px) and (max-width: 1359px) {
   .refresh-navigation { margin-left: 0; gap: 0; }
   .refresh-navigation a { padding-inline: clamp(4px, 1vw, 10px); }
 }

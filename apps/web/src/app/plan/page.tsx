@@ -39,12 +39,40 @@ function numberParam(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
 }
 
-function durationCopy(ticket: NonNullable<TripQuote["ticket"]>, rateCode: TripQuote["rateCode"]): string {
+function durationCopy(ticket: NonNullable<TripQuote["ticket"]>, rateCode: TripQuote["rateCode"], passIncludesEpic: boolean): string {
+  if (rateCode === "APH" && passIncludesEpic) {
+    return "Epic Universe Annual Pass visits begin January 4, 2027, so this pre-launch quote includes one separate Epic Universe day";
+  }
   if (rateCode === "APH") {
-    return "One Epic Universe admission day; eligible admission at the other parks is assumed to be covered by your Annual Pass";
+    return "One Epic Universe admission day; USF and Islands of Adventure are assumed to be covered by your 2-Park or Volcano Bay pass";
   }
   if (ticket.exactDurationMatch) return "Matches your trip length";
   return `${ticket.ticketDays}-day ticket is the closest tracked fit; ${ticket.uncoveredTripDays} trip day${ticket.uncoveredTripDays === 1 ? " is" : "s are"} not covered`;
+}
+
+type PassMode = "standard" | "aph-2p" | "aph-epic";
+
+function resolvePassSelection(params: {
+  passMode?: string;
+  rateCode?: string;
+  passIncludesEpic?: string;
+}): { passMode: PassMode; rateCode: "STANDARD" | "APH"; passIncludesEpic: boolean } {
+  if (params.passMode === "aph-epic") {
+    return { passMode: "aph-epic", rateCode: "APH", passIncludesEpic: true };
+  }
+  if (params.passMode === "aph-2p") {
+    return { passMode: "aph-2p", rateCode: "APH", passIncludesEpic: false };
+  }
+  if (params.passMode === "standard") {
+    return { passMode: "standard", rateCode: "STANDARD", passIncludesEpic: false };
+  }
+  const isAph = params.rateCode === "APH";
+  const hasEpic = isAph && ["1", "true", "yes", "on"].includes((params.passIncludesEpic ?? "").toLowerCase());
+  return {
+    passMode: !isAph ? "standard" : hasEpic ? "aph-epic" : "aph-2p",
+    rateCode: isAph ? "APH" : "STANDARD",
+    passIncludesEpic: hasEpic,
+  };
 }
 
 function flightBadge(basis: NonNullable<TripQuote["flight"]>["basis"]): string {
@@ -64,10 +92,13 @@ export default async function TripPlannerPage({
     adults?: string;
     children?: string;
     rateCode?: string;
+    passIncludesEpic?: string;
+    passMode?: string;
   }>;
 }) {
   const params = await searchParams;
   const today = todayInOrlando();
+  const passSelection = resolvePassSelection(params);
   const defaults = {
     checkIn: addIsoDays(today, 14),
     checkOut: addIsoDays(today, 17),
@@ -75,7 +106,6 @@ export default async function TripPlannerPage({
     rooms: 1,
     adults: 2,
     children: 0,
-    rateCode: "STANDARD" as const,
   };
   const values = {
     checkIn: params.checkIn ?? defaults.checkIn,
@@ -84,12 +114,20 @@ export default async function TripPlannerPage({
     rooms: numberParam(params.rooms, defaults.rooms),
     adults: numberParam(params.adults, defaults.adults),
     children: numberParam(params.children, defaults.children),
-    rateCode: params.rateCode ?? defaults.rateCode,
+    rateCode: passSelection.rateCode,
+    passIncludesEpic: passSelection.passIncludesEpic,
+    passMode: passSelection.passMode,
   };
   const submitted = Boolean(params.checkIn || params.checkOut);
   const parsed = TripQuoteQuery.safeParse({
-    ...values,
+    checkIn: values.checkIn,
+    checkOut: values.checkOut,
     origin: values.origin || undefined,
+    rooms: values.rooms,
+    adults: values.adults,
+    children: values.children,
+    rateCode: values.rateCode,
+    passIncludesEpic: values.passIncludesEpic,
   });
   let quote: TripQuote | null = null;
   let error: string | null = parsed.success ? null : "Check the dates and party details, then try again.";
@@ -144,10 +182,11 @@ export default async function TripPlannerPage({
             <input className="field" type="number" name="children" min="0" max="8" defaultValue={values.children} required />
           </label>
           <label>
-            <span>Hotel rate</span>
-            <select className="field" name="rateCode" defaultValue={values.rateCode}>
-              <option value="STANDARD">Standard rate</option>
-              <option value="APH">Annual Passholder rate</option>
+            <span>Hotel rate &amp; pass access</span>
+            <select className="field" name="passMode" defaultValue={values.passMode}>
+              <option value="standard">Standard rate (public tickets)</option>
+              <option value="aph-2p">Pass Member — 2-Park / VB pass (+1-day Epic)</option>
+              <option value="aph-epic">Pass Member — 3-Park / 4-Park w/ Epic ($0 from Jan 4)</option>
             </select>
           </label>
           <button type="submit" className="btn btn-primary btn-lg">Find my best trip price</button>
@@ -169,7 +208,15 @@ export default async function TripPlannerPage({
               </p>
             </div>
             <div className="trip-grand-total">
-              <span>{quote.origin ? "Flights + hotel + tickets" : "Hotel + tickets"}</span>
+              <span>
+                {quote.ticketCoveredByPass
+                  ? quote.origin
+                    ? "Flights + hotel (pass covers parks)"
+                    : "Hotel only (pass covers parks)"
+                  : quote.origin
+                    ? "Flights + hotel + tickets"
+                    : "Hotel + tickets"}
+              </span>
               <strong>{centsToDisplay(quote.combinedTotalCents)}</strong>
               <small>{quote.combinedTotalCents === null ? "complete total unavailable" : "estimated trip total"}</small>
             </div>
@@ -197,12 +244,29 @@ export default async function TripPlannerPage({
 
             <article className="card">
               <span className="badge badge-purple">
-                {quote.rateCode === "APH" ? "Epic Universe add-on" : "Recommended tickets"}
+                {quote.ticketCoveredByPass
+                  ? "Pass Member admission"
+                  : quote.rateCode === "APH"
+                    ? "Epic Universe add-on"
+                    : "Recommended tickets"}
               </span>
-              {quote.ticket ? (
+              {quote.ticketCoveredByPass ? (
+                <>
+                  <h3>Covered by your Annual Pass</h3>
+                  <p className="muted">
+                    Your 3-Park or 4-Park Epic Universe pass covers USF, Islands of Adventure, and
+                    Epic Universe (visits from Jan 4, 2027). Advance Epic reservations are required
+                    (up to 2 active at a time).
+                  </p>
+                  <div className="trip-price-line">
+                    <strong>$0</strong><span>added ticket cost</span>
+                  </div>
+                  <div><a className="btn btn-ghost btn-sm" href="/annual-passes">Compare pass tiers &amp; rules</a></div>
+                </>
+              ) : quote.ticket ? (
                 <>
                   <h3>{quote.ticket.productName}</h3>
-                  <p className="muted">{durationCopy(quote.ticket, quote.rateCode)}</p>
+                  <p className="muted">{durationCopy(quote.ticket, quote.rateCode, quote.passIncludesEpic)}</p>
                   <div className="trip-price-line">
                     <strong>{centsToDisplay(quote.ticket.subtotalCents)}</strong><span>party ticket subtotal</span>
                   </div>

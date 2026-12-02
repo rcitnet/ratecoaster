@@ -8,7 +8,7 @@ export const PARK_GUIDES: GuideContent[] = [
       "The five worlds, how tickets, Express and early entry work differently at Universal's newest park, where to stay, and how many days to give it.",
     category: "parks",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "Epic Universe is a separate park on a separate site, a shuttle ride from Universal Studios Florida and Islands of Adventure.",
       "Express there is its own product: one use per ride, no Unlimited version, and not included with any hotel.",
@@ -39,7 +39,7 @@ export const PARK_GUIDES: GuideContent[] = [
         paragraphs: [
           "In its first year, Epic Universe was sold as a single visit. A multi-day Universal ticket included one day there regardless of its length, and there was no park-hopping in or out.",
           "For 2026 dates the rules are looser. Tickets of three days or longer include Epic Universe on more than one day, and a three-park Park-to-Park option lets you move between all three theme parks on the same day. Two-day tickets still allow a single Epic day. One-day Epic Universe tickets are sold separately and are priced by date like everything else.",
-          "Annual passes are the exception. As of late 2026 no Universal Orlando pass tier includes Epic Universe. Passholders buy dated one-day Epic tickets at a discount, which requires the pass to have been activated at one of the other parks first. The [ticket pricing guide](/guides/understanding-universal-ticket-pricing) covers the ticket types in more detail, and the [ticket calendar](/tickets) shows the one-day Epic Universe price for each date.",
+          "For annual passes, Universal launched 3-Park (USF, IOA and Epic Universe) and 4-Park passes in December 2026 under its new Bronze, Silver, Gold and Platinum tiers. Pass Member visits to Epic Universe begin January 4, 2027 and require an advance park reservation on every tier (up to two active reservations at a time). Guests holding a 2-Park or Volcano Bay-only pass still buy dated one-day Epic tickets separately at a pass discount. Compare all pass tiers on the [Annual Passes page](/annual-passes), or check dated single-day rates on the [ticket calendar](/tickets).",
         ],
       },
       {
@@ -50,7 +50,7 @@ export const PARK_GUIDES: GuideContent[] = [
         bullets: [
           "It is a separate product. An Express pass for Universal Studios Florida and Islands of Adventure is not valid at Epic Universe.",
           "It is one use per ride. There is no Express Unlimited at Epic.",
-          "No hotel includes it. The Express Unlimited that comes with Portofino Bay, Hard Rock and Royal Pacific does not work at Epic, and neither Helios Grand nor the two neighbouring resorts include any Express.",
+          "No hotel includes it. The Express Unlimited that comes with Portofino Bay, Hard Rock and Royal Pacific does not work at Epic, and neither Helios Grand nor the two neighbouring resorts include any Express. The one non-standalone route is the Platinum Annual Pass (formerly Premier) with Epic Universe access, which includes one-time Express per participating attraction after 4:00 PM during regular park hours.",
         ],
         after: [
           "A small number of attractions sit outside the programme. Dragon Racer's Rally has not accepted Express. Check Universal's current list before buying if a particular ride is the reason you want the pass.",
@@ -109,7 +109,7 @@ export const PARK_GUIDES: GuideContent[] = [
       {
         question: "Does Epic Universe have Express Unlimited?",
         answer:
-          "No. Express at Epic Universe allows one use per participating ride, and it is not included with any hotel stay.",
+          "No. Express at Epic Universe allows one use per participating ride, and it is not included with any hotel stay (Platinum Annual Passes with Epic access do include after-4:00 PM one-time Express during regular daytime hours).",
       },
       {
         question: "Is one day enough for Epic Universe?",
@@ -126,7 +126,7 @@ export const PARK_GUIDES: GuideContent[] = [
       "Who gets the extra hour, which parks it applies to, what you need at the gate, and how to turn it into two or three short queues.",
     category: "parks",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "Guests of all eleven on-site hotels can enter a designated park up to one hour before it opens, on every day of the stay including arrival and departure days.",
       "The park and the rides offered change by season. Universal publishes the schedule on its Early Park Admission page.",
@@ -138,7 +138,7 @@ export const PARK_GUIDES: GuideContent[] = [
         heading: "What it is and who gets it",
         paragraphs: [
           "Early Park Admission is the one perk that comes with every Universal Orlando hotel room, from Endless Summer to Portofino Bay. It lets registered hotel guests into a designated theme park up to an hour before the park opens to everyone else, with a selected set of rides running.",
-          "It applies on every day of the stay, including the day you check in and the day you check out. You do not need to have checked in to your room first, provided the reservation is active. Some annual pass tiers carry the benefit as well, and certain Universal vacation packages add it for guests of nearby partner hotels. A room booked independently at an off-site hotel does not include it.",
+          "It applies on every day of the stay, including the day you check in and the day you check out. You do not need to have checked in to your room first, provided the reservation is active. Platinum Pass Members (daily) and Gold Pass Members (on select dates) carry the benefit as well—including at Epic Universe when their pass covers Epic and they hold a park reservation—and certain Universal vacation packages add it for guests of nearby partner hotels. A room booked independently at an off-site hotel does not include it.",
         ],
       },
       {
@@ -326,19 +326,19 @@ export const PARK_GUIDES: GuideContent[] = [
       "Universal's water park is closed until spring 2027 and its virtual queue is gone. What that means for trips this winter and how to plan for the reopening.",
     category: "parks",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
-      "Volcano Bay closed for refurbishment on October 26, 2026 and is scheduled to reopen on or before March 24, 2027.",
+      "Volcano Bay closed for refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027 (pushed back slightly from an earlier March 24 target).",
       "The TapuTapu wristband and Virtual Line were retired on October 1, 2025. Slides now use ordinary standby queues.",
       "Volcano Bay has its own Express passes. Hotel Express Unlimited is not valid there.",
-      "Until it reopens, tickets and hotel choices that were built around the water park are worth a second look.",
+      "Until it reopens, tickets, Volcano Bay pass add-ons, and hotel choices built around the water park are worth a second look.",
     ],
     sections: [
       {
         heading: "The closure",
         paragraphs: [
-          "Universal Volcano Bay, the water theme park that opened in 2017, began an extended seasonal closure on October 26, 2026. Universal has said it will reopen on or before March 24, 2027, and that the time is being used for maintenance on attractions and areas across the park.",
-          "The park has always closed on scattered cold days in winter, but a continuous five-month closure is new. Anyone visiting Universal Orlando between late October 2026 and late March 2027 should plan on three parks, not four.",
+          "Universal Volcano Bay, the water theme park that opened in 2017, began an extended seasonal closure on October 26, 2026. Universal updated its planned reopening schedule to on or before April 1, 2027 (from an earlier March 24 target) while completing maintenance across attractions and park areas.",
+          "The park has always closed on scattered cold days in winter, but a continuous five-month closure is new. Anyone visiting Universal Orlando between late October 2026 and late March 2027 should plan on three parks, not four, and note that Universal temporarily adjusted pricing on Volcano Bay-inclusive annual pass tiers during the downtime.",
         ],
       },
       {
@@ -376,7 +376,7 @@ export const PARK_GUIDES: GuideContent[] = [
           "Universal has not detailed what will be different when the park reopens. If you are planning a trip for late March or April 2027 and the water park matters to you, three precautions are sensible.",
         ],
         bullets: [
-          "Treat the reopening date as approximate. \"On or before March 24\" could move in either direction, and newly reopened attractions sometimes open in stages.",
+          "Treat the reopening date as approximate. \"On or before April 1\" could still shift, and newly reopened attractions sometimes open in stages.",
           "Buy admission that does not depend on Volcano Bay unless your dates are comfortably after the reopening.",
           "Check the [ticket calendar](/tickets) for the one-day Volcano Bay product. Dates appear there when Universal puts them on sale.",
         ],
@@ -389,7 +389,7 @@ export const PARK_GUIDES: GuideContent[] = [
       {
         question: "Is Volcano Bay open?",
         answer:
-          "Volcano Bay closed for refurbishment on October 26, 2026. Universal has scheduled it to reopen on or before March 24, 2027.",
+          "Volcano Bay closed for refurbishment on October 26, 2026. Universal has scheduled it to reopen on or before April 1, 2027.",
       },
       {
         question: "Does Volcano Bay still use TapuTapu?",

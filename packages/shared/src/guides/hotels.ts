@@ -133,12 +133,12 @@ export const HOTEL_GUIDES: GuideContent[] = [
       "How passholder (APH) hotel rates work, how to compare them without fooling yourself, and what the tracked discount actually looks like.",
     category: "hotels",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "An APH rate is a separate rate plan with eligibility rules. Universal sets it per hotel and per night, and can change or withdraw it for any date.",
       "The only fair comparison holds the hotel, night, room type and occupancy constant and changes the rate plan alone.",
       "Where both rates exist, RateCoaster shows the dollar difference per night. Where no APH rate was published, the night is blank and no discount is implied.",
-      "The pass, the discounted room and park admission are three different products. An annual pass does not include Epic Universe.",
+      "The pass, the discounted room and Epic Universe reservations are separate layers—only 3-Park and 4-Park Epic passes cover Epic admission (from January 4, 2027).",
     ],
     live: "passholder-savings",
     sections: [
@@ -171,11 +171,11 @@ export const HOTEL_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "Eligibility, and what the pass does not cover",
+        heading: "Eligibility, and which parks your pass covers",
         paragraphs: [
-          "Booking a passholder rate means a valid annual pass is expected at check-in, and the name on the reservation generally needs to match a passholder. Read the terms shown at checkout, because a rate that is cancelled at the front desk is not a saving.",
-          "It also helps to keep three products apart in your head. The pass is admission to Universal Studios Florida and Islands of Adventure, with blockout dates on the lower tiers. The APH hotel rate is a room discount that the pass makes you eligible for. Park admission to Epic Universe is neither: as of late 2026 no annual pass tier includes it, and passholders buy Epic Universe as a separate dated ticket, with a passholder discount on one-day tickets once the pass has been activated at a park gate.",
-          "This is why the [trip planner](/plan) treats a passholder trip differently. When the hotel search uses an APH rate, it assumes admission to the two original parks is already covered and adds only the separately ticketed Epic Universe day if you ask for one.",
+          "Booking a passholder rate means a valid annual pass is expected at check-in, and the name on the reservation generally needs to match a Pass Member. Read the terms shown at checkout, because a rate that is cancelled at the front desk is not a saving.",
+          "It also helps to separate the room discount from park access. All four pass tiers—Bronze, Silver, Gold and Platinum (formerly Seasonal, Power, Preferred and Premier)—qualify for APH hotel rates. A 2-Park or Volcano Bay-only pass covers Universal Studios Florida and Islands of Adventure (subject to blockouts) and requires buying Epic Universe separately; the new 3-Park and 4-Park Epic-inclusive passes launched in December 2026 cover Epic Universe visits starting January 4, 2027 with an advance reservation (up to two active at a time). See full tier pricing on the [Annual Passes page](/annual-passes).",
+          "In the [trip planner](/plan), choosing a Pass Member rate now lets you specify whether your pass includes Epic Universe so your estimate either adds a standalone Epic day or counts admission as covered.",
         ],
       },
       {
@@ -212,20 +212,20 @@ export const HOTEL_GUIDES: GuideContent[] = [
       "How to work out whether one pass pays for itself through passholder room rates, using tracked nightly savings instead of the advertised maximum.",
     category: "hotels",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-01",
     takeaways: [
       "The break-even is simple: the price of one pass against the room savings across your nights, plus the admission that person no longer needs to buy.",
       "Advertised \"up to\" discounts describe the best night at the best hotel. The median tracked saving for your hotel is the number to plan with.",
-      "The lowest pass tiers have blockout dates, and the cheapest hotel nights often fall outside them, which helps.",
-      "No pass tier includes Epic Universe in 2026, so a trip centred on Epic gets less from a pass.",
+      "The lowest pass tiers (Bronze and Silver) have blockout dates, and the cheapest hotel nights often fall outside them, which helps.",
+      "With Epic-inclusive passes launching for visits from January 4, 2027 ($599.99 non-FL / $449.99 FL on Bronze), even Epic-heavy trips can now clear the break-even.",
     ],
     live: "passholder-savings",
     sections: [
       {
         heading: "The idea",
         paragraphs: [
-          "Universal Orlando sells four annual pass tiers: Seasonal, Power, Preferred and Premier. Any of them makes the holder eligible for Annual Passholder hotel rates when those rates are offered. Only one person on the reservation needs the pass for the room rate to apply, although everyone still needs park admission.",
-          "That creates a well-known planning move. One adult buys the cheapest pass that covers the travel dates. That pass replaces the multi-day ticket the adult would have bought anyway, and it unlocks the passholder rate on the room for the whole party. If the room savings plus the avoided ticket exceed the price of the pass, the pass was free, and it remains valid for a year.",
+          "Universal Orlando sells four pass tiers: Bronze, Silver, Gold and Platinum (renamed in December 2026 from Seasonal, Power, Preferred and Premier). Any of them—including the lowest-cost 2-Park Bronze Pass at $449.99 out-of-state or $329.99 for Florida Residents—makes the holder eligible for Annual Passholder (APH) hotel rates when offered. Only one person on the reservation needs the pass for the room rate to apply, although everyone still needs park admission.",
+          "That creates a well-known planning move. One adult buys the cheapest pass that covers the travel dates. That pass replaces the multi-day ticket the adult would have bought anyway, and it unlocks the passholder rate on the room for the whole party. If the room savings plus the avoided ticket exceed the price of the pass, the pass was free, and it remains valid for a year. Note that new out-of-state buyers must pay in full, as FlexPay is now Florida Resident only.",
         ],
       },
       {
@@ -255,22 +255,22 @@ export const HOTEL_GUIDES: GuideContent[] = [
       {
         heading: "Blockout dates and tier choice",
         paragraphs: [
-          "The Seasonal and Power passes have blockout dates when the pass is not valid for park entry. Blockouts concentrate around holidays and the busiest summer weeks. If your trip falls inside a blockout, the cheap pass does not replace a ticket on those days and the sum changes.",
+          "The Bronze (formerly Seasonal) and Silver (formerly Power) passes have blockout dates when the pass is not valid for park entry. Blockouts concentrate around holidays, Spring Break and peak summer weeks (including July on Bronze). If your trip falls inside a blockout, the cheap pass does not replace a ticket on those days and the sum changes.",
           "The helpful coincidence is that blockout dates and expensive hotel dates overlap heavily. A trip planned for low-rate weeks is usually also outside the lower tiers' blockouts. Check the current blockout calendar for the tier before buying, because it is published a year ahead and does shift.",
-          "The upper tiers add benefits that can matter to the sum. Preferred and Premier passholders get free regular self-parking at the main garages after the first visit, and the Power pass gets half-price parking, which is worth real money to anyone staying off site. Those parking benefits do not apply to hotel parking.",
+          "The upper tiers add benefits that can matter to the sum. Gold (Preferred) and Platinum (Premier) Pass Members get free regular self-parking at the main garages after the first visit (with free Valet/Prime on Platinum), and Silver gets half-price self-parking—worth real money if staying off site, though garage perks do not cover overnight hotel parking.",
         ],
       },
       {
         heading: "Where Epic Universe changes the answer",
         paragraphs: [
-          "Annual passes cover Universal Studios Florida and Islands of Adventure. As of late 2026 none of the four tiers includes Epic Universe. Passholders can buy a discounted one-day Epic Universe ticket, and a newly bought pass has to be activated at a park gate before that discounted ticket can be purchased online.",
-          "For a trip that splits time evenly between the original parks and Epic, the pass still replaces the admission for the original parks and the passholder buys Epic days separately. For a trip that is mostly Epic Universe, the pass replaces very little admission, and the case rests on the room discount alone. In that situation a three-day or longer ticket, which includes Epic on more than one day in 2026, is often the better buy for everyone in the party.",
+          "In December 2026 Universal introduced 3-Park (USF, IOA and Epic Universe) and 4-Park annual passes with Epic visits beginning January 4, 2027. Adding Epic Universe costs $150 extra on an out-of-state Bronze pass ($599.99 total) or $120 for Florida Residents ($449.99 total), with advance reservations required (max two active at a time).",
+          "That reshapes the math for 2027 trips. If your trip only includes a single day at Epic Universe, a 2-Park Bronze pass plus a discounted one-day Epic ticket is still cheaper upfront. If you plan two or more days at Epic Universe over the year, the 3-Park Epic pass typically beats both a 2-Park pass plus standalone tickets and multi-day public tickets—especially once APH room savings are added. Run your exact numbers in our [Annual Passes break-even calculator](/annual-passes).",
         ],
       },
       {
         heading: "Who should and should not do this",
         paragraphs: [
-          "The move works best for parties staying four or more nights at a Prime Value or Signature Collection hotel, on dates outside the school holidays, who mainly want the two original parks. It works less well for short stays, Value hotel stays, holiday-week trips and Epic-first trips.",
+          "The move works best for parties staying four or more nights at a Prime Value or Signature Collection hotel, on dates outside school-holiday blockouts—now including Epic-heavy itineraries from January 4, 2027 onward. It works less well for short stays, Value hotel stays on slim discounts, or fixed holiday-week trips that force an expensive Gold or Platinum tier.",
           "It is also worth being realistic about the second visit. A pass that paid for itself on trip one is a free option on trip two, and that is where most of the long-run value is. If a return within twelve months is unlikely, judge the pass on this trip's numbers only.",
         ],
       },
@@ -279,20 +279,24 @@ export const HOTEL_GUIDES: GuideContent[] = [
       {
         question: "Do all guests in the room need an annual pass to get the passholder hotel rate?",
         answer:
-          "The rate is tied to a passholder on the reservation. Everyone still needs their own park admission. Check the current terms at checkout.",
+          "The rate is tied to a Pass Member on the reservation. Everyone still needs their own park admission. Check the current terms at checkout.",
       },
       {
         question: "Does the Universal Orlando annual pass include Epic Universe?",
         answer:
-          "Not as of late 2026. Passholders can buy discounted one-day Epic Universe tickets after activating their pass at a park gate.",
+          "Yes on the 3-Park (USF/IOA/Epic) and 4-Park passes introduced in December 2026, for visits starting January 4, 2027. Advance reservations are required (up to two active at a time). Standard 2-Park and Volcano Bay-only passes still require buying Epic separately.",
       },
       {
         question: "Which Universal annual pass is cheapest?",
         answer:
-          "The Seasonal Pass is the entry tier and has the most blockout dates. Power, Preferred and Premier have progressively fewer restrictions and more benefits.",
+          "The 2-Park Bronze Pass (formerly Seasonal) is the lowest entry point at $449.99 out-of-state ($329.99 Florida Resident) before tax, and it unlocks APH hotel rates. Adding Epic Universe brings Bronze 3-Park to $599.99 out-of-state ($449.99 Florida Resident).",
       },
     ],
-    related: ["standard-vs-passholder-hotel-rates", "understanding-universal-ticket-pricing", "universal-orlando-hotels-compared"],
+    related: [
+      "universal-orlando-annual-pass-prices-epic-universe",
+      "standard-vs-passholder-hotel-rates",
+      "understanding-universal-ticket-pricing",
+    ],
   },
   {
     slug: "on-site-vs-off-site-universal-orlando",

@@ -101,7 +101,7 @@ export const EXPLAINERS = {
       {
         heading: "What this calendar does not include",
         paragraphs: [
-          "Express Pass is a separate product with its own calendar. Annual passes, Florida resident offers, military tickets and promotional bundles are not shown. Separately ticketed events such as Halloween Horror Nights are not part of daytime admission. Always check the final price, ticket name and validity window with the seller before buying.",
+          "Express Pass is a separate product with its own calendar. Annual Passes (including the new Bronze, Silver, Gold and Platinum passes with Epic Universe access) are compared separately on our Annual Passes page. Florida resident date-based ticket offers, military tickets and promotional bundles are not shown here. Separately ticketed events such as Halloween Horror Nights are not part of daytime admission. Always check the final price, ticket name and validity window with the seller before buying.",
         ],
       },
     ],
@@ -121,7 +121,62 @@ export const EXPLAINERS = {
         answer: "No. Prices are shown before sales tax, which is added at checkout.",
       },
     ],
-    guides: ["understanding-universal-ticket-pricing", "universal-orlando-park-to-park-tickets", "epic-universe-first-visit"],
+    guides: [
+      "universal-orlando-annual-pass-prices-epic-universe",
+      "understanding-universal-ticket-pricing",
+      "universal-orlando-park-to-park-tickets",
+    ],
+  },
+  annualPasses: {
+    eyebrow: "How to read this page",
+    title: "Understanding Universal Orlando's new Pass Member tiers",
+    intro: [
+      "In December 2026 Universal Orlando renamed its four annual pass tiers—Seasonal, Power, Preferred and Premier became Bronze, Silver, Gold and Platinum—adjusted base 2-Park and Volcano Bay pricing, and launched 3-Park and 4-Park configurations that include Universal Epic Universe.",
+      "Every retail price on this page is pay-in-full before tax, paired with RateCoaster's live tracked ticket prices and Annual Passholder (APH) hotel savings so you can test the break-even math for your own visits.",
+    ],
+    sections: [
+      {
+        heading: "Epic Universe reservations and start dates",
+        paragraphs: [
+          "Pass Member access to Universal Epic Universe begins January 4, 2027. Every pass tier—including Platinum and Gold—requires an advance park reservation for Epic Universe, granted first-come, first-served from pass-member capacity, with a limit of two active Epic Universe reservations at a time.",
+          "Existing Pass Members received phased upgrade windows starting December 1, 2026 (Platinum Dec 1, Gold Dec 6, Silver Dec 11, Bronze Dec 13) with a prorated upgrade credit available through January 31, 2027, ahead of general public sales later in December 2026.",
+        ],
+      },
+      {
+        heading: "Florida Resident pricing and the FlexPay change",
+        paragraphs: [
+          "Florida Residents pay $120 to $150 less per pass than out-of-state guests and remain eligible for monthly FlexPay (a down payment plus 11 monthly installments). Under the updated terms, FlexPay is no longer available for new out-of-state annual pass purchases—non-Florida residents buying a new pass must pay in full.",
+        ],
+      },
+      {
+        heading: "How the break-even calculator works",
+        paragraphs: [
+          "The calculator above pulls RateCoaster's current tracked median for a 1-day Epic Universe ticket and our median tracked APH nightly hotel saving, then compares two decisions: whether adding Epic Universe to a pass beats keeping a 2-Park pass and buying discounted 1-day Epic tickets, and whether holding one pass pays for itself through avoided admission plus room savings (including ~12.5% hotel tax).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Do all Universal Orlando Annual Passes include Epic Universe now?",
+        answer:
+          "No. Universal sells 2-Park (USF/IOA) and 3-Park Volcano Bay passes without Epic Universe, alongside new 3-Park (USF/IOA/Epic) and 4-Park passes that include Epic Universe for visits starting January 4, 2027.",
+      },
+      {
+        question: "How many Epic Universe reservations can a Pass Member hold at once?",
+        answer:
+          "Pass Members can hold up to two active Epic Universe reservations at a time on a first-come, first-served basis. Once a reservation is used or cancelled, another can be booked.",
+      },
+      {
+        question: "Does the Platinum Pass Express after 4:00 PM benefit work at Epic Universe?",
+        answer:
+          "Yes on Epic-inclusive Platinum passes during regular daytime operations (one use per participating attraction after 4:00 PM). It still excludes Volcano Bay and separately ticketed events like Halloween Horror Nights.",
+      },
+    ],
+    guides: [
+      "universal-orlando-annual-pass-prices-epic-universe",
+      "universal-annual-pass-hotel-discount-math",
+      "standard-vs-passholder-hotel-rates",
+    ],
   },
   express: {
     eyebrow: "How to read this page",
@@ -153,7 +208,7 @@ export const EXPLAINERS = {
         heading: "Before you buy, check the hotel route",
         paragraphs: [
           "Guests of Loews Portofino Bay, Hard Rock Hotel and Loews Royal Pacific receive Express Unlimited at Universal Studios Florida and Islands of Adventure for every registered guest, from check-in day through check-out day. For a party of three or more on a busy date, one night at one of those hotels often costs less than buying passes. Take the price on this page, multiply it by your party and by two days, and compare it with the difference in room rate on the hotel calendar.",
-          "That hotel benefit does not apply at Epic Universe, where Express is always a separate purchase.",
+          "That hotel benefit does not apply at Epic Universe, where Express is a separate purchase (aside from Platinum Annual Passes with Epic access, which include 1x Express after 4:00 PM during regular park hours).",
         ],
       },
     ],
@@ -298,7 +353,7 @@ export const EXPLAINERS = {
       {
         heading: "The ticket part",
         paragraphs: [
-          "The planner counts the days in your visit and chooses the tracked ticket whose length fits best without exceeding it, preferring broader park access. If your trip is longer than any tracked ticket, it says how many days are not covered. If you search with the Annual Passholder rate, it assumes your pass covers the two original parks and adds only a separately ticketed Epic Universe day where relevant.",
+          "The planner counts the days in your visit and chooses the tracked ticket whose length fits best without exceeding it, preferring broader park access. If your trip is longer than any tracked ticket, it says how many days are not covered. If you search with a Pass Member (APH) rate, you can choose between a 2-Park/Volcano Bay pass (which adds one separately ticketed Epic Universe day) or an Epic-inclusive 3-Park/4-Park pass (which sets admission to $0 for trips starting January 4, 2027 onward, subject to advance Epic reservations).",
           "Arrival and departure days are often not park days, so a ticket one day shorter than the stay is frequently right. Treat the suggestion as a starting point.",
         ],
       },
