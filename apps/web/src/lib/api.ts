@@ -1,5 +1,12 @@
 import { cookies } from "next/headers";
-import { ENTITLEMENTS, RateCoasterClient, type Entitlements, type GateInfo } from "@ratecoaster/shared";
+import {
+  ENTITLEMENTS,
+  PROPERTY_TIER_LABELS,
+  propertyTierLabel,
+  RateCoasterClient,
+  type Entitlements,
+  type GateInfo,
+} from "@ratecoaster/shared";
 
 const BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8787";
 
@@ -164,24 +171,12 @@ export const TIER_COLORS: Record<string, string> = {
   "universal-classic": "linear-gradient(135deg, #0fb5a5, #3355ee)",
   "prime-value": "linear-gradient(135deg, #ff6a45, #ffc53d)",
   value: "linear-gradient(135deg, #ffc53d, #0fb5a5)",
+  "on-site": "linear-gradient(135deg, #3355ee, #0fb5a5)",
   partner: "linear-gradient(135deg, #8b5cf6, #3355ee)",
 };
 
-/*
- * Universal retired the "Premier" and "Preferred" names when Epic Universe
- * opened and folded both into the Signature Collection. The stored tier still
- * separates them, because it is what distinguishes the three hotels that
- * include Express Unlimited; the label follows Universal's current wording and
- * the Express badge carries the difference.
- */
-export const TIER_LABELS: Record<string, string> = {
-  premier: "Signature Collection",
-  preferred: "Signature Collection",
-  "universal-classic": "Classic",
-  "prime-value": "Prime Value",
-  value: "Value",
-  partner: "Partner hotel",
-};
+export const TIER_LABELS: Record<string, string> = PROPERTY_TIER_LABELS;
+export { propertyTierLabel };
 
 /** Display names for affiliate merchants behind Book buttons. */
 export const MERCHANT_LABELS: Record<string, string> = {

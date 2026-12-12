@@ -1,6 +1,6 @@
 import { getProperties } from "@/lib/admin";
 import { PropertyControls } from "@/components/AdminControls";
-import { TIER_LABELS } from "@/lib/api";
+import { propertyTierLabel } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +17,9 @@ export default async function AdminHotels() {
     <>
       <div className="notice notice-warn">
         <b>The Express Pass flag drives real spending decisions.</b> A family choosing between a
-        $550 Premier room and a $250 Prime Value room is really deciding whether free Express
-        Unlimited for their party is worth $300 a night. Verify each one against the official hotel
-        page before launch — Universal changes these, and the Epic Universe hotels are new enough
-        that public sources disagree.
+        $550 Signature Collection Express hotel and a $250 Prime Value room is really deciding
+        whether free Express Unlimited for their party is worth $300 a night. Verify each one
+        against the official hotel page whenever Universal adjusts resort perks.
       </div>
 
       {[...byDestination.entries()].map(([destination, rows]) => (
@@ -50,7 +49,7 @@ export default async function AdminHotels() {
                           {p.roomCount ? ` · ${p.roomCount.toLocaleString()} rooms` : ""}
                         </div>
                       </td>
-                      <td><span className="badge">{TIER_LABELS[p.tier] ?? p.tier}</span></td>
+                      <td><span className="badge">{propertyTierLabel(p.tier, p.onSite)}</span></td>
                       <td className="tiny muted">{adapter}</td>
                       <td>
                         <PropertyControls

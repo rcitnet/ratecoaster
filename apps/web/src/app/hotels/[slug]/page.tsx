@@ -5,7 +5,7 @@ import {
   type RateCode as RateCodeValue,
 } from "@ratecoaster/shared";
 import {
-  getPublicClient, EMPTY_GATE, formatLongDate, formatStayDate, relativeTime, safe, TIER_LABELS,
+  getPublicClient, EMPTY_GATE, formatLongDate, formatStayDate, relativeTime, safe, propertyTierLabel,
 } from "@/lib/api";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -203,8 +203,8 @@ export default async function PropertyPage({
         }}
       />
       <a href="/hotels" className="tiny muted">← All hotels</a>
-      <PageIntro eyebrow={`${TIER_LABELS[property.tier] ?? property.tier} · Your next great stay`} title={property.name}
-        image={Object.hasOwn(hotelImages, slug) ? { src: `/hotels/${slug}.webp`, alt: property.name, label: "Hotel photography · Loews Hotels" } : undefined}
+      <PageIntro eyebrow={`${propertyTierLabel(property.tier, property.onSite)} · Your next great stay`} title={property.name}
+        image={Object.hasOwn(hotelImages, slug) ? { src: `/hotels/${slug}.webp`, alt: property.name, label: `Hotel photography · ${property.operator}` } : undefined}
         action={{ href: "#upcoming-nights", label: "Explore upcoming nights" }}>
         <p className="lede">Find dates worth booking, compare room types, and follow the price of your next stay.</p>
       </PageIntro>
@@ -260,7 +260,7 @@ export default async function PropertyPage({
       ) : null}
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0 20px" }}>
-        <span className="badge badge-blue">{TIER_LABELS[property.tier] ?? property.tier}</span>
+        <span className="badge badge-blue">{propertyTierLabel(property.tier, property.onSite)}</span>
         {property.includesExpressPass ? (
           <span className="badge badge-express">Free Express Unlimited</span>
         ) : null}

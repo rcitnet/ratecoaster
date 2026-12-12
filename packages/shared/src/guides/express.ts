@@ -5,10 +5,10 @@ export const EXPRESS_GUIDES: GuideContent[] = [
     slug: "universal-express-pass-worth-it",
     title: "Is Universal Express Pass worth it?",
     summary:
-      "What each Express product covers in 2026, which rides it no longer includes, when it pays for itself, and the cheaper ways to get the same result.",
+      "What each Express product covers in 2026–2027, which rides it includes or excludes, when it pays for itself, and the cheaper ways to get the same result.",
     category: "express",
     published: "2026-08-21",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "Express buys time, not access. Its value is the queue you skip, so it is worth the most on the busiest days and close to nothing on the quietest.",
       "There are four products: Express (once per ride), Express Unlimited (original two parks only), a separate Epic Universe Express, and pay-per-ride Express Now.",
@@ -31,7 +31,7 @@ export const EXPRESS_GUIDES: GuideContent[] = [
           "The name covers several different things, and the differences matter more since Epic Universe opened.",
         ],
         table: {
-          caption: "Universal Orlando Express products in 2026",
+          caption: "Universal Orlando Express products in 2026–2027",
           head: ["Product", "Where it works", "Uses per ride", "How it is sold"],
           rows: [
             ["Universal Express", "Universal Studios Florida and/or Islands of Adventure", "Once", "In advance, per person per day"],
@@ -48,9 +48,9 @@ export const EXPRESS_GUIDES: GuideContent[] = [
       {
         heading: "What Express does not cover",
         paragraphs: [
-          "Participating attractions are set by Universal and change. Two exclusions matter for planning in late 2026.",
+          "Participating attractions are set by Universal and change. Two exclusions matter for planning in 2026–2027.",
           "Hagrid's Magical Creatures Motorbike Adventure at Islands of Adventure, which has the longest regular waits in the two original parks, was added to Express in 2025 and removed again on July 1, 2026. It is standby only. That applies to purchased passes and to the Express Unlimited that comes with a hotel stay. If Hagrid's is the ride your party cares about most, Express will not help with it, and the plan should be to ride it first thing with Early Park Admission or late in the evening.",
-          "At Epic Universe, Express has not been accepted at Dragon Racer's Rally. Pteranodon Flyers at Islands of Adventure has also long been outside the programme. Universal lists the current participating attractions on its Express page, and it is worth reading that list against your own must-do rides before paying.",
+          "At Epic Universe, Harry Potter and the Battle at the Ministry and Donkey Kong: Mine-Cart Madness were added to Express after opening, leaving Dragon Racer's Rally as the main Epic ride outside the programme. Pteranodon Flyers at Islands of Adventure has also long been outside Express. Universal lists the current participating attractions on its Express page, and it is worth reading that list against your own must-do rides before paying.",
         ],
       },
       {

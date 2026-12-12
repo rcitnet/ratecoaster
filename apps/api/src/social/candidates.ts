@@ -13,10 +13,10 @@ import { buildHotelDealPost, buildWaitPost, type SocialCandidate } from "./conte
 const SITE_URL = (process.env.WEB_ORIGIN ?? "https://www.ratecoaster.net").replace(/\/$/, "");
 const DEAL_TIERS = ["premier", "preferred", "prime-value", "value"] as const;
 const TIER_LABELS: Record<(typeof DEAL_TIERS)[number], string> = {
-  premier: "Premier",
-  preferred: "Preferred",
+  premier: "Signature Collection",
+  preferred: "Signature Collection",
   "prime-value": "Prime Value",
-  value: "Value",
+  value: "Value Inns & Suites",
 };
 
 function zonedParts(now: Date, timezone: string): { date: string; hour: number; hourKey: string } {

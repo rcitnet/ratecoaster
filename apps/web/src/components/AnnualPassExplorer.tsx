@@ -473,7 +473,9 @@ export function AnnualPassExplorer({
             <p className="muted">
               Existing Pass Members upgrading between <b>December 1, 2026</b> and{" "}
               <b>January 31, 2027</b> receive a prorated credit based on their original pass price
-              and remaining months. Paid-in-full members inside their renewal window can upgrade
+              and remaining unused months (capped at 12 months). Note that upgrading{" "}
+              <b>resets your 12-month expiration date</b> to the date of upgrade rather than
+              extending your old term. Paid-in-full members inside their renewal window can upgrade
               online; FlexPay and out-of-window upgrades require a phone callback or Guest Services.
             </p>
           </div>

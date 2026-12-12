@@ -87,7 +87,7 @@ export const EXPLAINERS = {
       {
         heading: "Choosing a product",
         paragraphs: [
-          "Tickets differ in length and in park access. A one-park-per-day ticket lets you visit a different park each day. A Park-to-Park ticket lets you move between parks on the same day and is required for the Hogwarts Express. For 2026 dates, tickets of three days or more include Epic Universe on more than one day, while a two-day ticket that includes Epic allows a single day there.",
+          "Tickets differ in length and in park access. A one-park-per-day ticket lets you visit a different park each day. A Park-to-Park ticket lets you move between parks on the same day and is required for the Hogwarts Express. For 2026 and 2027 dates, standard multi-day tickets of three days or more include Epic Universe on more than one day (though some promotional 3-day bundles restrict you to one park per day), while a two-day ticket that includes Epic allows a single day there.",
           "Select a product with the chips above the calendar. Comparing the same start date across two products shows what the extra day or the Park-to-Park upgrade costs for your dates.",
         ],
       },
@@ -139,7 +139,7 @@ export const EXPLAINERS = {
         heading: "Epic Universe reservations and start dates",
         paragraphs: [
           "Pass Member access to Universal Epic Universe begins January 4, 2027. Every pass tier—including Platinum and Gold—requires an advance park reservation for Epic Universe, granted first-come, first-served from pass-member capacity, with a limit of two active Epic Universe reservations at a time.",
-          "Existing Pass Members received phased upgrade windows starting December 1, 2026 (Platinum Dec 1, Gold Dec 6, Silver Dec 11, Bronze Dec 13) with a prorated upgrade credit available through January 31, 2027, ahead of general public sales later in December 2026.",
+          "Existing Pass Members received phased upgrade windows starting December 1, 2026—adjusted for callback demand to Platinum Dec 1, Gold Dec 9, Silver Dec 19, and Bronze Dec 21—with a prorated upgrade credit available through January 31, 2027 (note that upgrading resets your 12-month expiration date to the upgrade date), ahead of general public sales later in December 2026.",
         ],
       },
       {
@@ -201,7 +201,7 @@ export const EXPLAINERS = {
       {
         heading: "Rides Express does not cover",
         paragraphs: [
-          "Participating attractions are set by Universal. Hagrid's Magical Creatures Motorbike Adventure was removed from the Express programme on July 1, 2026 and is standby only. A small number of other rides have never been included. If one ride is your reason for buying, check Universal's current list first.",
+          "Participating attractions are set by Universal. Hagrid's Magical Creatures Motorbike Adventure was removed from the Express programme on July 1, 2026 and is standby only. At Epic Universe, Harry Potter and the Battle at the Ministry and Mine-Cart Madness are now included, while Dragon Racer's Rally remains excluded. If one ride is your reason for buying, check Universal's current list first.",
         ],
       },
       {

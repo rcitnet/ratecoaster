@@ -6,7 +6,7 @@ import {
   type RateCode as RateCodeValue,
 } from "@ratecoaster/shared";
 import {
-  getPublicClient, EMPTY_GATE, dayNumber, dayOfWeekLabel, formatLongDate, relativeTime, safe, TIER_LABELS,
+  getPublicClient, EMPTY_GATE, dayNumber, dayOfWeekLabel, formatLongDate, relativeTime, safe, propertyTierLabel,
 } from "@/lib/api";
 import { AdSlot } from "@/components/AdSlot";
 import { CompareButton } from "@/components/CompareButton";
@@ -215,7 +215,7 @@ export default async function HotelsPage({
               return <a key={property.slug} className="hotel-browse-card" href={`/hotels/${property.slug}?rateCode=${rateCode}${lowest ? `&stayDate=${lowest.stayDate}` : ""}`}>
                 <HotelPhoto slug={property.slug} name={property.name} />
                 <div className="hotel-browse-copy">
-                  <span className="refresh-eyebrow">{TIER_LABELS[property.tier] ?? property.tier}</span>
+                  <span className="refresh-eyebrow">{propertyTierLabel(property.tier, property.onSite)}</span>
                   <h3>{property.name}</h3>
                   {property.includesExpressPass ? <span className="badge badge-express">Express Unlimited included</span> : null}
                   {lowest ? <><p><strong>{centsToDisplay(lowest.nightlyCents)}</strong> <span className="tiny muted">/ night</span></p><span className="tiny muted">{formatLongDate(lowest.stayDate)} · {RATE_CODE_LABELS[rateCode]} · before taxes and fees</span></> : <p className="tiny muted">Rates are being collected.</p>}
@@ -291,7 +291,7 @@ export default async function HotelsPage({
                       <td className="sticky-col">
                         <a href={`/hotels/${property.slug}`}>{property.name}</a>
                         <div style={{ display: "flex", gap: 5, marginTop: 4, flexWrap: "wrap" }}>
-                          <span className="badge">{TIER_LABELS[property.tier] ?? property.tier}</span>
+                          <span className="badge">{propertyTierLabel(property.tier, property.onSite)}</span>
                           {property.includesExpressPass ? (
                             <span className="badge badge-express">Express</span>
                           ) : null}
@@ -339,7 +339,7 @@ export default async function HotelsPage({
             <div className="card card-hover">
               <h3 style={{ fontSize: 17 }}>{property.name}</h3>
               <div className="tiny muted" style={{ marginTop: 4 }}>
-                {TIER_LABELS[property.tier] ?? property.tier} · {property.operator}
+                {propertyTierLabel(property.tier, property.onSite)} · {property.operator}
                 {property.roomCount ? ` · ${property.roomCount.toLocaleString()} rooms` : ""}
               </div>
               <div style={{ display: "flex", gap: 6, marginTop: 12, flexWrap: "wrap" }}>

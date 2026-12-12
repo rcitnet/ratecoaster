@@ -40,6 +40,7 @@ async function main() {
           name: p.name,
           tier: p.tier,
           operator: p.operator,
+          onSite: p.onSite,
           includesExpressPass: p.includesExpressPass,
           earlyParkAdmission: p.earlyParkAdmission,
           roomCount: p.roomCount,

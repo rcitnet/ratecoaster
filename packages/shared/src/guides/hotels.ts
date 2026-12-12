@@ -8,7 +8,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
       "The three hotel categories, which hotels include Express Unlimited, how each one gets you to the parks, and who each is best for.",
     category: "hotels",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "Universal Orlando has eleven on-site hotels in three categories: Signature Collection, Prime Value, and Value Inns and Suites.",
       "Only three include Express Unlimited: Loews Portofino Bay, Hard Rock Hotel and Loews Royal Pacific. Sapphire Falls and Helios Grand are Signature Collection hotels without it.",
@@ -33,12 +33,12 @@ export const HOTEL_GUIDES: GuideContent[] = [
             ["Loews Royal Pacific Resort", "Signature Collection", "1,000", "Yes", "Islands of Adventure"],
             ["Loews Sapphire Falls Resort", "Signature Collection", "1,000", "No", "Islands of Adventure"],
             ["Universal Helios Grand Hotel", "Signature Collection", "500", "No", "Epic Universe"],
-            ["Universal Cabana Bay Beach Resort", "Prime Value", "2,200", "No", "Volcano Bay"],
             ["Universal Aventura Hotel", "Prime Value", "600", "No", "Volcano Bay"],
             ["Universal Stella Nova Resort", "Prime Value", "750", "No", "Epic Universe"],
             ["Universal Terra Luna Resort", "Prime Value", "750", "No", "Epic Universe"],
-            ["Endless Summer Resort: Surfside", "Value", "750", "No", "Shuttle to all"],
-            ["Endless Summer Resort: Dockside", "Value", "2,050", "No", "Shuttle to all"],
+            ["Universal Cabana Bay Beach Resort", "Value Inns and Suites", "2,200", "No", "Volcano Bay"],
+            ["Endless Summer Resort: Surfside", "Value Inns and Suites", "750", "No", "Shuttle to all"],
+            ["Endless Summer Resort: Dockside", "Value Inns and Suites", "2,050", "No", "Shuttle to all"],
           ],
         },
       },
@@ -74,15 +74,15 @@ export const HOTEL_GUIDES: GuideContent[] = [
       {
         heading: "The Prime Value hotels",
         paragraphs: [
-          "Cabana Bay Beach Resort is the largest hotel at the resort and the one most families end up comparing everything else against. It has a 1950s beach-motel theme, two large pool areas, a bowling alley, standard rooms and family suites with a kitchenette. It has a walking path to Volcano Bay and shuttle buses to CityWalk for the two original parks, with a walking path as an alternative.",
-          "Aventura is a modern tower next to Sapphire Falls with a rooftop bar and smaller rooms, better suited to couples than to large families. Stella Nova and Terra Luna are twin 750-room resorts that opened in early 2025 across the road from Epic Universe. They are the least expensive way to stay near Epic. Stella Nova has a dedicated walking path to the park entrance, while most Terra Luna guests take the shuttle bus. Standard rooms at these two sleep four.",
+          "Universal Aventura Hotel is a modern glass tower next to Sapphire Falls with a rooftop bar and smaller rooms, better suited to couples and small groups than to large families. Stella Nova and Terra Luna are twin 750-room resorts that opened in early 2025 across the road from Epic Universe. They are the least expensive way to stay right beside Epic. Stella Nova has a dedicated walking path to the park entrance, while most Terra Luna guests take the shuttle bus. Standard rooms at these two sleep four, and overnight self-parking across all three Prime Value hotels is $30/night plus tax.",
         ],
       },
       {
-        heading: "The Value hotels",
+        heading: "The Value Inns and Suites",
         paragraphs: [
-          "Endless Summer Resort is two neighbouring hotels, Surfside Inn and Suites and Dockside Inn and Suites, with a surf theme. They are across Interstate 4 from the main resort, so everything is reached by shuttle bus. Rooms are simple and the two-bedroom suites sleep six, which makes them the lowest-cost on-site option for larger families who would otherwise need two rooms.",
-          "The trade is time. A shuttle ride each way, plus waiting for the bus at closing, is noticeably slower than walking back from the park to Hard Rock or Royal Pacific. For a family that returns to the room at midday, that difference is felt every day.",
+          "Universal groups three resorts in its Value Inns and Suites category—all with $26/night overnight self-parking plus tax and six-person family suites.",
+          "Cabana Bay Beach Resort is the largest hotel at the resort (2,200 rooms) and the one most families compare everything else against. It has a 1950s beach-motel theme, two large pool areas, a lazy river, a bowling alley, standard rooms and family suites with a kitchenette, plus a walking path to Volcano Bay and shuttle buses (or a walk) to CityWalk. Although older guides grouped it under Prime Value, Universal's official tier and parking structure place it in Value Inns and Suites.",
+          "Endless Summer Resort is two neighbouring hotels, Surfside Inn and Suites and Dockside Inn and Suites, with a surf theme across Interstate 4 from the main resort. Everything is reached by shuttle bus. Rooms are simple and the two-bedroom suites sleep six, making them the lowest-cost on-site option for larger families who would otherwise need two rooms. The trade is time: a shuttle ride each way is slower than walking back from the closer hotels.",
         ],
       },
       {
@@ -305,7 +305,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
       "What an on-site room buys beyond the bed, how to put a dollar value on it, and the cases where staying off site is the better call.",
     category: "hotels",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "On-site rooms come with Early Park Admission and free transport, and three hotels add Express Unlimited. Off-site rooms come with none of these.",
       "Add daily parking at the main garages to any off-site comparison if you plan to drive in.",
@@ -326,7 +326,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
           "A fair comparison converts the perks into dollars for your own trip and adds them to the off-site price.",
         ],
         bullets: [
-          "Parking: regular self-parking at the main garages is charged per vehicle per day. Multiply by park days. On-site guests who do not rent a car avoid both this and the rental.",
+          "Parking: regular self-parking at the main garages and Epic Universe lot is $35/day at the toll plaza ($32 pre-paid online; free after 6:00 PM on non-event nights, with Prime parking at $50–$60). Multiply by park days. On-site guests who do not rent a car avoid both this and the rental—though on-site hotels charge overnight self-parking ($26/night at Value Inns and Suites, $30/night at Prime Value, $36/night at Signature Collection) if you bring a vehicle.",
           "Early entry: harder to price, but concrete. An hour before opening is typically enough for one or two headline rides with a short wait. On a busy day that hour can replace two or three hours of afternoon queueing.",
           "Express Unlimited: at the three hotels that include it, value it at what you would otherwise have paid for Express for each person, each day, from the [Express calendar](/express-pass). If you would not have bought Express, value it at zero.",
           "Time: a walk or boat from an on-site hotel against a drive, a garage, and a walk through CityWalk. For a party that goes back to the room at midday, double it.",

@@ -8,11 +8,11 @@ export const TICKET_GUIDES: GuideContent[] = [
       "Why the same ticket changes price, how the 2026 rules for Epic Universe work, and how to match ticket length to the trip you are taking.",
     category: "tickets",
     published: "2026-08-21",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "Universal Orlando tickets are priced by the date of first use. The same ticket costs more on high-demand dates.",
       "The per-day cost falls steeply as days are added, most of all between one day and three.",
-      "From 2026, tickets of three days or more include Epic Universe on more than one day. Two-day tickets do not.",
+      "For 2026 and 2027 dates, standard tickets of three days or more include Epic Universe on more than one day. Two-day tickets do not.",
       "Compare multi-day tickets by their whole-ticket total. A low per-day figure is not the amount you pay.",
     ],
     live: "ticket-range",
@@ -41,10 +41,10 @@ export const TICKET_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "What changed for Epic Universe in 2026",
+        heading: "What changed for Epic Universe in 2026 and 2027",
         paragraphs: [
           "When Epic Universe opened in May 2025, multi-day tickets treated it as a single-visit add-on. A ticket of any length included one day at Epic Universe and no more, and there was no park-hopping into it.",
-          "For 2026 dates Universal changed that. Tickets of three days or longer now include Epic Universe on more than one day, and there is a three-park Park-to-Park option that covers Universal Studios Florida, Islands of Adventure and Epic Universe. Two-day tickets were left out of the change: a two-day visit that includes Epic is still a day at one of the original parks plus a day at Epic Universe.",
+          "For 2026 and 2027 dates Universal changed that. Standard tickets of three days or longer now include Epic Universe on more than one day, and there is a three-park Park-to-Park option that covers Universal Studios Florida, Islands of Adventure and Epic Universe. Watch the fine print on promotional 3-day bundles (such as Florida Resident offers), some of which remain one-park-per-day. Two-day tickets were left out of the multi-day Epic change: a two-day visit that includes Epic is still a day at the original parks plus a single day at Epic Universe.",
           "For planning, that makes three days the natural minimum for a trip that wants proper time at all three theme parks. It also changes the sum for a two-day visitor, who may find that the three-day ticket costs little more than the two-day one on their dates and removes the one-visit limit.",
         ],
       },
@@ -93,7 +93,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       {
         question: "Do multi-day Universal tickets include Epic Universe?",
         answer:
-          "For 2026 dates, tickets of three days or more include Epic Universe on more than one day. Two-day tickets that include Epic allow one day there.",
+          "For 2026 and 2027 dates, standard tickets of three days or more include Epic Universe on more than one day. Two-day tickets that include Epic allow one day there.",
       },
       {
         question: "What age is a child ticket at Universal Orlando?",
@@ -119,7 +119,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       "The December 2026 overhaul: Bronze, Silver, Gold and Platinum pricing for Florida and out-of-state guests, Epic Universe reservation rules, FlexPay changes, and when the Epic pass pays for itself.",
     category: "tickets",
     published: "2026-12-01",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "Universal renamed Seasonal, Power, Preferred and Premier to Bronze, Silver, Gold and Platinum, raised 2-Park and Volcano Bay pass prices, and added 3-Park and 4-Park options that include Epic Universe.",
       "Epic Universe pass visits start January 4, 2027 and require advance reservations on every tier, capped at two active reservations at a time.",
@@ -196,10 +196,10 @@ export const TICKET_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "Upgrade windows and prorated credits",
+        heading: "Upgrade windows, prorated credits and the expiration reset",
         paragraphs: [
-          "Existing Pass Members were given phased upgrade access in December 2026—Platinum on December 1, Gold on December 6, Silver on December 11, and Bronze on December 13—before general public sales later in the month. Between December 1, 2026 and January 31, 2027, Universal is offering a prorated upgrade credit based on what you paid for your existing pass and the months remaining on it.",
-          "Paid-in-full Pass Members inside their renewal window can upgrade online. FlexPay members and anyone upgrading outside their renewal window must upgrade via Universal's scheduled phone callback system or at Guest Services inside the resort. Standard paid-in-full renewals within 30 days of expiration continue to receive a 20% renewal discount.",
+          "Existing Pass Members were given phased upgrade access in December 2026—adjusted after heavy callback demand to Platinum on December 1, Gold on December 9 (pushed from Dec 6), Silver on December 19 (pushed from Dec 11), and Bronze on December 21 (pushed from Dec 13)—before general public sales later in the month. Between December 1, 2026 and January 31, 2027, Universal is offering a prorated upgrade credit based on what you originally paid for your existing pass and the unused months remaining (capped at 12 months).",
+          "One important detail catches upgrading members off guard: upgrading is structured like purchasing a new 12-month pass and resets your expiration date to the date of upgrade rather than stacking extra months onto your old term. Paid-in-full Pass Members inside their renewal window can upgrade online; FlexPay members and anyone upgrading outside their renewal window must upgrade via Universal's scheduled phone callback system or at Guest Services inside the resort. Standard paid-in-full renewals within 30 days of expiration continue to receive a 20% renewal discount.",
         ],
       },
       {
@@ -245,7 +245,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       "What Park-to-Park adds, what the Hogwarts Express has to do with it, how Epic Universe fits in, and how to tell whether the upgrade is worth paying for.",
     category: "tickets",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "A one-park-per-day ticket still lets you visit every park on the ticket, one per day. Park-to-Park adds the ability to switch parks during a day.",
       "The Hogwarts Express between the two Wizarding World lands requires Park-to-Park, because it crosses from one park to the other.",
@@ -258,7 +258,7 @@ export const TICKET_GUIDES: GuideContent[] = [
         heading: "What the two ticket types allow",
         paragraphs: [
           "Every Universal Orlando ticket is one of two kinds. A one-park-per-day ticket, which Universal also calls a base ticket, admits you to one park each day. You can choose a different park each day, and you can leave and re-enter the same park, but once you have entered one park you cannot enter another until tomorrow.",
-          "A Park-to-Park ticket removes that limit. You can go to Islands of Adventure in the morning and Universal Studios Florida in the afternoon, or back and forth as often as you like. For 2026 there are two-park and three-park versions, the latter adding Epic Universe.",
+          "A Park-to-Park ticket removes that limit. You can go to Islands of Adventure in the morning and Universal Studios Florida in the afternoon, or back and forth as often as you like. For 2026 and 2027 dates there are two-park and three-park versions, the latter adding Epic Universe.",
           "The upgrade is priced per ticket, not per day. On a one-day ticket it is a large jump, because a one-day Park-to-Park ticket is effectively admission to two parks. On a five-day ticket the same flexibility is a modest addition spread across the whole trip.",
         ],
       },
@@ -321,7 +321,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       {
         question: "Can you park hop to Epic Universe?",
         answer:
-          "With a three-park Park-to-Park ticket for 2026 dates, yes. Epic Universe is a shuttle or car journey from the other two parks, so allow time for the transfer.",
+          "With a three-park Park-to-Park ticket for 2026 and 2027 dates, yes. Epic Universe is a shuttle or car journey from the other two parks, so allow time for the transfer.",
       },
     ],
     related: ["understanding-universal-ticket-pricing", "epic-universe-first-visit", "universal-trip-budget-checklist"],

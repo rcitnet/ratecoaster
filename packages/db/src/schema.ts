@@ -87,6 +87,7 @@ export const propertyTierEnum = pgEnum("property_tier", [
   "universal-classic",
   "prime-value",
   "value",
+  "on-site",
   "partner",
 ]);
 

@@ -15,7 +15,7 @@ export type PropertySeed = {
   destination: "universal-orlando" | "universal-hollywood" | "universal-kids-frisco";
   slug: string;
   name: string;
-  tier: "premier" | "preferred" | "universal-classic" | "prime-value" | "value" | "partner";
+  tier: "premier" | "preferred" | "universal-classic" | "prime-value" | "value" | "on-site" | "partner";
   operator: string;
   onSite: boolean;
   includesExpressPass: boolean;
@@ -84,15 +84,14 @@ export const PROPERTIES: PropertySeed[] = [
     collectorConfig: { adapter: "universal-ibe", hotelId: 14843, hotelGroupId: 641 },
   },
 
-  // ---- Universal Orlando: Preferred ----
+  // ---- Universal Orlando: Signature Collection (no Express included) ----
   {
     destination: "universal-orlando",
     slug: "helios-grand",
     name: "Universal Helios Grand Hotel",
     tier: "preferred",
-    // VERIFY: Helios Grand sits inside Epic Universe with a private park
-    // entrance. Whether that comes with Express Unlimited has been reported
-    // inconsistently; confirm against the official hotel page before relying on it.
+    // Helios Grand sits inside Epic Universe with a dedicated park entrance
+    // and Early Park Admission, but does NOT include Express Pass.
     operator: "Loews Hotels",
     onSite: true,
     includesExpressPass: false,
@@ -160,11 +159,12 @@ export const PROPERTIES: PropertySeed[] = [
     longitude: -81.4696,
     collectorConfig: { adapter: "universal-ibe", hotelId: 14856, hotelGroupId: 641 },
   },
+  // ---- Universal Orlando: Value Inns and Suites ----
   {
     destination: "universal-orlando",
     slug: "cabana-bay",
     name: "Universal Cabana Bay Beach Resort",
-    tier: "prime-value",
+    tier: "value",
     operator: "Loews Hotels",
     onSite: true,
     includesExpressPass: false,
@@ -174,8 +174,6 @@ export const PROPERTIES: PropertySeed[] = [
     longitude: -81.4738,
     collectorConfig: { adapter: "universal-ibe", hotelId: 14844, hotelGroupId: 641 },
   },
-
-  // ---- Universal Orlando: Value ----
   {
     destination: "universal-orlando",
     slug: "endless-summer-surfside",
@@ -210,7 +208,7 @@ export const PROPERTIES: PropertySeed[] = [
     destination: "universal-kids-frisco",
     slug: "universal-kids-hotel",
     name: "Universal Kids Resort Hotel",
-    tier: "partner",
+    tier: "on-site",
     operator: "Universal Destinations & Experiences",
     onSite: true,
     includesExpressPass: false,
@@ -235,7 +233,7 @@ export type ParkSeed = {
  * Provider IDs verified live against queue-times.com/parks.json and
  * api.themeparks.wiki/v1/destinations. Both are free and unauthenticated.
  *
- * Universal Kids Resort is absent from both providers as of August 2026 — it
+ * Universal Kids Resort is absent from both providers as of December 2026 — it
  * opened on 1 July 2026 and neither has added it. Its row is seeded with null
  * IDs so the park exists in the UI; the wait collector skips it until an ID is
  * filled in, at which point it starts working with no code change.
@@ -540,11 +538,29 @@ export const TICKET_PRODUCTS: TicketProductSeed[] = [
     collectorConfig: { adapter: "universal-hollywood-express", productCode: null },
   },
   {
+    destination: "universal-hollywood",
+    slug: "ush-universal-express-unlimited",
+    name: "Universal Express Unlimited",
+    kind: "express-pass",
+    days: 1,
+    parkCount: 1,
+    collectorConfig: { adapter: "universal-hollywood-express-unlimited", productCode: null },
+  },
+  {
     destination: "universal-kids-frisco",
     slug: "ukr-1-day",
     name: "1-Day Admission",
     kind: "single-park-1-day",
     days: 1,
+    parkCount: 1,
+    collectorConfig: { adapter: "universal-frisco-tickets", productCode: null },
+  },
+  {
+    destination: "universal-kids-frisco",
+    slug: "ukr-2-day",
+    name: "2-Day Admission",
+    kind: "single-park-multi-day",
+    days: 2,
     parkCount: 1,
     collectorConfig: { adapter: "universal-frisco-tickets", productCode: null },
   },

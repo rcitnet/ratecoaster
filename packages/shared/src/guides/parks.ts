@@ -8,11 +8,11 @@ export const PARK_GUIDES: GuideContent[] = [
       "The five worlds, how tickets, Express and early entry work differently at Universal's newest park, where to stay, and how many days to give it.",
     category: "parks",
     published: "2026-11-09",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "Epic Universe is a separate park on a separate site, a shuttle ride from Universal Studios Florida and Islands of Adventure.",
       "Express there is its own product: one use per ride, no Unlimited version, and not included with any hotel.",
-      "For 2026 dates, tickets of three days or more include Epic Universe on more than one day.",
+      "For 2026 and 2027 dates, standard multi-day tickets of three days or more include Epic Universe on more than one day.",
       "Most first-time visitors need more than one day to see all five worlds without rushing.",
     ],
     sections: [
@@ -38,7 +38,7 @@ export const PARK_GUIDES: GuideContent[] = [
         heading: "Tickets",
         paragraphs: [
           "In its first year, Epic Universe was sold as a single visit. A multi-day Universal ticket included one day there regardless of its length, and there was no park-hopping in or out.",
-          "For 2026 dates the rules are looser. Tickets of three days or longer include Epic Universe on more than one day, and a three-park Park-to-Park option lets you move between all three theme parks on the same day. Two-day tickets still allow a single Epic day. One-day Epic Universe tickets are sold separately and are priced by date like everything else.",
+          "For 2026 and 2027 dates the rules are looser. Standard tickets of three days or longer include Epic Universe on more than one day, and a three-park Park-to-Park option lets you move between all three theme parks on the same day (check the fine print on promotional 3-day bundles, some of which restrict entry to one park per day). Two-day tickets still allow a single Epic day. One-day Epic Universe tickets are sold separately and are priced by date like everything else.",
           "For annual passes, Universal launched 3-Park (USF, IOA and Epic Universe) and 4-Park passes in December 2026 under its new Bronze, Silver, Gold and Platinum tiers. Pass Member visits to Epic Universe begin January 4, 2027 and require an advance park reservation on every tier (up to two active reservations at a time). Guests holding a 2-Park or Volcano Bay-only pass still buy dated one-day Epic tickets separately at a pass discount. Compare all pass tiers on the [Annual Passes page](/annual-passes), or check dated single-day rates on the [ticket calendar](/tickets).",
         ],
       },
@@ -53,8 +53,9 @@ export const PARK_GUIDES: GuideContent[] = [
           "No hotel includes it. The Express Unlimited that comes with Portofino Bay, Hard Rock and Royal Pacific does not work at Epic, and neither Helios Grand nor the two neighbouring resorts include any Express. The one non-standalone route is the Platinum Annual Pass (formerly Premier) with Epic Universe access, which includes one-time Express per participating attraction after 4:00 PM during regular park hours.",
         ],
         after: [
-          "A small number of attractions sit outside the programme. Dragon Racer's Rally has not accepted Express. Check Universal's current list before buying if a particular ride is the reason you want the pass.",
-          "Epic Universe Express is among the most expensive passes Universal sells, and it has sold out in advance on busy dates. If you intend to buy it, do so once your date is fixed. The alternative is Express Now, a pay-per-ride option bought in the app on the day, which is explained in [its own guide](/guides/universal-express-now-single-ride).",
+          "Both Harry Potter and the Battle at the Ministry and Donkey Kong: Mine-Cart Madness were added to the Epic Universe Express programme after the park's initial launch period, leaving Dragon Racer's Rally as the main ride outside Express. Check Universal's current list before buying if a particular ride is the reason you want the pass.",
+          "Epic Universe Express is among the most expensive passes Universal sells (typically $180 to $360+ per person depending on date), and it has sold out in advance on busy dates. If you intend to buy it, do so once your date is fixed. The alternative is Express Now, a pay-per-ride option bought in the app on the day, which is explained in [its own guide](/guides/universal-express-now-single-ride).",
+          "Looking ahead, Universal has also filed permits and begun site preparation for a new indoor roller coaster expansion in Dark Universe, with work active across 2026 and 2027.",
         ],
       },
       {
@@ -99,7 +100,7 @@ export const PARK_GUIDES: GuideContent[] = [
       {
         question: "Is Epic Universe included in a regular Universal Orlando ticket?",
         answer:
-          "Only on tickets that name it. One-day Epic Universe tickets are sold separately, and for 2026 dates multi-day tickets of three days or more include Epic Universe on more than one day.",
+          "Only on tickets that name it. One-day Epic Universe tickets are sold separately, and for 2026 and 2027 dates standard multi-day tickets of three days or more include Epic Universe on more than one day.",
       },
       {
         question: "Can you walk from Epic Universe to Universal Studios Florida?",
@@ -411,11 +412,11 @@ export const PARK_GUIDES: GuideContent[] = [
       "One park instead of three, a ticket that bundles Express, no on-site hotels, and a new coaster. What Orlando regulars and first-timers should know before a day in Hollywood.",
     category: "parks",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "Universal Studios Hollywood is a single park that most visitors cover in one full day.",
-      "Fast & Furious: Hollywood Drift, the park's first high-speed outdoor coaster, opened on September 16, 2026.",
-      "Express is sold as a ticket type that includes admission, with one priority entry per attraction.",
+      "Fast & Furious: Hollywood Drift opened on September 16, 2026—and is excluded from standard Universal Express and Express Unlimited.",
+      "Hollywood sells both Universal Express and Universal Express Unlimited as ticket types that include admission, plus a separate Timed Express add-on for Hollywood Drift.",
       "There are no Universal-run hotels, so Orlando's hotel perks have no equivalent here.",
     ],
     sections: [
@@ -429,8 +430,8 @@ export const PARK_GUIDES: GuideContent[] = [
       {
         heading: "What is there that Orlando does not have",
         paragraphs: [
-          "The Studio Tour is the reason the park exists. It is a tram ride of around an hour through the real backlot, past standing sets and soundstages, with several built-in attractions along the way. Nothing at Universal Orlando is comparable, and it should be on every first visit. Because production schedules affect the route, the content varies a little from day to day.",
-          "Fast & Furious: Hollywood Drift opened to the public on September 16, 2026 after several weeks of previews. It is the park's first high-speed outdoor roller coaster, with cars that rotate to simulate drifting. As the newest ride in the park it has the longest waits, and it is the one to ride first. A second version is under construction at Universal Studios Florida with an opening expected in 2027.",
+          "The Studio Tour is the reason the park exists. It is a tram ride of around an hour through the real backlot, past standing sets and soundstages, with several built-in attractions along the way (note that the Studio Tour's Fast & Furious—Supercharged segment permanently closed in March 2025). Nothing at Universal Orlando is comparable, and it should be on every first visit. Because production schedules affect the route, the content varies a little from day to day.",
+          "Fast & Furious: Hollywood Drift opened to the public on September 16, 2026 after several weeks of previews. It is the park's first high-speed outdoor roller coaster—reaching up to 72 mph with 360-degree rotating cars styled after Dom's Dodge Charger, Han's Mazda RX-7, and Brian's Skyline and Supra. As the newest ride in the park it holds the longest waits and is excluded from standard Express passes, making it the ride to prioritise first. A Florida version is under construction at Universal Studios Florida on the former Rip Ride Rockit site for a 2027 opening.",
         ],
       },
       {
@@ -441,22 +442,23 @@ export const PARK_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "Tickets and Express",
+        heading: "Tickets, Express and Annual Passes",
         paragraphs: [
           "Admission is priced by date, as in Orlando, and buying online in advance has generally been cheaper than buying at the gate. Children under three are free and child prices apply from three to nine.",
-          "Express works differently. In Orlando, Express is an add-on bought on top of a park ticket. In Hollywood, Universal Express is a ticket type in its own right that includes park admission and one priority entry to each participating ride and show. There is no unlimited version. Guests with a general admission ticket can sometimes upgrade inside the park if Express has not sold out.",
-          "Because the park is compact, the case for Express is narrower than in Orlando. On a quiet weekday it is unnecessary. On a summer Saturday or a holiday, with the Studio Tour alone taking an hour plus its queue, it can be the difference between finishing the park and not.",
+          "Express works differently from Orlando. In Orlando, Express is an add-on bought on top of a park ticket. In Hollywood, Universal sells both Universal Express (starting around $189.95+, including admission and one priority entry per participating attraction) and Universal Express Unlimited (starting around $239.95+, including admission and unlimited priority entry at participating rides). Guests with general admission can sometimes upgrade inside the park if Express has not sold out.",
+          "One major exception matters: Fast & Furious: Hollywood Drift is excluded from standard Universal Express and Universal Express Unlimited. To skip its line, guests must buy the separate Fast & Furious: Hollywood Drift Timed Express Access Add-on (starting around $19.95+) or book a VIP Experience or R.I.P. Tour.",
+          "For repeat visitors, Hollywood offers five Annual Pass tiers: California Neighbor (~$179.95, heaviest blockouts), Silver (~$219.95), Gold (~$299.95 with general parking), Platinum (~$579.95–$629.95 with no blockouts, after-3:00 PM Express and 1 Halloween Horror Nights ticket), and the top-tier Diamond Annual Pass ($999.95), which adds all-day 1x Express, 20% food and merchandise discounts, 1 HHN ticket, 1 Universal Fan Fest Nights ticket, and 1 complimentary VIP Experience.",
         ],
         bullets: [
-          "Check whether your ticket includes early access to Super Nintendo World. On busy days Universal has controlled entry to the land, and some ticket types guarantee it.",
-          "Separately ticketed events, including Halloween Horror Nights on select autumn nights, are not covered by daytime admission.",
-          "Parking is charged per vehicle and is priced in tiers by distance from the entrance.",
+          "Super Nintendo World Early Access is sold as a separate add-on (~$20–$30+ per person), granting entry to the land one hour before park opening plus a bonus one-time Express entry for the Studio Tour before 11:00 AM.",
+          "Parking is priced in tiers: General Parking is $40 before 5:00 PM ($10 after 5:00 PM), Preferred Parking is $60 ($20 after 5:00 PM), and Front Gate Parking starts at $70. Pass Member free parking excludes Fridays–Sundays after 6:00 PM in April, May, September, and October.",
+          "2027 events & seasonal closures: Super Silly Fun Land's wet play area is closed for winter and reopens March 28, 2027. Separately ticketed Universal Fan Fest Nights returns April 16–May 16, 2027, alongside Butterbeer Season (March–May 2027), Mega Movie Summer (Summer 2027), and Halloween Horror Nights (September 2027).",
         ],
       },
       {
         heading: "Where to stay",
         paragraphs: [
-          "Universal does not operate hotels at Hollywood. There are independent hotels within walking distance of the entrance in Universal City, and the park is on the Los Angeles Metro B Line, which connects it to Hollywood and downtown without a car.",
+          "Universal does not operate on-site hotels at Hollywood. There are independent hotels within walking distance of the entrance in Universal City (including the adjacent Hilton Los Angeles Universal City, which has an approved 18-story expansion tower in development), and the park is on the Los Angeles Metro B Line, which connects it to Hollywood and downtown without a car.",
           "That means none of the Orlando hotel logic carries over. There is no Early Park Admission through a hotel stay, no hotel that includes Express, and no passholder room rate to track. Hotel choice here is an ordinary Los Angeles decision about location, price and parking.",
         ],
       },
@@ -494,9 +496,9 @@ export const PARK_GUIDES: GuideContent[] = [
           "No. There are independent hotels nearby in Universal City, but none are operated by Universal and none include park perks.",
       },
       {
-        question: "Does Hollywood have Express Unlimited?",
+        question: "Does Hollywood have Express Unlimited, and does it include Hollywood Drift?",
         answer:
-          "No. Universal Express in Hollywood includes admission and one priority entry per participating attraction.",
+          "Yes—Universal Studios Hollywood sells both Universal Express and Universal Express Unlimited as ticket bundles that include admission. However, Fast & Furious: Hollywood Drift is excluded from both and requires its own Timed Express Access Add-on or a VIP Experience.",
       },
     ],
     related: ["understanding-universal-ticket-pricing", "universal-express-pass-worth-it", "reading-wait-times-like-a-local"],

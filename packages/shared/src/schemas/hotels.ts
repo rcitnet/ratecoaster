@@ -38,16 +38,40 @@ export const RATE_CODE_LABELS: Record<RateCode, string> = {
   MIL: "Military",
 };
 
-/** Universal Orlando's marketing tiers, which map to real perks. */
+/** Universal's hotel tiers, which map to real perks and parking rates. */
 export const PropertyTier = z.enum([
-  "premier", // includes Express Unlimited — the reason these cost what they do
-  "preferred",
+  "premier", // Signature Collection — includes Express Unlimited at USF & IOA
+  "preferred", // Signature Collection — full-service without included Express
   "universal-classic",
   "prime-value",
-  "value",
-  "partner", // Other official resort-hotel classifications
+  "value", // Value Inns and Suites (Cabana Bay, Endless Summer)
+  "on-site", // Official Universal-operated on-site hotel (e.g., Universal Kids Resort Hotel)
+  "partner", // Non-Universal partner hotel
 ]);
 export type PropertyTier = z.infer<typeof PropertyTier>;
+
+/**
+ * Current public hotel category names used by Universal.
+ *
+ * `premier` and `preferred` stay distinct in storage because only the three
+ * former Premier resorts include Express Unlimited; both render as Universal's
+ * current "Signature Collection" tier while the Express badge carries the perk.
+ */
+export const PROPERTY_TIER_LABELS: Record<PropertyTier, string> = {
+  premier: "Signature Collection",
+  preferred: "Signature Collection",
+  "universal-classic": "Classic",
+  "prime-value": "Prime Value",
+  value: "Value Inns & Suites",
+  "on-site": "On-Site Resort",
+  partner: "Partner hotel",
+};
+
+/** Resolve the user-facing category label, safely upgrading legacy on-site partner rows. */
+export function propertyTierLabel(tier: string, onSite?: boolean): string {
+  if (tier === "partner" && onSite) return PROPERTY_TIER_LABELS["on-site"];
+  return PROPERTY_TIER_LABELS[tier as PropertyTier] ?? tier.replaceAll("-", " ");
+}
 
 export const Property = z.object({
   id: z.string(),

@@ -120,12 +120,12 @@ export const BASICS_GUIDES: GuideContent[] = [
       "The line items that decide the total, the ones people forget, and the order to price them in so the cheap-looking option does not end up the expensive one.",
     category: "start-here",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "Hotel, admission and Express Pass are the three prices that move by date. Price all three for the same dates before judging any one of them.",
-      "Room rates are quoted before roughly 12.5% in combined state and county tax, and on-site hotels charge for overnight parking.",
+      "Room rates are quoted before roughly 12.5% in combined state and county tax, and on-site hotels charge $26–$36/night plus tax for overnight self-parking.",
       "Express Pass is priced per person per day, so it scales with party size while a room upgrade does not.",
-      "Multi-day tickets drop sharply in per-day cost from the third day, and in 2026 tickets of three days or more include Epic Universe on more than one day.",
+      "Multi-day tickets drop sharply in per-day cost from the third day, and for 2026 and 2027 dates standard tickets of three days or more include Epic Universe on more than one day.",
     ],
     sections: [
       {
@@ -139,7 +139,7 @@ export const BASICS_GUIDES: GuideContent[] = [
         heading: "The hotel line",
         paragraphs: [
           "The rate in any hotel grid, here or on Universal's own site, is the nightly room rate before tax. Universal's hotel pages list Florida sales tax at 6.5% and Orange County occupancy tax at 6%, charged as a percentage of the room rate each night. On a $250 room that is a little over $31 a night that does not appear in the headline number.",
-          "Universal's on-site hotels do not add a nightly resort fee, which sets them apart from many Orlando-area hotels. They do charge for overnight self-parking, and the amount depends on the hotel category. If you are driving or renting a car, add the parking rate from the hotel's own page for each night. If you are flying in and staying on site, you may not need a car at all, since every on-site hotel has free transportation to the parks.",
+          "Universal's on-site hotels do not add a nightly resort fee, which sets them apart from many Orlando-area hotels. They do charge for overnight self-parking by category (plus tax): $26/night at Value Inns and Suites (Cabana Bay, Surfside and Dockside), $30/night at Prime Value (Aventura, Stella Nova and Terra Luna), and $36/night ($45 valet) at Signature Collection hotels (Portofino Bay, Hard Rock, Royal Pacific, Sapphire Falls and Helios Grand). If you are flying in and staying on site, you may not need a car at all, since every on-site hotel has free transportation to the parks.",
         ],
         bullets: [
           "Nightly rate times nights, for one room type across the whole stay.",
@@ -152,7 +152,7 @@ export const BASICS_GUIDES: GuideContent[] = [
         heading: "The admission line",
         paragraphs: [
           "Universal prices tickets by the date of first use. A one-day ticket for a quiet weekday in late January and the same ticket for the Saturday before Christmas are different prices. Tickets are sold per person, children aged three to nine pay a slightly lower child price, and children under three are free.",
-          "The per-day cost of a ticket falls quickly as days are added. Two single-day tickets cost far more than one two-day ticket, and the per-day figure keeps dropping through four and five days. For 2026, Universal changed how Epic Universe fits in: tickets of three days or more now include Epic Universe on more than one day and there is a three-park Park-to-Park option, while two-day tickets do not carry that multi-day Epic access. If Epic Universe matters to your trip, that rule alone can decide the ticket length. The details are in the [ticket pricing guide](/guides/understanding-universal-ticket-pricing).",
+          "The per-day cost of a ticket falls quickly as days are added. Two single-day tickets cost far more than one two-day ticket, and the per-day figure keeps dropping through four and five days. For 2026 and 2027 dates, standard tickets of three days or more include Epic Universe on more than one day and there is a three-park Park-to-Park option, while two-day tickets do not carry multi-day Epic access. If Epic Universe matters to your trip, that rule alone can decide the ticket length. The details are in the [ticket pricing guide](/guides/understanding-universal-ticket-pricing).",
         ],
         bullets: [
           "Adult and child tickets for the right number of park days. Arrival and departure days are not always park days.",
@@ -174,7 +174,7 @@ export const BASICS_GUIDES: GuideContent[] = [
           "The remaining costs are smaller individually and easy to leave out. Together they often add 15 to 25 percent to a trip that was budgeted on hotel and tickets alone.",
         ],
         bullets: [
-          "Day parking at the main garages if you are staying off site. It is charged per vehicle per day.",
+          "Day parking at the main garages and Epic Universe lot if staying off site: $35/day at the toll plaza ($32 pre-paid online; free after 6:00 PM on non-event nights; Prime $50–$60; Valet $38 for ≤2 hrs or $76–$81 over 2 hrs; RV $45).",
           "Airport transfers. On-site hotels are roughly 16 miles from Orlando International Airport, and neither a shuttle nor a ride share is free.",
           "Food. Counter-service meals in the parks, table-service dinners at CityWalk and snacks add up faster than most people plan for, especially with children.",
           "Lockers on rides that require them for larger bags, and a locker at Volcano Bay when the water park is open.",
@@ -213,7 +213,7 @@ export const BASICS_GUIDES: GuideContent[] = [
       {
         question: "What is the cheapest way to add Epic Universe?",
         answer:
-          "For most multi-day trips in 2026 it is a ticket of three days or more, which includes Epic Universe on more than one day. Price the exact dates on the ticket calendar, since the per-day cost changes with the start date.",
+          "For most multi-day trips in 2026 and 2027 it is a standard ticket of three days or more, which includes Epic Universe on more than one day. Price the exact dates on the ticket calendar, since the per-day cost changes with the start date.",
       },
     ],
     related: ["how-ratecoaster-compares-prices", "cheapest-time-to-visit-universal-orlando", "premier-hotel-or-express-pass"],

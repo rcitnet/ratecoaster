@@ -3,11 +3,13 @@ import { test } from "node:test";
 import {
   computePassBreakEven,
   UOAP_EPIC_START_DATE,
+  UOAP_ROLLOUT_WINDOWS,
   UOAP_TIERS,
   uoapEpicAddOnCents,
   uoapPriorIncreaseCents,
   uoapTierById,
 } from "./annual-passes.js";
+import { propertyTierLabel } from "./schemas/hotels.js";
 
 test("UOAP pricing catalog keeps Volcano Bay and Florida Resident differentials consistent", () => {
   assert.equal(UOAP_TIERS.length, 4);
@@ -73,4 +75,19 @@ test("UOAP Epic add-on break-even accurately compares 2-Park + 1-day Epic vs 3-P
   assert.ok(twoDays.epicPassNetSavingsCents > 0);
   // Hotel saving includes 12.5% tax: 4 * $50 * 1.125 = $225 (22_500 cents)
   assert.equal(twoDays.estimatedHotelSavingsWithTaxCents, 22_500);
+});
+
+test("UOAP rollout windows reflect revised December 2026 dates and propertyTierLabel maps current Universal tiers", () => {
+  const byTier = new Map(UOAP_ROLLOUT_WINDOWS.map((w) => [w.tier, w.dateLabel]));
+  assert.equal(byTier.get("Platinum"), "December 1, 2026");
+  assert.equal(byTier.get("Gold"), "December 9, 2026");
+  assert.equal(byTier.get("Silver"), "December 19, 2026");
+  assert.equal(byTier.get("Bronze"), "December 21, 2026");
+
+  assert.equal(propertyTierLabel("premier"), "Signature Collection");
+  assert.equal(propertyTierLabel("preferred"), "Signature Collection");
+  assert.equal(propertyTierLabel("value"), "Value Inns & Suites");
+  assert.equal(propertyTierLabel("on-site"), "On-Site Resort");
+  assert.equal(propertyTierLabel("partner", true), "On-Site Resort");
+  assert.equal(propertyTierLabel("partner", false), "Partner hotel");
 });

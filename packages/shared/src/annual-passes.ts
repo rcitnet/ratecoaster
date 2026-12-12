@@ -12,7 +12,7 @@ export type PassTierId = "bronze" | "silver" | "gold" | "platinum";
 export type PassResidency = "nonFlorida" | "florida";
 export type PassParkCombo = "twoPark" | "threeParkVb" | "threeParkEpic" | "fourPark";
 
-export const UOAP_UPDATED_DATE = "2026-12-01";
+export const UOAP_UPDATED_DATE = "2026-12-11";
 /** First date Pass Members with Epic-inclusive passes can visit Epic Universe. */
 export const UOAP_EPIC_START_DATE = "2027-01-04";
 export const UOAP_MAX_ACTIVE_EPIC_RESERVATIONS = 2;
@@ -35,31 +35,31 @@ export const UOAP_ROLLOUT_WINDOWS: readonly PassRolloutWindow[] = [
     tier: "Platinum",
     formerName: "Premier",
     dateLabel: "December 1, 2026",
-    note: "First existing Pass Member upgrade window opens.",
+    note: "First existing Pass Member upgrade window opened on schedule.",
   },
   {
     tier: "Gold",
     formerName: "Preferred",
-    dateLabel: "December 6, 2026",
-    note: "Existing Gold / Preferred Pass Members eligible to upgrade.",
+    dateLabel: "December 9, 2026",
+    note: "Existing Gold / Preferred Pass Members eligible to upgrade (delayed from Dec 6 due to callback volume).",
   },
   {
     tier: "Silver",
     formerName: "Power",
-    dateLabel: "December 11, 2026",
-    note: "Existing Silver / Power Pass Members eligible to upgrade.",
+    dateLabel: "December 19, 2026",
+    note: "Existing Silver / Power Pass Members eligible to upgrade (delayed from Dec 11).",
   },
   {
     tier: "Bronze",
     formerName: "Seasonal",
-    dateLabel: "December 13, 2026",
-    note: "Existing Bronze / Seasonal Pass Members eligible to upgrade.",
+    dateLabel: "December 21, 2026",
+    note: "Existing Bronze / Seasonal Pass Members eligible to upgrade (delayed from Dec 13).",
   },
   {
     tier: "General public",
     formerName: null,
     dateLabel: "Later in December 2026",
-    note: "New Epic-inclusive pass sales open to the general public; visits begin January 4, 2027.",
+    note: "New Epic-inclusive pass sales open to the general public following existing-member windows; visits begin January 4, 2027.",
   },
 ] as const;
 

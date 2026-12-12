@@ -25,7 +25,7 @@ export interface HotelProfile {
   reviewed: string;
 }
 
-const REVIEWED = "2026-11-09";
+const REVIEWED = "2026-12-11";
 
 export const HOTEL_PROFILES: Record<string, HotelProfile> = {
   "portofino-bay": {
@@ -154,6 +154,7 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
       "With 500 rooms it is the smallest Signature Collection hotel and books up early.",
       "Early Park Admission is included and is especially useful here, given the walk is so short.",
       "If you want Express at Epic Universe, budget for it separately for every person.",
+      "Overnight self-parking is $36/night ($45 valet) plus tax. Day visitors without an overnight stay face steep day-visitor parking rates ($125+ plus tax) unless validated by a qualifying dining or bar spend (typically $50–$75 at Flora Taverna or Bar Helios).",
     ],
     guides: ["epic-universe-first-visit", "universal-orlando-hotels-compared"],
     reviewed: REVIEWED,
@@ -161,7 +162,7 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
   "cabana-bay": {
     summary:
       "The largest hotel at Universal Orlando and the usual benchmark for value: retro styling, two big pool areas, family suites that sleep six and a walking path to Volcano Bay.",
-    category: "Prime Value",
+    category: "Value Inns and Suites",
     opened: "2014",
     parks: "Volcano Bay; Universal Studios Florida and Islands of Adventure by shuttle",
     transport: "Shuttle bus or walking path to CityWalk",
@@ -178,6 +179,7 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
       "Shuttle buses run to CityWalk for Universal Studios Florida and Islands of Adventure, and a walking path covers the same trip in around twenty minutes or more. Volcano Bay is next door by a dedicated path, though the water park is closed until spring 2027. Epic Universe is reached by shuttle bus.",
     goodToKnow: [
       "Express Pass is not included.",
+      "Overnight self-parking is $26/night plus tax (the Value Inns and Suites rate, $4 less per night than Prime Value hotels).",
       "Rooms in the towers nearest the bus stop and the Volcano Bay path save real time. Ask at check-in.",
       "Family suites sell out first on school holidays. If you need one, book early.",
     ],
@@ -204,8 +206,9 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
       "Shuttle buses run to CityWalk, and a walking path reaches the parks in around fifteen to twenty minutes. Volcano Bay is a short walk when the water park is open. Epic Universe is reached by shuttle bus.",
     goodToKnow: [
       "Express Pass is not included.",
+      "Overnight self-parking is $30/night plus tax (Prime Value rate).",
       "It has one pool, which is small next to those at Cabana Bay and Sapphire Falls.",
-      "Compare its rate with Cabana Bay on the same night. The two swap places as the cheaper Prime Value hotel.",
+      "Compare its rate with Cabana Bay next door on the same night. The two often sit close in price even though Universal places Cabana Bay in Value Inns and Suites.",
     ],
     guides: ["universal-orlando-hotels-compared", "on-site-vs-off-site-universal-orlando"],
     reviewed: REVIEWED,
@@ -316,14 +319,14 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
   },
   "universal-kids-hotel": {
     summary:
-      "The 300-room hotel at the entrance to Universal Kids Resort in Frisco, Texas, with bunk beds in every room and the park a short walk away.",
-    category: "On-site resort hotel",
+      "The 300-room Universal-operated hotel at the entrance to Universal Kids Resort in Frisco, Texas, with bunk beds in every room, Early Park Admission and a dedicated park entrance.",
+    category: "On-Site Resort",
     opened: "2026",
     parks: "Universal Kids Resort",
-    transport: "Walk to the park entrance",
+    transport: "Dedicated hotel-guest entrance into the park",
     overview: [
-      "Universal Kids Resort Hotel opened with the park on July 1, 2026. It stands beside the park entrance and is designed, like the park, around families with young children. Every one of its 300 rooms has bunk beds, and the hotel is themed for young guests throughout.",
-      "There are four room types: standard, deluxe and signature queen rooms, and family suites. Signature rooms sleep up to five and family suites up to six. Rates move with demand by date in the same way as Universal's Orlando hotels, and weekends and school holidays cost noticeably more than term-time weeknights.",
+      "Universal Kids Resort Hotel opened with the park on July 1, 2026 and is operated directly by Universal Destinations & Experiences. It stands right at the park entrance and is designed, like the park, around families with young children. Every one of its 300 rooms has bunk beds, and the hotel is themed for young guests throughout.",
+      "There are four room types: standard, deluxe and signature queen rooms, and family suites. Signature rooms sleep up to five and family suites up to six. Registered hotel guests receive Early Park Admission (one hour before regular opening for select lands such as SpongeBob SquarePants Bikini Bottom), a dedicated park entrance and complimentary merchandise delivery from the park to the hotel.",
     ],
     bestFor: [
       "Two-day visits with children under about seven.",
@@ -331,11 +334,12 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
       "Anyone who wants to walk back for a nap or a swim in the middle of the day.",
     ],
     gettingAround:
-      "The park entrance is a short walk from the hotel. The resort is in Frisco, north of Dallas, and most guests arrive by car. Dallas Fort Worth International and Dallas Love Field are the nearest major airports.",
+      "Hotel guests walk straight into the park via a dedicated hotel entrance. The resort is in Frisco, north of Dallas, and most guests arrive by car. Dallas Fort Worth International and Dallas Love Field are the nearest major airports.",
     goodToKnow: [
-      "For a one-day visit by a family that lives nearby, a hotel is not needed at all.",
-      "Frisco has many ordinary hotels within a short drive, which are worth comparing on busy dates.",
-      "Check Universal Kids Resort's site for current hotel guest benefits, which are still settling in the park's first year.",
+      "Universal Kids Resort operates on a seasonal calendar with scheduled mid-week closures in winter (including dates in January and February 2027). Check the park operating calendar before booking a stay.",
+      "Children under age 2 enter the park free (ages 2 and older require admission)—stricter than Orlando and Hollywood's under-3 cutoff.",
+      "Universal Kids Resort does not offer Express Pass; Early Park Admission with an on-site stay is the main way to get ahead of morning lines.",
+      "Frisco has many ordinary hotels within a short drive, which are worth comparing on busy weekend dates.",
     ],
     guides: ["universal-kids-resort-frisco-guide", "universal-orlando-with-young-kids"],
     reviewed: REVIEWED,

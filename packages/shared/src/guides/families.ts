@@ -8,7 +8,7 @@ export const FAMILY_GUIDES: GuideContent[] = [
       "What matters when the party includes small children: height limits, the areas built for them, Child Swap, which hotel to choose and where the money is best spent.",
     category: "families",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
       "Measure children before you plan. Height requirements decide which rides, and therefore which parks and tickets, are worth it.",
       "Every park has an area built for small children, and Epic Universe has two.",
@@ -101,7 +101,7 @@ export const FAMILY_GUIDES: GuideContent[] = [
       {
         heading: "A park built for this age group",
         paragraphs: [
-          "If your children are between about three and nine, it is worth knowing that Universal opened a park designed entirely for them in July 2026. Universal Kids Resort in Frisco, Texas, has seven lands, rides sized for small children and a hotel at its entrance. It is a different kind of trip from Orlando, and for some families a better first one. The [Universal Kids Resort guide](/guides/universal-kids-resort-frisco-guide) has the details.",
+          "If your children are between about three and eight, it is worth knowing that Universal opened a park designed entirely for them in July 2026. Universal Kids Resort in Frisco, Texas, has seven lands, rides sized for small children and a Universal-operated hotel at its entrance (note that free admission there ends at age 2 rather than age 3). It is a different kind of trip from Orlando, and for some families a better first one. The [Universal Kids Resort guide](/guides/universal-kids-resort-frisco-guide) has the details.",
         ],
       },
     ],
@@ -135,12 +135,12 @@ export const FAMILY_GUIDES: GuideContent[] = [
       "What Universal's park for young children is, its seven lands, how tickets and the on-site hotel are priced, and who it suits better than a trip to Orlando.",
     category: "families",
     published: "2026-11-09",
-    updated: "2026-11-09",
+    updated: "2026-12-11",
     takeaways: [
-      "Universal Kids Resort opened in Frisco, Texas, on July 1, 2026. It is designed for families with children of roughly three to nine.",
-      "The park has seven themed lands and thirteen rides, with playgrounds, shows and character meets.",
-      "Tickets are sold as one-day and two-day admission with date-based prices. The on-site hotel has 300 rooms, all with bunk beds.",
-      "It is a one- or two-day visit. For a family in driving distance it can replace a first trip to Orlando; it is not a substitute for one with older children.",
+      "Universal Kids Resort opened in Frisco, Texas, on July 1, 2026 for families with young children (roughly ages 3 to 8), with rides capped at a 42-inch maximum height minimum.",
+      "Children under age 2 enter free—stricter than Orlando and Hollywood's under-3 cutoff. Ages 2 and older require a ticket or pass.",
+      "The park operates on a seasonal regional calendar with scheduled mid-week closures in winter (including dates in Jan–Feb 2027) and does not offer Express Pass.",
+      "Universal Kids Resort Hotel (300 rooms, operated directly by Universal) includes Early Park Admission, a dedicated park entrance, and free merchandise delivery.",
     ],
     sections: [
       {
@@ -169,22 +169,23 @@ export const FAMILY_GUIDES: GuideContent[] = [
           ],
         },
         after: [
-          "Across the lands there are thirteen rides, several large playgrounds, water play, shows and character meet-and-greets. Rides are found in every land except the central Isle of Curiosity. Height requirements are much lower than in Orlando, with some rides open to children from 30 inches, though as at any Universal park each ride has its own rules and smaller children need an adult riding with them.",
+          "Across the lands there are thirteen rides, several large playgrounds, water play, shows and character meet-and-greets. Rides are found in every land except the central Isle of Curiosity. Height requirements are much gentler than in Orlando, ranging from no minimum (Jellyfish Fields Jamboree, Mama Luna's) up to 42 inches max (Swings Over Del Mar), with most rides sitting at 30\"–39\" (Shrek & Fiona's Happily Ogre After and Barnacle Bus at 30\"; Bobbing Barrels, Mrs. Puff's Boating School, Pteranodrop, Golf Cart Derby and TrollsFest rides at 36\"; Cretaceous Coaster at 39\"; Bello Bay Cruise at 40\"). Children under 48 inches require a supervising companion aged 14 or older.",
         ],
       },
       {
-        heading: "Tickets",
+        heading: "Tickets, Annual Passes, parking and no Express Pass",
         paragraphs: [
-          "Admission is sold as one-day and two-day general admission tickets, and prices vary by date in the same way as at the other Universal parks. When tickets went on sale the lowest one-day price was $54.99 plus tax, which is well under half the price of a day at an Orlando park. Universal also launched an annual pass with blockout dates, and offers special pricing for some groups, including Frisco residents.",
-          "The park is cashless, including for parking, which is sold in regular and premium tiers. Because the park is small and popular with local families, weekends and school holidays are noticeably busier than term-time weekdays, and the date-based ticket prices follow that pattern.",
+          "One important difference from Orlando and Hollywood catches families off guard: at Universal Kids Resort, only children under age 2 enter free. Anyone aged 2 and older needs a valid ticket or annual pass.",
+          "Admission is sold as date-based one-day tickets (starting around $44.99–$54.99+ plus tax) and two-day tickets (starting around $59.99–$73.99+), alongside limited-period options such as the Sunday–Thursday Explorer Ticket. For repeat local visitors, Universal expanded its pass lineup in late 2026 to three tiers: Silver Annual Pass ($129.99, with blockout dates and no parking), Silver Annual Pass with Parking ($164.99), and the Gold Annual Pass ($199.99), which removes all blockout dates and adds complimentary regular self-parking, 10% off food, beverages, merchandise, Friends & Family 1–2 day tickets and Private VIP Experiences, plus complimentary hotel room upgrades based on availability.",
+          "Unlike Orlando and Hollywood, Universal Kids Resort does not offer a Universal Express Pass programme (Private VIP Experiences are the only paid queue upgrade). The resort is completely cashless, including parking, which starts around $20+ for regular parking (with a closer Premium tier) and supports expedited NTTA TollTag lanes with same-day re-entry.",
         ],
       },
       {
         heading: "The hotel",
         paragraphs: [
-          "Universal Kids Resort Hotel is at the entrance to the park, a short walk from the gate. It has 300 rooms in four types: standard, deluxe and signature queen rooms and family suites. Every room has bunk beds for the children. Signature rooms sleep up to five and family suites up to six.",
-          "Rates opened from around $200 a night for a standard room, rising to over $400 for a family suite, and they move with demand like any Universal hotel. RateCoaster tracks the hotel's nightly rate alongside the Orlando hotels. Select the Frisco destination on the [hotel calendar](/hotels?destination=universal-kids-frisco) to see the next year of prices and to spot the cheaper nights.",
-          "Staying on site is a convenience here more than a necessity. Frisco has many ordinary hotels within a short drive, and for a one-day visit by a family that lives in the region, no hotel is needed at all. The on-site hotel earns its price on a two-day visit with small children, where being able to walk back for a nap or a swim changes the day.",
+          "Universal Kids Resort Hotel is operated directly by Universal Destinations & Experiences right at the park entrance. It has 300 rooms in four types: standard, deluxe and signature queen rooms and family suites. Every room has bunk beds for the children; signature rooms sleep up to five and family suites up to six.",
+          "Staying on site unlocks three confirmed guest perks: Early Park Admission (one hour before regular park opening for select lands such as SpongeBob SquarePants Bikini Bottom), a dedicated hotel-guest entrance straight into the park, and free merchandise delivery from the park back to the hotel.",
+          "Rates opened from around $200 a night for a standard room, rising to over $400 for a family suite, and move with demand like Universal's Orlando hotels. RateCoaster tracks the hotel's nightly rate alongside the Orlando hotels—select the Frisco destination on the [hotel calendar](/hotels?destination=universal-kids-frisco) to spot the cheaper nights. For a one-day visit by a regional family no hotel is needed, while on a two-day stay with small children the dedicated entrance and Early Park Admission make midday naps easy.",
         ],
       },
       {
@@ -211,32 +212,33 @@ export const FAMILY_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "Practical notes",
+        heading: "Seasonal calendar & practical notes",
         paragraphs: [
-          "North Texas summers are very hot. From June to September, plan for an early start, a long indoor or pool break in the afternoon and a return in the evening. The water play areas are popular, so pack a change of clothes. Spring and autumn are the most comfortable seasons to visit.",
-          "As with any new park, details are still settling in its first year. Check Universal Kids Resort's official site for current hours, height requirements and ticket options before you book.",
+          "Unlike Universal Orlando, Universal Kids Resort does not operate 365 days a year. It follows a regional seasonal schedule with planned multi-day mid-week closures during slower fall, winter and early-spring stretches (including selected weekdays in January and February 2027). Always check the official operating calendar before locking in flights or hotel nights.",
+          "The park also runs seasonal overlays such as Holidays at Universal Kids Resort in late November and December. North Texas summers are very hot—from June to September, plan an early start (using Early Park Admission if staying on site), a midday indoor or pool break, and a change of clothes for the water play areas. Spring and autumn bring the most comfortable weather.",
         ],
       },
     ],
     faq: [
       {
-        question: "When did Universal Kids Resort open?",
-        answer: "Universal Kids Resort opened in Frisco, Texas, on July 1, 2026.",
+        question: "What age gets into Universal Kids Resort for free?",
+        answer:
+          "Children under age 2 enter free. Guests aged 2 and older require a valid ticket or annual pass—unlike Orlando and Hollywood, where children under 3 are free.",
       },
       {
-        question: "What ages is Universal Kids Resort for?",
+        question: "Is Universal Kids Resort open every day of the year?",
         answer:
-          "It is designed for families with young children, roughly ages three to nine. Rides and play areas are scaled for that group.",
+          "No. It operates on a seasonal calendar with scheduled multi-day mid-week closures during off-peak winter months (such as parts of January and February 2027). Check the official hours calendar before booking.",
       },
       {
-        question: "How many days do you need at Universal Kids Resort?",
+        question: "Does Universal Kids Resort have Express Pass?",
         answer:
-          "One day is enough for most families. Two days suits families with children under five or those travelling from further away.",
+          "No. Universal Kids Resort does not offer an Express Pass programme; Private VIP Experiences and Early Park Admission (for on-site hotel guests) are the main ways to save time.",
       },
       {
-        question: "Does Universal Kids Resort have a hotel?",
+        question: "What perks come with Universal Kids Resort Hotel?",
         answer:
-          "Yes. Universal Kids Resort Hotel has 300 rooms at the park entrance, each with bunk beds, including family suites that sleep up to six.",
+          "Guests of the 300-room Universal-operated hotel receive Early Park Admission (one hour before regular opening for select lands), a dedicated park entrance, and free merchandise delivery to the hotel.",
       },
     ],
     related: ["universal-orlando-with-young-kids", "universal-trip-budget-checklist", "how-far-ahead-to-book-universal"],

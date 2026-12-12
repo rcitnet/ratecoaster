@@ -8,7 +8,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       "Which weeks are reliably cheap, which are reliably expensive, what the tracked rates show month by month, and why the calendar beats any discount code.",
     category: "timing",
     published: "2026-08-21",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "The week you choose moves the total more than any promotion applied to a fixed week.",
       "Reliably cheaper: mid-January to early February, late April to mid-May, and late August through September.",
@@ -53,8 +53,8 @@ export const TIMING_GUIDES: GuideContent[] = [
       {
         heading: "The 2026 and 2027 calendar",
         paragraphs: [
-          "Events shift demand inside the seasonal pattern, and Universal publishes their dates well ahead. For the current cycle, Mardi Gras ran from February 7 to April 4, 2026. Halloween Horror Nights ran on select nights from August 28 to November 1, 2026. The holiday season, with the Grinch in Seuss Landing and Christmas in the Wizarding World, runs from November 14, 2026 to January 3, 2027.",
-          "One closure also matters for anyone travelling in the cooler months. Volcano Bay, the water park, closed for an extended refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027. A winter or early spring trip in this cycle is a three-park trip, and the hotels beside Volcano Bay lose their walking-distance advantage for the duration.",
+          "Events shift demand inside the seasonal pattern, and Universal publishes their dates well ahead. The holiday season runs from November 14, 2026 to January 3, 2027. Looking into 2027, Rock the Universe returns to Universal Studios Florida on January 22–23, 2027 (separately ticketed, 4:00 PM–1:00 AM, closing USF early to day guests), and Universal Mardi Gras runs February 6 through March 27, 2027 (included with USF admission; Float Ride and Dine packages require riders to be 48 inches or taller). Halloween Horror Nights typically runs select nights from late August through early November.",
+          "Several major closures and openings also shape 2026–2027 trips. Volcano Bay is closed for refurbishment from October 26, 2026 until on or before April 1, 2027. At Universal Studios Florida, Fast & Furious – Supercharged permanently closed on August 17, 2026, while Fast & Furious: Hollywood Drift is under construction on the former Rip Ride Rockit site for a 2027 opening. At Islands of Adventure, The Lost Continent is undergoing phased permanent closure across 2026–2027 (with Mythos Restaurant slated for permanent closure in 2027), and CityWalk is refreshing dining venues (Five Guys and Fat One's replacing Burger King and Hot Dog Hall of Fame, with Luke Combs' Category 10 slated for 2027; note CityWalk also enforces an 8:00 PM curfew for unaccompanied minors without park tickets).",
         ],
       },
       {
@@ -318,7 +318,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       "What RateCoaster's tracked hotel, ticket, and Express Pass observations show for December 2026 through March 2027 — where prices drop after New Year, how Volcano Bay's winter closure shifts hotel value, and when passholder rooms open up.",
     category: "timing",
     published: "2026-11-26",
-    updated: "2026-12-01",
+    updated: "2026-12-11",
     takeaways: [
       "The sharpest drop on the entire Universal Orlando calendar happens in the second week of January once holiday school breaks end.",
       "Volcano Bay is closed for refurbishment through on or before April 1, 2027, reducing the location advantage of Cabana Bay and Aventura during winter trips.",
@@ -370,10 +370,10 @@ export const TIMING_GUIDES: GuideContent[] = [
         ],
       },
       {
-        heading: "How Volcano Bay's closure changes winter hotel comparisons",
+        heading: "How Volcano Bay's closure and winter 2027 refurbishments affect planning",
         paragraphs: [
-          "Volcano Bay closed for its extended seasonal refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027. For winter travellers, that changes the relative value of two popular resorts: Cabana Bay Beach Resort and Universal Aventura Hotel normally command extra appeal because guests can walk straight to the water park.",
-          "Without water-park access during winter, the decision between Endless Summer (Dockside and Surfside), Cabana Bay, Aventura, Terra Luna, and Stella Nova comes down much more cleanly to room price, bus or water-taxi convenience, and proximity to Epic Universe. Check the [hotel calendar](/hotels) across all Prime Value and Value resorts before assuming Cabana Bay is the default winter pick.",
+          "Volcano Bay closed for its extended seasonal refurbishment on October 26, 2026 and is scheduled to reopen on or before April 1, 2027. For winter travellers, that removes the walking-distance water-park perk at Cabana Bay Beach Resort (Value Inns and Suites) and Universal Aventura Hotel (Prime Value), making Endless Summer, Stella Nova, and Terra Luna cleaner comparisons on price, transport, and proximity to Epic Universe.",
+          "Several major ride refurbishments and events also overlap winter 2027 travel dates and are worth checking before locking park days: Jurassic Park River Adventure is testing and slated to reopen January 27, 2027 after its extended refurbishment; Dudley Do-Right's Ripsaw Falls closes January 4–8; Popeye & Bluto's Bilge-Rat Barges closes January 9–February 2; Epic Universe's Fyre Drill closes January 25–February 4 (while Monsters Unchained's previously scheduled December 2026 refurbishment was cancelled); and Harry Potter and the Forbidden Journey closes February 8–19, 2027. Also factor in Rock the Universe (January 22–23, 2027, early USF close) and Mardi Gras (February 6–March 27, 2027), plus Universal Mega Movie Parade's planned Spring 2027 return. Check the [hotel calendar](/hotels) across all Value and Prime Value resorts before assuming Cabana Bay is the default winter pick.",
         ],
       },
       {

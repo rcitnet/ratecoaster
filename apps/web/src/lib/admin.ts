@@ -41,6 +41,7 @@ export interface AdminProperty {
   destination: string;
   tier: string;
   operator: string;
+  onSite?: boolean;
   includesExpressPass: boolean;
   earlyParkAdmission: boolean;
   roomCount: number | null;

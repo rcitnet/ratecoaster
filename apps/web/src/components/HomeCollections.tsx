@@ -2,12 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { centsToDisplay, formatParkHours, parkStateMessage, RATE_CODE_LABELS, type Deal } from "@ratecoaster/shared";
+import { centsToDisplay, formatParkHours, parkStateMessage, propertyTierLabel, RATE_CODE_LABELS, type Deal } from "@ratecoaster/shared";
 import type { HomeParkPulse } from "@/components/HomeHero";
 import hotelImages from "@/lib/hotel-images.json";
 
 const SAVED_KEY = "ratecoaster.saved-stays.v1";
-const tiers: Record<string, string> = { premier: "Premier", preferred: "Preferred", "prime-value": "Prime Value", value: "Value", "universal-classic": "Universal Classic", partner: "Partner" };
 const parkColors: Record<string, string> = { "epic-universe": "#5a3bc4", "islands-of-adventure": "#258a77", "universal-studios-florida": "#d51b78", "volcano-bay": "#bb7d20" };
 
 function HotelPhoto({ slug, name }: { slug: string; name: string }) {
@@ -74,7 +73,7 @@ export function HomeDeals({ deals }: { deals: Deal[] }) {
                 aria-pressed={isSaved} onClick={() => toggle(deal)}>{isSaved ? "♥" : "♡"}</button>
             </div>
             <div className="refresh-deal-body">
-              <div className="refresh-eyebrow">{tiers[deal.tier] ?? deal.tier} · Best in category</div>
+              <div className="refresh-eyebrow">{propertyTierLabel(deal.tier)} · Best in category</div>
               <h3><a href={href}>{deal.propertyName}</a></h3>
               <div className="refresh-deal-perks">
                 {deal.includesExpressPass && <span className="refresh-tag">Express Unlimited included</span>}
