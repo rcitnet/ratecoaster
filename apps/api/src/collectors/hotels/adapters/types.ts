@@ -13,6 +13,8 @@ export interface RateAdapterParams {
   nights: number;
   /** Minutes between two visits to the same property, which paces date rotation. */
   visitIntervalMinutes?: number;
+  /** Probe only the bounded set of missing passholder dates. */
+  passholderRecovery?: boolean;
 }
 
 /** Persists a batch of readings. The collector owns the single write path. */

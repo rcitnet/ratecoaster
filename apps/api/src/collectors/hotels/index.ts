@@ -1,5 +1,6 @@
-import { and, eq } from "drizzle-orm";
-import { properties } from "@ratecoaster/db/schema";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { properties, rateCurrent } from "@ratecoaster/db/schema";
+import { todayInTimezone } from "../framework/dates.js";
 import { persistRateReadings, type RateReading } from "../framework/persist.js";
 import type { Collector, CollectorContext } from "../framework/types.js";
 import { selectAdapter } from "./adapters/index.js";
@@ -102,6 +103,33 @@ export function createHotelRateCollector(options: HotelCollectorOptions = {}): C
       const selected = options.propertySlug
         ? collectable
         : selectRotatingBatch(collectable, propertiesPerRun);
+
+      // Don't wait an entire rotation to revisit a missing passholder feed.
+      // Only retry previously tracked hotels, outside the regular batch.
+      const candidates = options.propertySlug ? [] : collectable.filter(
+        (entry) => entry.adapter.name === "universal-ibe" && !selected.includes(entry)
+      );
+      if (candidates.length) {
+        const today = todayInTimezone("America/New_York");
+        const missing = await db.select({ id: rateCurrent.propertyId })
+          .from(rateCurrent)
+          .where(and(
+            inArray(rateCurrent.propertyId, candidates.map(({ property }) => property.id)),
+            eq(rateCurrent.rateCode, "APH"),
+            eq(rateCurrent.nights, 1),
+            eq(rateCurrent.adults, 2),
+            eq(rateCurrent.children, 0)
+          ))
+          .groupBy(rateCurrent.propertyId)
+          .having(sql`count(*) filter (where ${rateCurrent.available} and ${rateCurrent.stayDate} >= ${today}) = 0`);
+        const retries = selectRotatingBatch(
+          candidates.filter(({ property }) => missing.some((row) => row.id === property.id)), 2
+        );
+        stats.notes.passholderRecovery = retries.map(({ property }) => property.slug);
+        for (const { property, adapter } of retries) {
+          await adapter.collect(ctx, property, { ...params, passholderRecovery: true }, emit);
+        }
+      }
 
       stats.notes.collectablePropertyCount = collectable.length;
       stats.notes.selectedProperties = selected.map(({ property }) => property.slug);

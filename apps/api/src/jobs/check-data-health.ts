@@ -8,6 +8,7 @@
  * repeated once a day, and a single message goes out when everything recovers.
  */
 import { closeDb } from "@ratecoaster/db";
+import { reconcileInterruptedRuns } from "../collectors/framework/run-lock.js";
 import { decideHealthEmail } from "../lib/data-health-rules.js";
 import {
   alertRecipients,
@@ -19,6 +20,11 @@ import { emailConfigured, sendDataHealthEmail } from "../lib/email.js";
 
 async function main() {
   const send = process.argv.includes("--send");
+  if (send) {
+    for (const row of await reconcileInterruptedRuns()) {
+      console.warn(`Closed interrupted ${row.collector} run`);
+    }
+  }
   const now = new Date();
   const issues = await getDataHealth(now);
 

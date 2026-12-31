@@ -117,6 +117,20 @@ export interface AlertState {
 /** Repeat an unresolved alert this often, so it is neither spam nor forgotten. */
 export const REMINDER_HOURS = 24;
 
+function alreadyReported(key: string, known: Set<string>): boolean {
+  if (known.has(key)) return true;
+  // A shrinking list changes the key, but only newly missing properties or
+  // products should trigger another immediate alert.
+  const partial = /^partial-coverage:([^:]+):(.+)$/.exec(key);
+  if (!partial) return false;
+  const [, group, names] = partial;
+  if (known.has(`no-coverage:${group}`)) return true;
+  const prefix = `partial-coverage:${group}:`;
+  const prior = new Set([...known].filter((k) => k.startsWith(prefix))
+    .flatMap((k) => k.slice(prefix.length).split("|")));
+  return names!.split("|").every((name) => prior.has(name));
+}
+
 export function decideHealthEmail(
   issues: HealthIssue[],
   previous: AlertState | null,
@@ -124,7 +138,7 @@ export function decideHealthEmail(
 ): "problem" | "resolved" | null {
   const known = new Set(previous?.keys ?? []);
   if (issues.length === 0) return known.size > 0 ? "resolved" : null;
-  if (issues.some((issue) => !known.has(issue.key))) return "problem";
+  if (issues.some((issue) => !alreadyReported(issue.key, known))) return "problem";
   const hours = (now.getTime() - Date.parse(previous!.sentAt)) / 3_600_000;
   return hours >= REMINDER_HOURS ? "problem" : null;
 }

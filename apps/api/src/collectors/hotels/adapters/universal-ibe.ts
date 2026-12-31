@@ -5,7 +5,7 @@ import { dateRange, daysBetween, todayInTimezone } from "../../framework/dates.j
 import { politeFetch } from "../../framework/http.js";
 import type { RateReading } from "../../framework/persist.js";
 import { upsertRoomType } from "../room-types.js";
-import { selectRotatingDates, missingPassholderDates } from "../schedule.js";
+import { selectRotatingDates, missingPassholderDates, recoveryDates } from "../schedule.js";
 import type { PropertyRow, RateAdapter } from "./types.js";
 
 const IBE_BASE = "https://reservations.universalorlando.com/ibe/details.aspx";
@@ -182,7 +182,7 @@ export const universalIbeAdapter: RateAdapter = {
     }
 
     const allDates = dateRange(todayInTimezone("America/New_York"), params.lookaheadDays);
-    const dates = selectRotatingDates(
+    const dates = params.passholderRecovery ? [] : selectRotatingDates(
       allDates,
       params.sliceFraction,
       Date.now(),
@@ -194,7 +194,10 @@ export const universalIbeAdapter: RateAdapter = {
       .where(and(eq(hotelRateChecks.propertyId, property.id), eq(hotelRateChecks.rateCode,"APH"),
         inArray(hotelRateChecks.stayDate, allDates.slice(0,90)),
         gte(hotelRateChecks.checkedAt,new Date(Date.now()-72*3600000))));
-    const gaps = missingPassholderDates(allDates, dates, known.map((r) => r.date));
+    const checked = known.map((r) => r.date);
+    const gaps = params.passholderRecovery
+      ? recoveryDates(allDates, checked)
+      : missingPassholderDates(allDates, dates, checked);
     ctx.stats.notes[property.slug + ".APH.catchUp"] = gaps;
     const checks: (typeof hotelRateChecks.$inferInsert)[] = [];
     for (const stayDate of [...gaps,...dates]) {

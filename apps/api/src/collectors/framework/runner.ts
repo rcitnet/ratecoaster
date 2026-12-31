@@ -1,7 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
 import { collectorRuns } from "@ratecoaster/db/schema";
 import { runWithDryRun } from "./http.js";
+import { acquireRunLock } from "./run-lock.js";
 import { createLogger, createStats, type Collector } from "./types.js";
 import { getCollectorSetting } from "../../lib/settings.js";
 
@@ -50,6 +51,7 @@ export async function runCollector(collector: Collector): Promise<RunResult> {
   }
 
   activeCollectors.add(collector.name);
+  let release: Awaited<ReturnType<typeof acquireRunLock>> = null;
   try {
     const db = getDb();
     const stats = createStats();
@@ -88,9 +90,18 @@ export async function runCollector(collector: Collector): Promise<RunResult> {
       };
     }
 
+    release = await acquireRunLock(collector.name);
+    if (!release) {
+      logger.warn("skipped — another worker owns this collector");
+      return {
+        collector: collector.name, status: "skipped", reason: "already running",
+        requestCount: 0, parsedCount: 0, writtenCount: 0, errorCount: 0, durationMs: 0,
+      };
+    }
+
     const [run] = await db
       .insert(collectorRuns)
-      .values({ collector: collector.name, status: "running" })
+      .values({ collector: collector.name, status: "running", notes: { sessionLock: true, dryRun: isDryRun } })
       .returning({ id: collectorRuns.id });
 
     let status: "ok" | "partial" | "failed" = "ok";
@@ -136,7 +147,7 @@ export async function runCollector(collector: Collector): Promise<RunResult> {
             ...(thrown ? { error: String(thrown) } : {}),
           },
         })
-        .where(eq(collectorRuns.id, run.id));
+        .where(and(eq(collectorRuns.id, run.id), eq(collectorRuns.status, "running")));
     }
 
     logger.info(
@@ -154,6 +165,7 @@ export async function runCollector(collector: Collector): Promise<RunResult> {
     };
   } finally {
     activeCollectors.delete(collector.name);
+    await release?.();
   }
 }
 

@@ -43,7 +43,7 @@ import {
   parseUniversalOrlandoExpressCatalog,
   universalExpressConfigOf,
 } from "./tickets/universal-orlando-express.js";
-import { missingPassholderDates, selectRotatingBatch, selectRotatingDates } from "./hotels/schedule.js";
+import { missingPassholderDates, recoveryDates, selectRotatingBatch, selectRotatingDates } from "./hotels/schedule.js";
 import { normalizeDate } from "./tickets/index.js";
 import { parseCsv, csvToObjects } from "./framework/csv.js";
 import { mapFeedRecords, isPlaceholderFeedUrl, type TicketFeedConfig } from "./tickets/feed-config.js";
@@ -822,4 +822,14 @@ test("passholder catch-up skips both scheduled dates and confirmed checks, bound
   const dates = Array.from({length:100},(_,i) => String(i));
   assert.deepEqual(missingPassholderDates(dates,["0","1"],["2","4"]),["3","5","6","7","8","9","10","11"]);
   assert.deepEqual(missingPassholderDates(dates,dates.slice(0,90),[]),[]);
+});
+
+test("passholder recovery spreads checks over 90 days and skips recent results", () => {
+  const dates = Array.from({ length: 365 }, (_, i) => String(i));
+  const sample = recoveryDates(dates, []);
+  assert.equal(new Set(sample).size, 8);
+  assert.ok(Number(sample[0]) < 10 && Number(sample.at(-1)) >= 80);
+  assert.ok(recoveryDates(dates, sample).every((date) => !sample.includes(date) && +date < 90));
+  assert.deepEqual(recoveryDates(dates, dates.slice(0, 89)), ["89"]);
+  assert.deepEqual(recoveryDates(dates, dates.slice(0, 90)), []);
 });

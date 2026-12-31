@@ -59,6 +59,17 @@ describe("price coverage", () => {
 });
 
 describe("alert pacing", () => {
+  test("partial recovery waits for the daily reminder, while a new loss alerts immediately", () => {
+    const partial = (names: string) => ({ key: "partial-coverage:APH:" + names, message: "" });
+    const all = { key: "no-coverage:APH", message: "" };
+    const prev = { keys: [partial("A|B|C").key], sentAt: minutesAgo(55).toISOString() };
+    assert.equal(decideHealthEmail([partial("B|C")], prev, now), null);
+    assert.equal(decideHealthEmail([partial("C")], { ...prev, keys: [all.key] }, now), null);
+    assert.equal(decideHealthEmail([partial("B|D")], prev, now), "problem");
+    assert.equal(decideHealthEmail([all], prev, now), "problem");
+    assert.equal(decideHealthEmail([partial("B")], prev, new Date(now.getTime() + 86400000)), "problem");
+    assert.equal(decideHealthEmail([], prev, now), "resolved");
+  });
   const issue = { key: "late:x", message: "x" };
   const sent = (hours: number) => ({ keys: ["late:x"], sentAt: minutesAgo(hours * 60).toISOString() });
   test("sends new problems at once, repeats daily, and closes the loop once", () => {

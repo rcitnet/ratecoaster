@@ -54,3 +54,13 @@ export function missingPassholderDates(all: string[], scheduled: string[], check
   const known = new Set([...scheduled, ...checked]);
   return all.slice(0, 90).filter((date) => !known.has(date)).slice(0, 8);
 }
+
+/** Sample across the next 90 days so a sold-out week doesn't dominate a retry. */
+export function recoveryDates(all: string[], checked: string[]) {
+  const recent = new Set(checked);
+  const candidates = all.slice(0, 90).filter((date) => !recent.has(date));
+  const count = Math.min(8, candidates.length);
+  return Array.from({ length: count }, (_, i) =>
+    candidates[Math.floor((i + 0.5) * candidates.length / count)]!
+  );
+}
