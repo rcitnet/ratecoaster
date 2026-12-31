@@ -18,7 +18,7 @@ export const revalidate = 60;
 export default async function WaitsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ park?: string }>;
+  searchParams: Promise<{ park?: string; favorites?: string }>;
 }) {
   const params = await searchParams;
   const client = getPublicClient(60);
@@ -49,7 +49,7 @@ export default async function WaitsPage({
       </p>
       </PageIntro>
 
-      <WaitsExplorer data={webData} initialParkSlug={params.park} />
+      <WaitsExplorer data={webData} initialParkSlug={params.park} favoritesOnly={params.favorites === "1"} />
 
       <AdSlot
         placement="waits-after-boards"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { closureReturnLabel, parkClosureOn } from "@ratecoaster/shared";
 import { dayOfWeekLabel, getPublicClient, PARK_COLORS, safe } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
+import { ParkDays } from "@/components/ParkDays";
 import { PageIntro } from "@/components/PageIntro";
 import { PageExplainer } from "@/components/PageExplainer";
 
@@ -132,9 +133,10 @@ export default async function CrowdCalendarPage({
   const daysByDate = new Map(days.map((day) => [day.date, day]));
   const monthDates = monthDays(selectedMonth);
   const isHistory = selectedMonth < currentMonth;
-  const quietDays = days.filter((day) => day.level === "very-low" || day.level === "low");
-  const busyDays = days.filter((day) => day.level === "high" || day.level === "very-high");
-  const quietest = [...days].sort((a, b) => a.score - b.score)[0];
+  const eligible = days.filter((day) => isHistory || day.date >= today);
+  const quietDays = eligible.filter((day) => day.level === "very-low" || day.level === "low");
+  const busyDays = eligible.filter((day) => day.level === "high" || day.level === "very-high");
+  const quietest = [...eligible].sort((a, b) => a.score - b.score)[0];
   const firstDay = utcDate(`${selectedMonth}-01`).getUTCDay();
   const canGoBack = selectedMonth > FIRST_TRACKED_MONTH;
   const canGoForward = selectedMonth < (data?.gate.visibleThrough?.slice(0, 7) ?? lastMonth);
@@ -166,6 +168,7 @@ export default async function CrowdCalendarPage({
         ))}
       </div>
 
+      <a className="refresh-text-link" href="#hours">Hours, events, blockouts &amp; actual waits ↓</a>
       <form action="/crowd-calendar" method="get" className="crowd-month-picker">
         <input type="hidden" name="park" value={selectedPark} />
         <label>Jump to a month<input type="month" name="month" defaultValue={selectedMonth} min={FIRST_TRACKED_MONTH} max={lastMonth} required /></label>
@@ -185,17 +188,17 @@ export default async function CrowdCalendarPage({
         <>
           <section className="grid grid-3" style={{ marginTop: 28 }}>
             <div className="card" style={{ background: "var(--teal-tint)", borderColor: "transparent" }}>
-              <div className="tiny" style={{ fontWeight: 700, color: "#077368" }}>LIGHTER DAYS THIS MONTH</div>
+              <div className="tiny" style={{ fontWeight: 700, color: "#077368" }}>LIGHTER DAYS {selectedMonth === currentMonth ? "REMAINING" : "THIS MONTH"}</div>
               <div className="cal-price" style={{ color: "#077368", fontSize: 32 }}>{quietDays.length}</div>
               <div className="tiny muted">low or very low {isHistory ? "historical demand" : "outlook"}</div>
             </div>
             <div className="card" style={{ background: "var(--coral-tint)", borderColor: "transparent" }}>
-              <div className="tiny" style={{ fontWeight: 700, color: "#b03514" }}>BUSIER DAYS THIS MONTH</div>
+              <div className="tiny" style={{ fontWeight: 700, color: "#b03514" }}>BUSIER DAYS {selectedMonth === currentMonth ? "REMAINING" : "THIS MONTH"}</div>
               <div className="cal-price" style={{ color: "#b03514", fontSize: 32 }}>{busyDays.length}</div>
               <div className="tiny muted">high or very high {isHistory ? "historical demand" : "outlook"}</div>
             </div>
             <div className="card" style={{ background: "var(--blue-tint)", borderColor: "transparent" }}>
-              <div className="tiny" style={{ fontWeight: 700, color: "var(--blue-dark)" }}>QUIETEST DATE THIS MONTH</div>
+              <div className="tiny" style={{ fontWeight: 700, color: "var(--blue-dark)" }}>QUIETEST DATE {selectedMonth === currentMonth ? "REMAINING" : "THIS MONTH"}</div>
               <div className="cal-price" style={{ color: "var(--blue-dark)", fontSize: 26 }}>
                 {quietest ? `${dayOfWeekLabel(quietest.date)} ${dateNumber(quietest.date)}` : "—"}
               </div>
@@ -237,7 +240,7 @@ export default async function CrowdCalendarPage({
               {monthDates.map((date) => {
                 const day = daysByDate.get(date);
                 return day ? (
-                <div
+                <a href={"#day-" + day.date}
                   key={day.date}
                   className={`crowd-day crowd-${day.level}`}
                   title={`${day.date}: ${LEVEL_LABELS[day.level]} ${day.date < today ? day.reconstructed ? "reconstructed historical demand estimate" : "saved historical demand estimate" : "crowd outlook"} (${day.score}/10)`}
@@ -245,7 +248,7 @@ export default async function CrowdCalendarPage({
                   <span className="crowd-date">{dateNumber(day.date)}</span>
                   <strong>{LEVEL_LABELS[day.level]}</strong>
                   <span className="crowd-score">{day.score}/10</span>
-                </div>
+                </a>
               ) : closedDates.has(date) ? (
                 <div key={date} className="crowd-day crowd-no-data" title={`${date}: park closed`}>
                   <span className="crowd-date">{dateNumber(date)}</span><strong>Closed</strong>
@@ -261,7 +264,7 @@ export default async function CrowdCalendarPage({
             particular wait time. A higher score means Universal&apos;s own demand signals line up for
             a busier date. Check <a href={`/waits?park=${selectedPark}`}><b>live waits</b></a> when
             you&apos;re at the resort for what is happening right now.
-            {data?.updatedAt ? <> Signals last refreshed from RateCoaster&apos;s collected pricing data.</> : null}
+            {data?.updatedAt ? <> Signals checked {new Date(data.updatedAt).toLocaleString("en-US",{timeZone:"America/New_York"})} ET.</> : null}
           </section>
       ) : closure ? null : (
         <div className="notice" style={{ marginTop: 28 }}>
@@ -270,6 +273,7 @@ export default async function CrowdCalendarPage({
         </div>
       )}
 
+      <ParkDays park={selectedPark} dates={monthDates} today={today} data={data}/>
       <PageExplainer page="crowds" />
     </main>
   );

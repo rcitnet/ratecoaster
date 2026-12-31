@@ -1,0 +1,265 @@
+/* Trip planning controls */
+.rc-panel {
+  margin: 26px 0;
+  padding: clamp(16px, 2vw, 30px);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+.rc-panel :is(h2, h3),
+.rc-search h2 {
+  margin: 0;
+}
+.rc-panel p {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.rc-panel :is(p, small, label) a,
+.rc-panel a:not(.chip, .btn, .rc-line),
+.rc-search a {
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+.rc-panel summary {
+  cursor: pointer;
+  color: var(--blue-dark);
+  padding: 14px 0;
+  font-weight: 700;
+}
+.rc-row,
+.rc-line,
+.trip-strip,
+.rc-months {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rc-line {
+  padding: 16px 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.rc-line strong,
+.rc-day strong {
+  color: #07665c;
+  font:
+    600 23px Fredoka,
+    sans-serif;
+}
+.rc-line div,
+.rc-row h3 {
+  flex: 1 1 210px;
+}
+.rc-line small,
+.rc-fields > div > b {
+  display: block;
+  margin-top: 5px;
+}
+.rc-line small {
+  color: var(--ink-soft);
+}
+a.rc-line:hover {
+  background: var(--blue-tint);
+}
+.rc-fields,
+.rc-search,
+.rc-month {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.rc-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.rc-search {
+  align-items: end;
+  grid-template-columns: 1.7fr repeat(2, minmax(150px, 1fr)) repeat(2, minmax(86px, 0.6fr)) auto;
+}
+.rc-search label,
+.rc-fields label,
+.rc-day {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.rc-row select {
+  max-width: min(100%, 330px);
+}
+.rc-panel .field,
+.rc-fields .field,
+.trip-form .field {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.rc-panel .rc-day {
+  align-content: start;
+}
+.rc-day {
+  border-radius: var(--r-md);
+  background: var(--blue-tint);
+  padding: 14px;
+}
+.rc-fields input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  vertical-align: middle;
+}
+.rc-month {
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+}
+.rc-month button {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: 10px 2px;
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.rc-month button b {
+  display: block;
+  font-size: 15px;
+  margin-top: 5px;
+}
+.rc-month button:hover,
+.rc-month button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+.rc-months,
+.trip-strip {
+  flex-wrap: nowrap;
+  overflow: auto;
+  padding: 12px 4px;
+  white-space: nowrap;
+}
+.trip-strip {
+  background: var(--blue-tint);
+  border-radius: 14px;
+  margin-top: 12px;
+  padding: 12px 18px;
+  font-size: 14px;
+  gap: 20px;
+}
+.trip-strip a {
+  color: var(--blue-dark);
+}
+.trip-strip button {
+  margin-left: auto;
+}
+.rc-ride {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.rc-ride .wait-card {
+  border-color: transparent;
+}
+.rc-ride .waits-clear {
+  justify-self: start;
+  margin: 0 16px 10px;
+  min-height: 32px;
+}
+.rc-ride .waits-clear[aria-pressed="true"] {
+  color: #9f115c;
+}
+.rc-ride .wait-figure {
+  font-size: 20px;
+  padding: 8px;
+}
+.rc-schedule {
+  max-height: 460px;
+  margin-top: 18px;
+}
+.rc-schedule tr:target {
+  background: var(--yellow-tint);
+}
+.rc-schedule tr,
+#history,
+#prices,
+#watch,
+#hours,
+#express,
+#results {
+  scroll-margin-top: 105px;
+}
+.rc-schedule td {
+  white-space: normal;
+  min-width: 120px;
+}
+.rc-schedule td:nth-child(4) {
+  min-width: 190px;
+}
+.cal-day small {
+  font-size: 11px;
+}
+.cal-day:focus-visible,
+.rc-month button:focus-visible,
+.crowd-day:focus-visible {
+  outline: 3px solid var(--blue);
+}
+@media (max-width: 1100px) {
+  .rc-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rc-search > div,
+  .rc-search .btn {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .rc-search .field {
+    padding: 10px 4px;
+    font-size: 14px;
+  }
+  .rc-panel {
+    border-radius: 16px;
+  }
+  .rc-row select {
+    width: 100%;
+  }
+  .trip-strip {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    white-space: normal;
+    font-size: 13px;
+    padding: 10px;
+  }
+  .trip-strip a:first-child {
+    width: 100%;
+  }
+  .rc-month {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rc-ride .wait-image {
+    width: 48px;
+    height: 48px;
+  }
+  .rc-ride .wait-figure {
+    font-size: 16px;
+  }
+  .page-refresh .cal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .page-refresh .cal-day {
+    padding: 10px 2px;
+  }
+  .page-refresh .cal-day .cal-price {
+    font-size: 16px;
+  }
+  .rc-search input[type="date"] {
+    appearance: none;
+    min-height: 42px;
+  }
+}

@@ -1,11 +1,11 @@
 import { parseMoneyToCents } from "@ratecoaster/shared";
-import { and, eq } from "drizzle-orm";
-import { rateCurrent } from "@ratecoaster/db/schema";
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { rateCurrent, hotelRateChecks } from "@ratecoaster/db/schema";
 import { dateRange, daysBetween, todayInTimezone } from "../../framework/dates.js";
 import { politeFetch } from "../../framework/http.js";
 import type { RateReading } from "../../framework/persist.js";
 import { upsertRoomType } from "../room-types.js";
-import { selectRotatingDates } from "../schedule.js";
+import { selectRotatingDates, missingPassholderDates } from "../schedule.js";
 import type { PropertyRow, RateAdapter } from "./types.js";
 
 const IBE_BASE = "https://reservations.universalorlando.com/ibe/details.aspx";
@@ -190,8 +190,16 @@ export const universalIbeAdapter: RateAdapter = {
     );
     const readings: RateReading[] = [];
 
-    for (const stayDate of dates) {
-      for (const rateCode of ["STANDARD", "APH"] as const) {
+    const known = await ctx.db.select({ date: hotelRateChecks.stayDate }).from(hotelRateChecks)
+      .where(and(eq(hotelRateChecks.propertyId, property.id), eq(hotelRateChecks.rateCode,"APH"),
+        inArray(hotelRateChecks.stayDate, allDates.slice(0,90)),
+        gte(hotelRateChecks.checkedAt,new Date(Date.now()-72*3600000))));
+    const gaps = missingPassholderDates(allDates, dates, known.map((r) => r.date));
+    ctx.stats.notes[property.slug + ".APH.catchUp"] = gaps;
+    const checks: (typeof hotelRateChecks.$inferInsert)[] = [];
+    for (const stayDate of [...gaps,...dates]) {
+      const plans: SupportedRateCode[] = gaps.includes(stayDate) ? ["APH"] : ["STANDARD", "APH"];
+      for (const rateCode of plans) {
         const url = buildUniversalRateUrl(
           config.hotelId,
           config.hotelGroupId,
@@ -287,6 +295,7 @@ export const universalIbeAdapter: RateAdapter = {
               merchant: null,
             });
           }
+          checks.push({ propertyId:property.id, stayDate, rateCode, offered:offers.length > 0, checkedAt:new Date() });
         } catch (error) {
           ctx.stats.errorCount++;
           ctx.logger.warn(`${property.slug} ${stayDate} ${rateCode}: ${String(error)}`);
@@ -297,6 +306,14 @@ export const universalIbeAdapter: RateAdapter = {
     }
 
     if (readings.length > 0) await emit(readings);
-    ctx.logger.info(`${property.slug}: covered ${dates.length} dates for STANDARD and APH`);
+    // Record coverage only after all associated prices were written. Failed
+    // requests never turn into a false "unavailable" calendar cell.
+    if (checks.length && !ctx.dryRun) {
+      await ctx.db.insert(hotelRateChecks).values(checks).onConflictDoUpdate({
+        target:[hotelRateChecks.propertyId,hotelRateChecks.stayDate,hotelRateChecks.rateCode],
+        set:{ offered:sql`excluded.offered`, checkedAt:sql`excluded.checked_at` },
+      });
+    }
+    ctx.logger.info(`${property.slug}: ${checks.length} successful rate checks`);
   },
 };

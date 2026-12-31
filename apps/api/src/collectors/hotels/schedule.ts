@@ -48,3 +48,9 @@ export function selectRotatingBatch<T>(
   const offset = (runSlot * count) % items.length;
   return Array.from({ length: count }, (_, index) => items[(offset + index) % items.length]!);
 }
+
+/** Add a bounded catch-up pass without displacing the regular annual rotation. */
+export function missingPassholderDates(all: string[], scheduled: string[], checked: string[]) {
+  const known = new Set([...scheduled, ...checked]);
+  return all.slice(0, 90).filter((date) => !known.has(date)).slice(0, 8);
+}

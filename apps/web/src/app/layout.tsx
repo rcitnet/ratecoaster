@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import "./globals.css";
+import "./planning.css";
+import { TripRibbon } from "@/components/TripTools";
 import { HeaderAccountActions } from "@/components/ClientSession";
 import { MobileMenu } from "@/components/MobileMenu";
 import { PrimaryNavigation } from "@/components/PrimaryNavigation";
@@ -76,7 +78,7 @@ export const metadata: Metadata = {
 };
 
 const NAV = [
-  { href: "/", label: "Deals" },
+  { href: "/deals", label: "Deals" },
   { href: "/plan", label: "Trip planner" },
   { href: "/hotels", label: "Hotels" },
   { href: "/tickets", label: "Tickets" },
@@ -149,6 +151,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               around them yet.
             </div>
           ) : null}
+          <TripRibbon />
           {children}
         </div>
 
@@ -172,7 +175,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div>
                 <strong style={{ color: "#fff" }}>Plan</strong>
                 <p style={{ margin: "8px 0 0", lineHeight: 2 }}>
-                  <a href="/plan">Trip planner</a>
+                  <a href="/deals">Deals</a> · <a href="/plan">Trip planner</a>
                   <br />
                   <a href="/hotels">Hotel rates</a>
                   <br />

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { activeTrip } from "./TripTools";
+import { useEffect, useState } from "react";
 import { useClientSession } from "./ClientSession";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8787";
@@ -40,7 +41,14 @@ export function WatchDateButton({
   const fallback = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
   const [date, setDate] = useState(defaultDate ?? fallback);
   const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(2);
+  const [children, setChildren] = useState(0);
+  useEffect(() => {
+    const trip = activeTrip();
+    if (trip) {
+      setAdults(Number(trip.params.get("adults") ?? 2));
+      setChildren(Number(trip.params.get("children") ?? 0));
+    }
+  }, []);
 
   if (!signedIn) {
     return (
@@ -122,7 +130,7 @@ export function WatchDateButton({
                 value={adults}
                 onChange={(e) => setAdults(Number(e.target.value))}
               >
-                {[1, 2, 3, 4, 5, 6].map((n) => (
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
@@ -136,7 +144,7 @@ export function WatchDateButton({
                 value={children}
                 onChange={(e) => setChildren(Number(e.target.value))}
               >
-                {[0, 1, 2, 3, 4, 5].map((n) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>

@@ -11,6 +11,8 @@ import {
   relativeTime,
   safe,
 } from "@/lib/api";
+import { TripDateFields } from "@/components/TripDateFields";
+import { addIsoDays } from "@/lib/trip-form";
 import { AdSlot } from "@/components/AdSlot";
 import { HomeHero } from "@/components/HomeHero";
 import { HomeDeals, HomeParkCards } from "@/components/HomeCollections";
@@ -45,6 +47,7 @@ export const revalidate = 60;
 const HOME_TIERS = ["premier", "preferred", "prime-value", "value"] as const;
 
 export default async function DealsPage() {
+  const today = parkLocalDate("America/New_York");
   const client = getPublicClient(60);
   const [deals, properties, waits, ticketProducts, homepage] = await Promise.all([
     safe(client.listDeals({ destination: "universal-orlando", limit: 40 }), []),
@@ -62,7 +65,7 @@ export default async function DealsPage() {
   // to be visible today. Counting deals made the number drop to zero whenever
   // rate collection was still warming up (and could over-count one hotel when
   // several dates appeared in the deal feed).
-  const withExpress = properties.filter((property) => property.includesExpressPass).length;
+  const withExpress = properties.filter((property) => property.destination === "universal-orlando" && property.includesExpressPass).length;
   const orlandoProperties = properties.filter(
     (property) => property.destination === "universal-orlando"
   );
@@ -120,11 +123,19 @@ export default async function DealsPage() {
     <main className="home-refresh">
       <HomeHero
         variant={homepage.heroVariant}
-        stats={{ hotelCount: properties.length, parkCount: parkSummaries.length,
+        stats={{ hotelCount: orlandoProperties.length, parkCount: parkSummaries.length,
           ticketCount: ticketProducts.length, expressHotelCount: withExpress }}
         parks={parkSummaries}
       />
 
+      <form className="rc-search rc-panel" action="/plan">
+        <div><h2>Find your best dates</h2><a href="/deals">Browse price drops →</a></div>
+        <TripDateFields initialCheckIn={addIsoDays(today,14)} initialCheckOut={addIsoDays(today,17)} today={today} />
+        <label>Adults<input className="field" type="number" name="adults" defaultValue={2} min={1} max={8} required /></label>
+        <label>Children<input className="field" type="number" name="children" defaultValue={0} min={0} max={8} required /></label>
+        <input type="hidden" name="flex" value="3"/>
+        <button className="btn btn-primary">Compare ±3 days →</button>
+      </form>
       <section className="refresh-section" id="discover">
         <div className="refresh-section-head">
           <div><div className="refresh-eyebrow">Your daily dose of possibility</div><h2>Worth checking today</h2></div>
@@ -140,7 +151,7 @@ export default async function DealsPage() {
           <a className="refresh-insight" href={shortestNow ? `/waits?park=${shortestNow.park.slug}` : "/waits"}>
             <span className="refresh-insight-icon" aria-hidden="true">◷</span>
             <h3>{shortestNow ? "Your next short line" : "Your next park adventure"}</h3>
-            <p>{shortestNow ? `${shortestNow.shortest!.attractionName} is posting ${shortestNow.shortest!.waitMinutes} minutes at ${shortestNow.park.name}. Updated ${relativeTime(waits.fetchedAt)}.` : "Check park hours and posted attraction waits before choosing where to head next."}</p>
+            <p>{shortestNow ? `${shortestNow.shortest!.attractionName} is posting ${shortestNow.shortest!.waitMinutes} minutes at ${shortestNow.park.name}. Updated ${relativeTime(shortestNow.shortest!.observedAt)}.` : "Check park hours and posted attraction waits before choosing where to head next."}</p>
             <span className="refresh-text-link">Explore the park pulse <span aria-hidden="true">→</span></span>
           </a>
           <a className="refresh-insight" href="/plan">
@@ -152,7 +163,7 @@ export default async function DealsPage() {
         </div>
       </section>
 
-      <section className="refresh-section" id="hotel-deals"><HomeDeals deals={picks} /></section>
+      <section className="refresh-section" id="hotel-deals"><HomeDeals deals={picks} allDeals={deals} /></section>
 
       <section className="refresh-section" id="park-pulse">
         <div className="refresh-pulse">
@@ -162,7 +173,7 @@ export default async function DealsPage() {
           </div>
           <HomeParkCards parks={parkSummaries} />
           {parkSummaries.length > 0 && <p className="refresh-trust">
-            Updated {relativeTime(waits.fetchedAt)}. Average excludes closed and unavailable attractions.
+            Board checked {relativeTime(waits.fetchedAt)}. Average excludes closed and unavailable attractions.
             {waits.attribution.map((credit) => <span key={credit.source}> · <a href={credit.url} target="_blank" rel="noreferrer">{credit.text}</a></span>)}
           </p>}
         </div>
@@ -191,7 +202,7 @@ export default async function DealsPage() {
             weeks are easy to see.
           </p>
           <p>
-            Hotel rates at {properties.length > 0 ? `all ${properties.length}` : "every"} on-site
+            Hotel rates at {orlandoProperties.length > 0 ? `all ${orlandoProperties.length}` : "every"} on-site
             hotels cover the next 365 nights at standard and Annual Passholder prices, with the
             next two weeks re-checked daily and later dates every few days. Ticket and Express Pass prices are tracked by date, ride wait times
             are collected every five minutes, and a crowd calendar reads Universal&apos;s own

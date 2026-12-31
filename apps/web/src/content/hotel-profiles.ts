@@ -179,7 +179,7 @@ export const HOTEL_PROFILES: Record<string, HotelProfile> = {
       "Shuttle buses run to CityWalk for Universal Studios Florida and Islands of Adventure, and a walking path covers the same trip in around twenty minutes or more. Volcano Bay is next door by a dedicated path, though the water park is closed until spring 2027. Epic Universe is reached by shuttle bus.",
     goodToKnow: [
       "Express Pass is not included.",
-      "Overnight self-parking is $26/night plus tax (the Value Inns and Suites rate, $4 less per night than Prime Value hotels).",
+      "Overnight self-parking is $28/night plus tax, checked in December 2026.",
       "Rooms in the towers nearest the bus stop and the Volcano Bay path save real time. Ask at check-in.",
       "Family suites sell out first on school holidays. If you need one, book early.",
     ],

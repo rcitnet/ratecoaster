@@ -1,3 +1,4 @@
+import { realDate } from "@/lib/planning";
 import { centsToDisplay, ExpressPassType } from "@ratecoaster/shared";
 import { getPublicClient, dayNumber, dayOfWeekLabel, safe } from "@/lib/api";
 import { AdSlot } from "@/components/AdSlot";
@@ -32,7 +33,7 @@ export default async function ExpressPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    product?: string;
+    date?: string; month?: string; product?: string;
     park?: string;
     passType?: string;
     days?: string;
@@ -76,6 +77,10 @@ export default async function ExpressPage({
   if (passType) filterParams.set("passType", passType);
   if (days) filterParams.set("days", String(days));
   const filterSuffix = filterParams.toString() ? `&${filterParams.toString()}` : "";
+  const chosen = realDate(params.date) ? params.date : undefined;
+  const months = [...new Set(prices.map((d) => d.validDate.slice(0,7)))].sort();
+  const month = months.find((m) => m === (params.month ?? chosen?.slice(0,7))) ?? months[0];
+  const link = "/express-pass?product=" + encodeURIComponent(selected?.slug ?? "") + filterSuffix;
   return (
     <main className="section page-refresh calendar-refresh">
       <PageIntro eyebrow="Spend where it matters" title="More rides. Less waiting." action={{ href: "/hotels", label: "Explore hotels with Express Unlimited" }}>
@@ -88,7 +93,9 @@ export default async function ExpressPage({
 
       <div className="refresh-section-head"><div><h2>Find your Express Pass.</h2><p>Narrow the options by park, pass type, and duration.</p></div></div>
 
+      <p><a href="/plan">Compare hotel, split-stay and Express costs for your party →</a></p>
       <form action="/express-pass" method="get" className="pricing-filter-form">
+        {chosen && <input type="hidden" name="date" value={chosen}/>}
         <label>
           <span>Park</span>
           <select className="field" name="park" defaultValue={park ?? ""}>
@@ -124,7 +131,7 @@ export default async function ExpressPage({
           {filteredProducts.map((product) => (
             <a
               key={product.slug}
-              href={`/express-pass?product=${product.slug}${filterSuffix}`}
+              href={`/express-pass?product=${product.slug}${filterSuffix}${chosen ? "&date="+chosen : ""}`}
               className={`chip ${selected?.slug === product.slug ? "on" : ""}`}
             >
               <span>{product.days}D</span>
@@ -155,7 +162,8 @@ export default async function ExpressPage({
         </div>
       ) : selected ? (
         <>
-          <div className="grid grid-3" style={{ margin: "24px 0 28px" }}>
+          {chosen && <p className="notice">Selected date · {chosen} · watch this price below</p>}
+          <div id="watch" className="grid grid-3" style={{ margin: "24px 0 28px" }}>
             <div className="card" style={{ background: "var(--teal-tint)", borderColor: "transparent" }}>
               <div className="tiny" style={{ fontWeight: 700, color: "#077368" }}>CHEAPEST PASS</div>
               <div className="cal-price" style={{ fontSize: 32, color: "#077368" }}>{centsToDisplay(low)}</div>
@@ -169,8 +177,8 @@ export default async function ExpressPage({
                 productId={selected.id}
                 productName={selected.name}
                 destination={destination}
-                returnTo="/express-pass"
-                defaultDate={cheapestDate ?? undefined}
+                returnTo={link + (chosen ? "&date="+chosen : "")}
+                defaultDate={chosen ?? cheapestDate ?? undefined}
               />
             </div>
             <div className="card">
@@ -184,14 +192,16 @@ export default async function ExpressPage({
           </div>
 
           <div className="refresh-section-head calendar-section-head"><div><p className="refresh-eyebrow">Plan ahead</p><h2>Express prices by date</h2></div><span className="calendar-key"><i /> Lower priced <i className="calendar-key-high" /> Higher priced</span></div>
-          <div className="cal" aria-label="Express Pass prices by date">
-            {prices.map((price) => {
+          <nav className="rc-months" aria-label="Calendar month">{months.map((m) =>
+            <a href={link + "&month=" + m + "#prices"} className={"chip" + (month===m ? " on" : "")} key={m}>{m}</a>)}</nav>
+          <div id="prices" className="cal" aria-label="Express Pass prices by date">
+            {prices.filter((d) => d.validDate.slice(0,7)===month).map((price) => {
               const total = price.totalCents;
               const band = !price.available || median === null ? ""
                 : total <= median * 0.9 ? "cal-low"
                   : total >= median * 1.25 ? "cal-high" : "";
               return (
-                <div
+                <a href={link + "&date=" + price.validDate + "#watch"} aria-label={price.validDate+" · "+(price.available ? centsToDisplay(total) : "Sold out")+" · Select date"} title={"Checked "+price.observedAt}
                   key={`${price.productSlug}-${price.validDate}`}
                   className={`cal-day ${band} ${price.available && total === low ? "cal-best" : ""}`}
                 >
@@ -205,7 +215,8 @@ export default async function ExpressPage({
                       ) : null}
                     </>
                   ) : <div className="tiny muted" style={{ marginTop: 8 }}>Sold out</div>}
-                </div>
+                  <small>Checked {price.observedAt.slice(5,10)}</small>
+                </a>
               );
             })}
           </div>

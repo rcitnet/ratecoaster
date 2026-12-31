@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Cents, IsoDate, QueryBoolean } from "./common.js";
+import { Cents, IsoDate, IsoInstant, QueryBoolean } from "./common.js";
 import { PropertyTier } from "./hotels.js";
 import { IataCode } from "./flights.js";
 
@@ -7,8 +7,11 @@ export const TripRateCode = z.enum(["STANDARD", "APH"]);
 export type TripRateCode = z.infer<typeof TripRateCode>;
 
 export const TripQuoteQuery = z.object({
-  checkIn: IsoDate,
-  checkOut: IsoDate,
+  checkIn: z.string().date(),
+  checkOut: z.string().date(),
+  flex: z.coerce.number().int().min(0).max(14).optional(),
+  parkDays: z.coerce.number().int().min(1).max(31).optional(),
+  firstParkOffset: z.coerce.number().int().min(0).max(30).optional(),
   /** Omit when the party is driving. */
   origin: IataCode.optional(),
   rooms: z.coerce.number().int().min(1).max(4).default(1),
@@ -28,6 +31,9 @@ export const TripHotelOption = z.object({
   propertyName: z.string(),
   tier: PropertyTier,
   roomTypeName: z.string().nullable(),
+  roomTypeId: z.string().nullable().optional(),
+  taxIncluded: z.boolean().optional(),
+  oldestCheck: IsoInstant.optional(),
   includesExpressPass: z.boolean(),
   nights: z.number().int().positive(),
   rooms: z.number().int().positive(),
@@ -90,6 +96,11 @@ export const TripQuote = z.object({
   ticketCoveredByPass: z.boolean().default(false),
   hotel: TripHotelOption.nullable(),
   hotelAlternatives: z.array(TripHotelOption),
+  splitStays: z.array(z.object({ first: TripHotelOption, second: TripHotelOption, move: IsoDate })).optional(),
+  nearby: z.array(z.object({
+    checkIn: IsoDate, checkOut: IsoDate, hotel: z.string(), total: Cents,
+    airfare: z.string().nullable(), ticket: z.string().nullable(),
+  })).optional(),
   ticket: TripTicketRecommendation.nullable(),
   flight: TripFlightEstimate.nullable(),
   /** Null whenever any requested component is unavailable. */

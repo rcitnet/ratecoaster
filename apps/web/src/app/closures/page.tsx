@@ -78,7 +78,7 @@ export default function ClosuresPage() {
 
       <div className="notice" style={{ marginTop: 32 }}>
         <b>Dates move.</b> Universal changes this schedule often, and rides also close without notice
-        for weather or repairs. Check Universal&apos;s own park hours page just before you travel, and
+        for weather or repairs. Check <a href="https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/park-hours"><b>Universal’s park hours and closures</b></a> just before you travel, and
         the <a href="/waits"><b>live wait times</b></a> on the day.
       </div>
     </main>

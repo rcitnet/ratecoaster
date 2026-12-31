@@ -18,6 +18,7 @@ import {
   properties,
   pushRegistrations,
   rateCurrent,
+  roomTypes,
   ticketPriceCurrent,
   ticketProducts,
   users,
@@ -25,7 +26,7 @@ import {
 } from "@ratecoaster/db/schema";
 import { RATE_CODE_LABELS } from "@ratecoaster/shared";
 import { addDays } from "../collectors/framework/dates.js";
-import { evaluateWatch, totalForStay } from "../lib/alerts.js";
+import { evaluateWatch, hotelWatchTotal } from "../lib/alerts.js";
 import { emailConfigured, sendPriceDropEmail } from "../lib/email.js";
 import { sendExpoPushMessages } from "../lib/push.js";
 
@@ -283,6 +284,8 @@ async function main() {
       rateCode: watches.rateCode,
       checkIn: watches.checkIn,
       checkOut: watches.checkOut,
+      rooms: watches.rooms,
+      roomTypeId: watches.roomTypeId,
       adults: watches.adults,
       children: watches.children,
       thresholdCents: watches.thresholdCents,
@@ -447,15 +450,22 @@ async function main() {
         stayDate: rateCurrent.stayDate,
         nightlyCents: rateCurrent.nightlyCents,
         propertyId: rateCurrent.propertyId,
+        slug: properties.slug,
+        roomTypeId: rateCurrent.roomTypeId,
+        name: roomTypes.name,
+        maxOccupancy: roomTypes.maxOccupancy,
       })
       .from(rateCurrent)
+      .innerJoin(properties, eq(properties.id, rateCurrent.propertyId))
+      .leftJoin(roomTypes, eq(roomTypes.id, rateCurrent.roomTypeId))
       .where(
         and(
           scope,
           eq(rateCurrent.rateCode, w.rateCode),
           eq(rateCurrent.nights, 1),
-          eq(rateCurrent.adults, w.adults),
-          eq(rateCurrent.children, w.children),
+          eq(rateCurrent.adults, 2),
+          eq(rateCurrent.children, 0),
+          w.roomTypeId ? eq(rateCurrent.roomTypeId, w.roomTypeId) : undefined,
           eq(rateCurrent.available, true),
           gte(rateCurrent.stayDate, w.checkIn),
           lt(rateCurrent.stayDate, w.checkOut)
@@ -463,38 +473,14 @@ async function main() {
       )
       .orderBy(asc(rateCurrent.nightlyCents));
 
-    /*
-     * Group by property first, then total each stay separately, and take the
-     * cheapest property that can cover every night.
-     *
-     * Taking the cheapest room per night across all hotels would produce a
-     * total nobody can actually book — it would quietly assume the family
-     * changes hotel every morning. Same rule as the trip planner.
-     */
-    const byProperty = new Map<string, Map<string, number>>();
-    for (const row of priceRows) {
-      let nightly = byProperty.get(row.propertyId);
-      if (!nightly) {
-        nightly = new Map();
-        byProperty.set(row.propertyId, nightly);
-      }
-      // Rows arrive price-ascending, so the first sighting of a date is the
-      // cheapest room type for that night at that hotel.
-      if (!nightly.has(row.stayDate)) nightly.set(row.stayDate, row.nightlyCents);
-    }
-
-    let total: number | null = null;
-    for (const nightly of byProperty.values()) {
-      const stay = totalForStay(nightly, nights);
-      if (stay !== null && (total === null || stay < total)) total = stay;
-    }
+    const total = hotelWatchTotal(priceRows, nights, w);
     const decision = evaluateWatch(
       {
         // Hotel targets are entered as nightly figures; comparisons are made
         // against a whole-stay total, so normalize the units exactly once.
-        thresholdCents: w.thresholdCents === null ? null : w.thresholdCents * nights.length,
+        thresholdCents: w.thresholdCents === null ? null : w.thresholdCents * nights.length * w.rooms,
         bookedNightlyCents:
-          w.bookedNightlyCents === null ? null : w.bookedNightlyCents * nights.length,
+          w.bookedNightlyCents === null ? null : w.bookedNightlyCents * nights.length * w.rooms,
         lastNotifiedCents: w.lastNotifiedCents,
         lastNotifiedAt: w.lastNotifiedAt,
         baselineCents: w.baselineCents,
@@ -516,7 +502,9 @@ async function main() {
     }
 
     const money = (c: number | null) => (c === null ? "—" : `$${(c / 100).toFixed(2)}`);
-    const previous = w.lastNotifiedCents ?? w.baselineCents;
+    const previous = w.bookedNightlyCents !== null
+      ? w.bookedNightlyCents * nights.length * w.rooms
+      : w.lastNotifiedCents ?? w.baselineCents;
     console.log(
       `  SEND  ${label} — ${money(previous)} → ${money(total)} (${decision.reason})`
     );
@@ -540,7 +528,7 @@ async function main() {
      * obvious bug waiting in the previous version of this line.
      */
     const url = w.propertySlug
-      ? `${SITE_URL}/hotels/${w.propertySlug}?rateCode=${w.rateCode}&stayDate=${w.checkIn}`
+      ? `${SITE_URL}/hotels/${w.propertySlug}?rateCode=${w.rateCode}&stayDate=${w.checkIn}&checkOut=${w.checkOut}&adults=${w.adults}&children=${w.children}&rooms=${w.rooms}${w.roomTypeId ? "&roomTypeId=" + w.roomTypeId : ""}`
       : `${SITE_URL}/hotels?destination=${destination ?? "universal-orlando"}&rateCode=${w.rateCode}`;
 
     const delivery = await deliverWatchChannels(db, now, {
@@ -556,7 +544,7 @@ async function main() {
       checkOut: w.checkOut,
       currentCents: total!,
       previousCents: previous,
-      rateLabel: RATE_CODE_LABELS[w.rateCode] ?? w.rateCode,
+      rateLabel: (RATE_CODE_LABELS[w.rateCode] ?? w.rateCode) + " · before tax" + (w.bookedNightlyCents ? " · check cancellation terms before rebooking" : ""),
       url,
     });
 

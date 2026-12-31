@@ -80,7 +80,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
       {
         heading: "The Value Inns and Suites",
         paragraphs: [
-          "Universal groups three resorts in its Value Inns and Suites category—all with $26/night overnight self-parking plus tax and six-person family suites.",
+          "Universal groups three resorts in its Value Inns and Suites category—all with $28/night overnight self-parking plus tax and six-person family suites.",
           "Cabana Bay Beach Resort is the largest hotel at the resort (2,200 rooms) and the one most families compare everything else against. It has a 1950s beach-motel theme, two large pool areas, a lazy river, a bowling alley, standard rooms and family suites with a kitchenette, plus a walking path to Volcano Bay and shuttle buses (or a walk) to CityWalk. Although older guides grouped it under Prime Value, Universal's official tier and parking structure place it in Value Inns and Suites.",
           "Endless Summer Resort is two neighbouring hotels, Surfside Inn and Suites and Dockside Inn and Suites, with a surf theme across Interstate 4 from the main resort. Everything is reached by shuttle bus. Rooms are simple and the two-bedroom suites sleep six, making them the lowest-cost on-site option for larger families who would otherwise need two rooms. The trade is time: a shuttle ride each way is slower than walking back from the closer hotels.",
         ],
@@ -326,7 +326,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
           "A fair comparison converts the perks into dollars for your own trip and adds them to the off-site price.",
         ],
         bullets: [
-          "Parking: regular self-parking at the main garages and Epic Universe lot is $35/day at the toll plaza ($32 pre-paid online; free after 6:00 PM on non-event nights, with Prime parking at $50–$60). Multiply by park days. On-site guests who do not rent a car avoid both this and the rental—though on-site hotels charge overnight self-parking ($26/night at Value Inns and Suites, $30/night at Prime Value, $36/night at Signature Collection) if you bring a vehicle.",
+          "Parking: regular self-parking at the main garages and Epic Universe lot is $35/day at the toll plaza ($32 pre-paid online; free after 6:00 PM on non-event nights, with Prime parking at $50–$60). Multiply by park days. On-site guests who do not rent a car avoid both this and the rental—though on-site hotels charge overnight self-parking ($28/night at Value Inns and Suites, $30/night at Prime Value, $36/night at Signature Collection) if you bring a vehicle.",
           "Early entry: harder to price, but concrete. An hour before opening is typically enough for one or two headline rides with a short wait. On a busy day that hour can replace two or three hours of afternoon queueing.",
           "Express Unlimited: at the three hotels that include it, value it at what you would otherwise have paid for Express for each person, each day, from the [Express calendar](/express-pass). If you would not have bought Express, value it at zero.",
           "Time: a walk or boat from an on-site hotel against a drive, a garage, and a walk through CityWalk. For a party that goes back to the room at midday, double it.",

@@ -1,7 +1,7 @@
 import { Hono } from "hono";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
-import { crowdDailyHistory, parks } from "@ratecoaster/db/schema";
+import { crowdDailyHistory, parks, parkHours, waitObservations, attractions } from "@ratecoaster/db/schema";
 import { CrowdCalendarQuery, parkClosureOn } from "@ratecoaster/shared";
 import { tierOf } from "../lib/entitlements.js";
 import { todayInTimezone } from "../collectors/framework/dates.js";
@@ -33,7 +33,21 @@ crowdsRouter.get("/calendar", async (c) => {
   // Entirely historical requests do not depend on active listings or recompute saved scores.
   const inputs = to < today || !cataloguePark?.active ? null : await loadCrowdInputs(db, park, from, to);
   const computed = inputs ? buildCrowdCalendar({ ...inputs, historyBefore: today }) : [];
+  const schedule = await db.select().from(parkHours).where(and(
+    eq(parkHours.parkId, park.id), gte(parkHours.date, from), lte(parkHours.date, to)
+  ));
+  const localDay = sql<string>`(${waitObservations.observedAt} at time zone 'America/New_York')::date::text`;
+  const actuals = from >= today ? [] : await db.select({
+    date: localDay, minutes: sql<number>`round(avg(${waitObservations.waitMinutes}))::int`,
+    samples: sql<number>`count(*)::int`,
+  }).from(waitObservations).innerJoin(attractions, eq(attractions.id, waitObservations.attractionId))
+    .where(and(eq(attractions.parkId, park.id), eq(attractions.kind, "ride"),
+      eq(waitObservations.status, "operating"), sql`${waitObservations.waitMinutes} is not null`,
+      sql`${waitObservations.observedAt} >= (${from}::date::timestamp at time zone 'America/New_York')`,
+      sql`${waitObservations.observedAt} < (least(${to}::date + 1, ${today}::date)::timestamp at time zone 'America/New_York')`
+    )).groupBy(localDay);
   return c.json({
+    schedule, actuals,
     park: { id: park.id, destination: park.destination, slug: park.slug, name: park.name,
       timezone: park.timezone, queueTimesId: park.queueTimesId, themeParksWikiId: park.themeParksWikiId },
     // A closed park has no crowd. Prices that exist for those dates (hotels, a

@@ -123,7 +123,7 @@ export const BASICS_GUIDES: GuideContent[] = [
     updated: "2026-12-11",
     takeaways: [
       "Hotel, admission and Express Pass are the three prices that move by date. Price all three for the same dates before judging any one of them.",
-      "Room rates are quoted before roughly 12.5% in combined state and county tax, and on-site hotels charge $26–$36/night plus tax for overnight self-parking.",
+      "Room rates are quoted before roughly 12.5% in combined state and county tax, and on-site hotels charge $28–$36/night plus tax for overnight self-parking.",
       "Express Pass is priced per person per day, so it scales with party size while a room upgrade does not.",
       "Multi-day tickets drop sharply in per-day cost from the third day, and for 2026 and 2027 dates standard tickets of three days or more include Epic Universe on more than one day.",
     ],
@@ -139,7 +139,7 @@ export const BASICS_GUIDES: GuideContent[] = [
         heading: "The hotel line",
         paragraphs: [
           "The rate in any hotel grid, here or on Universal's own site, is the nightly room rate before tax. Universal's hotel pages list Florida sales tax at 6.5% and Orange County occupancy tax at 6%, charged as a percentage of the room rate each night. On a $250 room that is a little over $31 a night that does not appear in the headline number.",
-          "Universal's on-site hotels do not add a nightly resort fee, which sets them apart from many Orlando-area hotels. They do charge for overnight self-parking by category (plus tax): $26/night at Value Inns and Suites (Cabana Bay, Surfside and Dockside), $30/night at Prime Value (Aventura, Stella Nova and Terra Luna), and $36/night ($45 valet) at Signature Collection hotels (Portofino Bay, Hard Rock, Royal Pacific, Sapphire Falls and Helios Grand). If you are flying in and staying on site, you may not need a car at all, since every on-site hotel has free transportation to the parks.",
+          "Universal's on-site hotels do not add a nightly resort fee, which sets them apart from many Orlando-area hotels. They do charge for overnight self-parking by category (plus tax): $28/night at Value Inns and Suites (Cabana Bay, Surfside and Dockside), $30/night at Prime Value (Aventura, Stella Nova and Terra Luna), and $36/night ($45 valet) at Signature Collection hotels (Portofino Bay, Hard Rock, Royal Pacific, Sapphire Falls and Helios Grand). If you are flying in and staying on site, you may not need a car at all, since every on-site hotel has free transportation to the parks.",
         ],
         bullets: [
           "Nightly rate times nights, for one room type across the whole stay.",

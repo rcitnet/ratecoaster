@@ -1,3 +1,6 @@
+import { median, realDate } from "@/lib/planning";
+import { parkLocalDate } from "@ratecoaster/shared";
+import { Parking } from "@/components/Parking";
 import {
   centsToDisplay,
   RateCode,
@@ -72,7 +75,9 @@ function PriceHistory({ points }: { points: Array<{ observedAt: string; nightlyC
   const values = points.map((p) => p.nightlyCents);
   const min = Math.min(...values), max = Math.max(...values);
   const span = max - min || 1;
-  const x = (i: number) => pad + (i / (points.length - 1)) * (w - pad * 2);
+  const start = Date.parse(points[0]!.observedAt);
+  const duration = Date.parse(points.at(-1)!.observedAt) - start || 1;
+  const x = (i: number) => pad + ((Date.parse(points[i]!.observedAt) - start) / duration) * (w - pad * 2);
   const y = (v: number) => h - pad - ((v - min) / span) * (h - pad * 2);
 
   let d = `M ${x(0)} ${y(values[0]!)}`;
@@ -86,7 +91,7 @@ function PriceHistory({ points }: { points: Array<{ observedAt: string; nightlyC
       <path d={area} fill="#e8ecff" />
       <path d={d} fill="none" stroke="#3355ee" strokeWidth="3" strokeLinejoin="round" />
       {points.map((p, i) => (
-        <circle key={p.observedAt} cx={x(i)} cy={y(p.nightlyCents)} r="4" fill="#3355ee" />
+        <circle key={p.observedAt} cx={x(i)} cy={y(p.nightlyCents)} r="4" fill="#3355ee"><title>{p.observedAt.slice(0, 10) + " · " + centsToDisplay(p.nightlyCents)}</title></circle>
       ))}
       <text x={pad} y={16} fontSize="12" fill="#7d76a3">{centsToDisplay(max)}</text>
       <text x={pad} y={h - 6} fontSize="12" fill="#7d76a3">{centsToDisplay(min)}</text>
@@ -98,7 +103,7 @@ export default async function PropertyPage({
   params, searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ stayDate?: string; rateCode?: string; roomTypeId?: string }>;
+  searchParams: Promise<{ stayDate?: string; rateCode?: string; roomTypeId?: string; adults?: string; children?: string; rooms?: string; checkOut?: string; range?: string }>;
 }) {
   const { slug } = await params;
   const search = await searchParams;
@@ -115,9 +120,9 @@ export default async function PropertyPage({
     notFound();
   }
 
-  const availableRateCodes: RateCodeValue[] = filterOptions.rateCodes.length > 0
-    ? filterOptions.rateCodes
-    : ["STANDARD"];
+  const availableRateCodes: RateCodeValue[] = property.destination === "universal-orlando"
+    ? [...new Set<RateCodeValue>(["STANDARD","APH",...filterOptions.rateCodes])]
+    : filterOptions.rateCodes.length ? filterOptions.rateCodes : ["STANDARD"];
   const requestedRateCode = search.rateCode
     ? RateCode.catch("STANDARD").parse(search.rateCode)
     : null;
@@ -125,7 +130,7 @@ export default async function PropertyPage({
   // them, so an unrequested default always has something to show.
   const rateCode = requestedRateCode && availableRateCodes.includes(requestedRateCode)
     ? requestedRateCode
-    : availableRateCodes.includes("APH")
+    : filterOptions.rateCodes.includes("APH")
       ? "APH"
       : availableRateCodes[0]!;
   const rateChoices = availableRateCodes.map((code) => ({
@@ -142,12 +147,29 @@ export default async function PropertyPage({
       items: [], attribution: [], gate: EMPTY_GATE,
     } as Awaited<ReturnType<typeof client.listRates>> & { gate: typeof EMPTY_GATE }
   );
-  const selectedDate = search.stayDate ?? rates.items[0]?.stayDate;
+  const selectedDate = realDate(search.stayDate) ? search.stayDate : rates.items[0]?.stayDate;
+  const rate = rates.items.find((r) => r.stayDate === selectedDate);
+  const range = [30,90,365].includes(Number(search.range)) ? Number(search.range) : 90;
+  const exactRoom = roomTypeId ?? rate?.roomTypeId ?? undefined;
+  const context = new URLSearchParams();
+  for (const key of ["adults","children","rooms","checkOut"] as const) {
+    if (search[key]) context.set(key,search[key]);
+  }
+  const contextQuery = context.size ? "&" + context : "";
+  const hotelUrl = "/hotels/" + slug + "?rateCode=" + rateCode + (selectedDate ? "&stayDate=" + selectedDate : "") +
+    (roomTypeId ? "&roomTypeId=" + roomTypeId : "") + contextQuery;
 
-  const history = selectedDate
-    ? await safe(client.rateHistory(slug, selectedDate, rateCode, roomTypeId), [])
+  const history = selectedDate && exactRoom
+    ? await safe(client.rateHistory(slug, selectedDate, rateCode, exactRoom), [])
     : [];
 
+  const recent = history.filter((point) => point.available && Date.parse(point.observedAt) >= Date.now() - range*86400000);
+  const comparable = rate && exactRoom ? rates.items.filter((r) => r.roomTypeId === exactRoom &&
+    r.stayDate !== selectedDate && Math.abs(Date.parse(r.stayDate)-Date.parse(rate.stayDate)) <= 56*86400000 &&
+    new Date(r.stayDate).getUTCDay() === new Date(rate.stayDate).getUTCDay()) : [];
+  const typical = median(comparable.map((r) => r.nightlyCents));
+  const delta = rate && typical ? Math.round((rate.nightlyCents/typical-1)*100) : null;
+  const confidence = comparable.length >= 8 && recent.length >= 5 ? "Higher" : comparable.length >= 4 ? "Moderate" : "Low";
   const cheapest = [...rates.items].sort((a, b) => a.nightlyCents - b.nightlyCents)[0];
   const roomTypeParam = roomTypeId ? `&roomTypeId=${encodeURIComponent(roomTypeId)}` : "";
 
@@ -212,13 +234,17 @@ export default async function PropertyPage({
       </PageIntro>
 
       <HotelSummary slug={slug} />
+      <Parking slug={slug} />
 
       <WatchButton
         propertyId={property.id}
         propertyName={property.name}
         destination={property.destination}
         rateCode={rateCode}
-        returnTo={`/hotels/${slug}`}
+        returnTo={hotelUrl}
+        initial={{...search, roomTypeId, roomTypes: filterOptions.roomTypes, checkIn:realDate(search.stayDate) ? search.stayDate : undefined,
+          defaultNight:selectedDate,
+          today:parkLocalDate(property.destination === "universal-kids-frisco" ? "America/Chicago" : "America/New_York")}}
       />
 
       {rateChoices.length > 1 ? (
@@ -226,7 +252,7 @@ export default async function PropertyPage({
           {rateChoices.map((choice) => (
           <a
             key={choice.code}
-            href={`/hotels/${slug}?rateCode=${choice.code}${selectedDate ? `&stayDate=${selectedDate}` : ""}${roomTypeParam}`}
+            href={`/hotels/${slug}?rateCode=${choice.code}${selectedDate ? `&stayDate=${selectedDate}` : ""}${roomTypeParam}${contextQuery}#history`}
             className={`chip ${rateCode === choice.code ? "on" : ""}`}
             aria-pressed={rateCode === choice.code}
           >
@@ -242,6 +268,7 @@ export default async function PropertyPage({
           method="get"
           style={{ display: "flex", gap: 10, alignItems: "end", flexWrap: "wrap", margin: "14px 0 20px" }}
         >
+          {[...context].map(([key,value]) => <input key={key} type="hidden" name={key} value={value}/>)}
           <input type="hidden" name="rateCode" value={rateCode} />
           {selectedDate ? <input type="hidden" name="stayDate" value={selectedDate} /> : null}
           <label className="hotel-room-filter">
@@ -285,20 +312,23 @@ export default async function PropertyPage({
         </div>
       ) : null}
 
-      {history.length >= 2 ? (
-          <section className="card" style={{ marginBottom: 28 }}>
-            <h3>Price history — {selectedDate ? formatStayDate(selectedDate) : ""}</h3>
-            <p className="tiny muted" style={{ marginBottom: 8 }}>
-              {history.length} price changes. Flat stretches mean the rate held steady.
-            </p>
-            <PriceHistory points={history} />
-          </section>
-        ) : (
-          <div className="notice">
-            Not enough history for this date yet. A chart appears once the price has moved a
-            couple of times.
+      <section className="rc-panel" id="history">
+        <div className="rc-row"><h3>Price history · {selectedDate}</h3>
+          {[30,90,365].map((n) => <a className={"chip" + (n === range ? " on" : "")} key={n} href={hotelUrl + "&range=" + n + "#history"}>{n} days</a>)}
+        </div>
+        {rate ? <>
+          <p><strong>{centsToDisplay(rate.nightlyCents)}</strong> · {rate.roomTypeName} · two adults before tax · checked {relativeTime(rate.observedAt)}</p>
+          <div className="rc-fields">
+            <div>Recorded low for this night<b>{centsToDisplay(rate.historicalLowCents)}</b></div>
+            <div>Last change<b>{rate.changeCents === null ? "—" : (rate.changeCents > 0 ? "+" : "") + centsToDisplay(rate.changeCents)}</b></div>
+            <div>Comparable median<b>{centsToDisplay(typical)} {delta !== null && " · " + Math.abs(delta) + "% " + (delta < 0 ? "below" : delta > 0 ? "above" : "difference")}</b></div>
           </div>
-      )}
+          <p><b>{confidence} confidence</b> · {confidence === "Low" ? "Watch for more prices." : delta !== null && delta <= -10 ? "Consider booking a refundable rate." : "Set a watch for a lower rate."}</p>
+          <small>{comparable.length} other tracked nights for this room, rate and weekday within eight weeks. This compares current prices and cannot predict future changes.</small>
+        </> : <p>No rate recorded for this selection.</p>}
+        {recent.length >= 2 ? <><PriceHistory points={recent} /><small>{recent.length} available observations from {recent[0]!.observedAt.slice(0,10)} through {recent.at(-1)!.observedAt.slice(0,10)}. Only changes are recorded.</small></> :
+          <p className="tiny muted">Fewer than two available readings for this room and night in the last {range} days.</p>}
+      </section>
 
       <AdSlot
         placement="hotel-before-calendar"
@@ -330,7 +360,7 @@ export default async function PropertyPage({
             {rates.items.map((rate) => (
               <tr key={rate.stayDate}>
                 <td>
-                  <a href={`/hotels/${slug}?stayDate=${rate.stayDate}&rateCode=${rateCode}${roomTypeParam}`}>
+                  <a href={`/hotels/${slug}?stayDate=${rate.stayDate}&rateCode=${rateCode}${roomTypeParam}${contextQuery}#history`}>
                     {formatStayDate(rate.stayDate)}
                   </a>
                 </td>

@@ -1,8 +1,8 @@
 import { Hono } from "hono";
-import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
-import { attractions, parkHours, parks, waitCurrent, waitRollups } from "@ratecoaster/db/schema";
-import { attractionClosureOn, parkClosureOn } from "@ratecoaster/shared";
+import { attractions, parkHours, parks, waitCurrent, waitObservations, waitRollups } from "@ratecoaster/db/schema";
+import { earlyAdmission, attractionClosureOn, parkClosureOn } from "@ratecoaster/shared";
 import {
   QUEUE_TIMES_ATTRIBUTION,
   THEMEPARKS_WIKI_ATTRIBUTION,
@@ -113,6 +113,7 @@ waitsRouter.get("/live", async (c) => {
         opensAt: parkHours.opensAt,
         closesAt: parkHours.closesAt,
         kind: parkHours.kind,
+        earlyEntryAt: parkHours.earlyEntryAt,
       })
       .from(parkHours)
       .where(and(inArray(parkHours.parkId, parkIds), inArray(parkHours.date, uniqueDates))),
@@ -135,6 +136,11 @@ waitsRouter.get("/live", async (c) => {
         officialUrl: attractions.officialUrl,
         officialImageUrl: attractions.officialImageUrl,
         waitMinutes: waitCurrent.waitMinutes,
+        previous: sql<number | null>`(select ${waitObservations.waitMinutes} from ${waitObservations}
+          where ${waitObservations.attractionId} = ${attractions.id} and ${waitObservations.status} = 'operating'
+          and ${waitObservations.observedAt} between ${waitCurrent.observedAt} - interval '20 minutes'
+          and ${waitCurrent.observedAt} - interval '10 minutes'
+          order by ${waitObservations.observedAt} desc limit 1)`,
         singleRiderMinutes: waitCurrent.singleRiderMinutes,
         status: waitCurrent.status,
         observedAt: waitCurrent.observedAt,
@@ -161,11 +167,7 @@ waitsRouter.get("/live", async (c) => {
       .where(
         and(
           inArray(attractions.parkId, parkIds),
-          or(
-            ...uniqueClockBuckets.map((bucket) =>
-              and(eq(waitRollups.dayOfWeek, bucket.dayOfWeek), eq(waitRollups.hour, bucket.hour))
-            )
-          )
+          inArray(waitRollups.dayOfWeek, uniqueClockBuckets.map((bucket) => bucket.dayOfWeek))
         )
       ),
   ]);
@@ -192,15 +194,17 @@ waitsRouter.get("/live", async (c) => {
      * separately-ticketed event's hours would tell a normal guest they can walk
      * in when they cannot.
      */
-    const row = rows.find((r) => r.kind.toUpperCase() === "OPERATING") ?? rows[0]!;
+    const row = rows.find((r) => r.kind.toUpperCase() === "OPERATING");
+    if (!row) continue;
     hoursByPark.set(park.id, {
       parkId: park.id,
       date: localDate,
       opensAt: row.opensAt?.toISOString() ?? null,
       closesAt: row.closesAt?.toISOString() ?? null,
-      // Not published by this endpoint; the column stays for when a source is
-      // found, rather than being guessed at from the opening time.
-      earlyEntryAt: null,
+      earlyEntryAt: earlyAdmission(rows.map((r) => ({
+        kind:r.kind, opensAt:r.opensAt?.toISOString() ?? null, closesAt:r.closesAt?.toISOString() ?? null,
+        earlyEntryAt:r.earlyEntryAt?.toISOString() ?? null,
+      }))),
       kind: row.kind,
     });
   }
@@ -223,6 +227,19 @@ waitsRouter.get("/live", async (c) => {
     // back, so they stay listed under the park's own closure notice.
     const parkClosed = parkClosureOn(park.slug, clock.date) !== null;
 
+    const hours = hoursByPark.get(park.id);
+    const closes = hours?.closesAt ? new Date(hours.closesAt) : null;
+    const firstHour = hours?.opensAt ? Math.max(clock.hour, parkLocalClock(new Date(hours.opensAt), park.timezone).hour) : clock.hour;
+    const closeHour = closes ? (parkLocalClock(closes, park.timezone).date > clock.date ? 24 :
+      parkLocalClock(closes, park.timezone).hour + (closes.getUTCMinutes() ? 1 : 0)) : 0;
+    const best = new Map<string, { hour: number; minutes: number }>();
+    for (const point of allRollups) {
+      if (point.dayOfWeek !== clock.dayOfWeek || point.hour < firstHour || point.hour >= closeHour ||
+          point.p50Minutes === null || parkClosed || !closes || now >= closes) continue;
+      const prior = best.get(point.attractionId);
+      if (!prior || point.p50Minutes < prior.minutes || (point.p50Minutes === prior.minutes && point.hour < prior.hour))
+        best.set(point.attractionId, { hour: point.hour, minutes: point.p50Minutes });
+    }
     return {
       park: {
         id: park.id,
@@ -237,6 +254,9 @@ waitsRouter.get("/live", async (c) => {
         .filter((r) => !isRetiredAttraction(park.slug, r.attractionName))
         .filter((r) => parkClosed || !isStaleAttraction(r.observedAt, now))
         .map((r) => {
+          const stale = now.getTime() - r.observedAt.getTime() > 30 * 60000 || r.observedAt > now;
+          const closed = parkClosed || (hours?.opensAt && now < new Date(hours.opensAt)) || (closes && now >= closes);
+          const posted = !closed && !stale && r.status === "operating";
           const refurbishing =
             r.status !== "operating" &&
             attractionClosureOn(park.slug, r.attractionName, clock.date) !== null;
@@ -260,13 +280,15 @@ waitsRouter.get("/live", async (c) => {
             longitude: r.longitude,
             officialUrl: r.officialUrl,
             officialImageUrl: r.officialImageUrl,
-            waitMinutes: r.waitMinutes,
-            singleRiderMinutes: r.singleRiderMinutes,
-            status: refurbishing ? ("refurbishment" as const) : r.status,
+            waitMinutes: posted ? r.waitMinutes : null,
+            bestRemaining: best.get(r.attractionId) ?? null,
+            trendMinutes: posted && r.previous != null && r.waitMinutes != null ? r.waitMinutes - r.previous : null,
+            singleRiderMinutes: posted ? r.singleRiderMinutes : null,
+            status: refurbishing ? "refurbishment" : closed ? "closed" : stale ? "unknown" : r.status,
             observedAt: r.observedAt.toISOString(),
             typicalMinutes,
             vsTypicalMinutes:
-              r.waitMinutes !== null && typicalMinutes !== null
+              posted && r.waitMinutes !== null && typicalMinutes !== null
                 ? r.waitMinutes - typicalMinutes
                 : null,
           };

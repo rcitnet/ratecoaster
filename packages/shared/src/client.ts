@@ -122,6 +122,7 @@ export class RateCoasterClient {
       "/v1/rates",
       z.object({
         items: z.array(CurrentRate),
+        unavailable: z.array(z.object({ propertyId:z.string(), date:z.string(), checkedAt:z.string() })).optional(),
         attribution: z.array(Attribution),
         // Zod strips unknown keys, so the gate must be declared here or the
         // paywall information would be silently discarded before reaching the UI.

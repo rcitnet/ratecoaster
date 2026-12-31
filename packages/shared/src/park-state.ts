@@ -160,3 +160,16 @@ export function parkStateMessage(
       return "No report from this park yet";
   }
 }
+
+/** Some schedules only label early admission as EXTRA_HOURS. Match the
+ * pre-opening period ending at the public opening, never an evening event. */
+export function earlyAdmission(rows: (OpeningWindow & {kind:string; earlyEntryAt?:string|null})[]) {
+  const regular = rows.find((r) => r.kind === "OPERATING");
+  if (regular?.earlyEntryAt) return regular.earlyEntryAt;
+  const explicit = rows.find((r) => r.kind === "EARLY_ENTRY" && r.opensAt);
+  if (explicit) return explicit.opensAt;
+  if (!regular?.opensAt) return null;
+  const opening = Date.parse(regular.opensAt);
+  return rows.find((r) => r.kind === "EXTRA_HOURS" && r.opensAt && r.closesAt &&
+    Date.parse(r.closesAt) === opening && Date.parse(r.opensAt) < opening)?.opensAt ?? null;
+}

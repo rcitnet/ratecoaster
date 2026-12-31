@@ -32,7 +32,7 @@ export const EXPLAINERS = {
       {
         heading: "What the colours and labels mean",
         paragraphs: [
-          "The green cell in each row is that hotel's lowest tracked night in the window shown. A \"save\" figure under a price appears when you are viewing Annual Passholder rates and the standard rate for the same night is higher. A dash means no rate was available for that night when it was last checked, usually because the hotel was sold out for that party size or the rate plan was not offered.",
+          "The green cell in each row is that hotel's lowest tracked night in the window shown. A \"save\" figure under a price appears when you are viewing Annual Passholder rates and the standard rate for the same night is higher. A dash means we have no confirmed reading. None means the booking page returned no offer for that night and rate type.",
           "The Express badge marks the three hotels that include Universal Express Unlimited for every guest: Loews Portofino Bay, Hard Rock Hotel and Loews Royal Pacific. Their rates are higher partly because of that benefit, so compare them with a cheaper hotel plus the Express passes you would otherwise buy.",
         ],
       },
@@ -348,13 +348,13 @@ export const EXPLAINERS = {
         paragraphs: [
           "For each on-site hotel, the planner looks for a complete stay: one room type available on every night of your dates, at the rate type you selected. It then shows the least expensive complete stay and the alternatives. This is stricter than adding up the cheapest room on each night, and deliberately so. A stay made of a different room type each night cannot be booked.",
           "Universal's room rates cover two adults, and children add nothing. If you enter more than two adults per room, the estimate adds the nightly charge Universal applies for each extra adult at that hotel. Rooms your party would not fit in are left out, and so are accessible rooms, which you can price from each hotel's own page.",
-          "Nightly averages are shown before tax. Hotel subtotals and the trip total include hotel tax.",
+          "Nightly averages are shown before tax. Hotel subtotals include hotel tax where the provider supplies it.",
         ],
       },
       {
         heading: "The ticket part",
         paragraphs: [
-          "The planner counts the days in your visit and chooses the tracked ticket whose length fits best without exceeding it, preferring broader park access. If your trip is longer than any tracked ticket, it says how many days are not covered. If you search with a Pass Member (APH) rate, you can choose between a 2-Park/Volcano Bay pass (which adds one separately ticketed Epic Universe day) or an Epic-inclusive 3-Park/4-Park pass (which sets admission to $0 for trips starting January 4, 2027 onward, subject to advance Epic reservations).",
+          "Choose your first park day and how many days you need. The default is one park day per night, up to checkout. The planner prefers broader park access and withholds the trip total when a standard ticket falls short. If your trip is longer than any tracked ticket, it says how many days are not covered. If you search with a Pass Member (APH) rate, you can choose between a 2-Park/Volcano Bay pass (which adds one separately ticketed Epic Universe day) or an Epic-inclusive 3-Park/4-Park pass (which sets admission to $0 for park visits starting January 4, 2027 onward, subject to advance Epic reservations).",
           "Arrival and departure days are often not park days, so a ticket one day shorter than the stay is frequently right. Treat the suggestion as a starting point.",
         ],
       },
@@ -364,7 +364,7 @@ export const EXPLAINERS = {
           "The estimate leaves out sales tax on tickets, parking, food, Express Pass and anything bought in the parks. The assumptions used for your result are listed beneath it. Every figure is an observed price, not a quote, and should be confirmed with the seller before you book.",
         ],
         bullets: [
-          "Hotel tax is already in the hotel subtotal, so do not add it again.",
+          "Check the tax label on your hotel subtotal before adding tax.",
           "Allow about 6.5% on top of the ticket subtotal for Florida sales tax.",
           "Price Express separately on the Express calendar if you plan to buy it.",
           "Save the trip and set a watch if you want to be told when its hotel rate changes.",
@@ -385,7 +385,7 @@ export const EXPLAINERS = {
       {
         question: "Is tax included in the estimate?",
         answer:
-          "Hotel tax is. Ticket prices are shown before Florida sales tax, which is added at checkout.",
+          "Hotel tax is included where supplied. Ticket prices are shown before Florida sales tax, which is added at checkout.",
       },
     ],
     guides: ["universal-trip-budget-checklist", "choosing-dates-with-prices-and-waits", "how-far-ahead-to-book-universal"],

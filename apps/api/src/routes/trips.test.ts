@@ -4,6 +4,7 @@ import { TripQuoteQuery } from "@ratecoaster/shared";
 import {
   buildPlannerFlightEstimate,
   completeTripTotal,
+  recommendTicket,
   eligibleTicketRows,
   passCoversEpicOnDate,
   selectPlannerFare,
@@ -216,4 +217,21 @@ test("Epic-inclusive Annual Pass covers tickets from January 4, 2027 onward", ()
   const base = { checkIn: "2027-01-10", checkOut: "2027-01-14", rateCode: "APH" };
   assert.equal(TripQuoteQuery.parse({ ...base, passIncludesEpic: "false" }).passIncludesEpic, false);
   assert.equal(TripQuoteQuery.parse({ ...base, passIncludesEpic: "true" }).passIncludesEpic, true);
+});
+
+test("a missing child price cannot silently reduce a family quote", () => {
+  const row: TicketQuoteRow = {productSlug:"three",productName:"Three",ticketDays:3,parkCount:2,
+    guestCategory:"adult",priceCents:100,totalCents:300};
+  const two = {...row,productSlug:"two",ticketDays:2,totalCents:200};
+  const best = recommendTicket([row,two,{...two,guestCategory:"child"}],3,2,1,"2027-02-01");
+  assert.equal(best?.subtotalCents,600);
+  assert.equal(best?.exactDurationMatch,false);
+  assert.equal(best?.uncoveredTripDays,1);
+});
+
+test("trip windows reject impossible days and excessive flexibility", () => {
+  const dates = {checkIn:"2027-01-01",checkOut:"2027-01-03"};
+  assert.equal(TripQuoteQuery.safeParse({...dates,flex:"15"}).success,false);
+  assert.equal(TripQuoteQuery.safeParse({...dates,checkOut:"2027-02-29"}).success,false);
+  assert.equal(TripQuoteQuery.safeParse({...dates,flex:"14",firstParkOffset:"1",parkDays:"2"}).success,true);
 });

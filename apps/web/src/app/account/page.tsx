@@ -1,6 +1,7 @@
 import { apiFetch, getMe } from "@/lib/api";
 import type { WatchView } from "@ratecoaster/shared";
 import { LogoutButton } from "@/components/LogoutButton";
+import { SavedTrips } from "@/components/TripTools";
 import { WatchList } from "@/components/WatchList";
 import { pageMetadata } from "@/lib/seo";
 
@@ -21,8 +22,9 @@ export default async function AccountPage() {
       <main className="section page-refresh" style={{ textAlign: "center", maxWidth: 520, margin: "0 auto" }}>
         <h1 style={{ fontSize: 34 }}>You&apos;re not signed in</h1>
         <p className="lede" style={{ margin: "14px auto 24px" }}>
-          All pricing is public. A free account saves trips, watches dates, and delivers requested alerts.
+          All pricing is public. Sign in to manage price watches and requested alerts. Your local plans are below.
         </p>
+        <SavedTrips />
         <a href="/join" className="btn btn-primary btn-lg">Create a free account</a>
       </main>
     );
@@ -47,6 +49,7 @@ export default async function AccountPage() {
       <h1>Your account</h1>
       <p className="lede" style={{ marginTop: 12 }}>{me.user.email}</p>
 
+      <SavedTrips />
       <div className="grid grid-2" style={{ marginTop: 26, alignItems: "start" }}>
         <div className="card">
           <h3>What you get</h3>

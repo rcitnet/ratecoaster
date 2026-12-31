@@ -1,5 +1,7 @@
 "use client";
 
+import { tripDestination, useTripLink } from "./TripTools";
+
 import { useEffect, useRef, useState } from "react";
 import { useClientSession } from "./ClientSession";
 
@@ -17,6 +19,7 @@ export function MobileMenu({
   signedIn?: boolean;
   isAdmin?: boolean;
 }) {
+  const link = useTripLink();
   const session = useClientSession();
   const signedIn = signedInProp ?? session.signedIn;
   const isAdmin = isAdminProp ?? session.isAdmin;
@@ -64,7 +67,7 @@ export function MobileMenu({
       {open ? (
         <nav id="mobile-site-navigation" className="mobile-nav" aria-label="Mobile navigation">
           {items.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
+            <a key={item.href} href={tripDestination(item.href,link)} onClick={() => setOpen(false)}>
               {item.label}
               <span aria-hidden="true">›</span>
             </a>

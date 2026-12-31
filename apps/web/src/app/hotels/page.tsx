@@ -8,6 +8,8 @@ import {
 import {
   getPublicClient, EMPTY_GATE, dayNumber, dayOfWeekLabel, formatLongDate, relativeTime, safe, propertyTierLabel,
 } from "@/lib/api";
+import { HotelCompare } from "@/components/HotelCompare";
+import { HOTEL_PROFILES } from "@/content/hotel-profiles";
 import { AdSlot } from "@/components/AdSlot";
 import { CompareButton } from "@/components/CompareButton";
 import { PageIntro } from "@/components/PageIntro";
@@ -71,7 +73,7 @@ export default async function HotelsPage({
   searchParams: Promise<{
     destination?: string;
     rateCode?: string;
-    adults?: string;
+    date?: string;
     available?: string;
     window?: string;
   }>;
@@ -81,12 +83,6 @@ export default async function HotelsPage({
   const destination = requestedDestination === "universal-hollywood"
     ? "universal-orlando"
     : requestedDestination;
-  // Straight off the query string, so it has to survive garbage: RateQuery
-  // accepts 1–8, and a NaN would 400 the whole page the same way limit:900 did.
-  const adultsRaw = Number(params.adults ?? 2);
-  const adults = Number.isFinite(adultsRaw)
-    ? Math.min(8, Math.max(1, Math.trunc(adultsRaw)))
-    : 2;
   const availableOnly = params.available === "1";
 
   const today = todayInDestination(destination);
@@ -95,16 +91,17 @@ export default async function HotelsPage({
     const to = addDaysIso(today, w.endOffset);
     return { ...w, from, to, rangeLabel: windowRangeLabel(from, to) };
   });
-  const activeWindow = windows.find((w) => w.id === params.window) ?? windows[0]!;
+  const activeWindow = windows.find((w) => w.id === params.window) ??
+    windows.find((w) => params.date && params.date >= w.from && params.date <= w.to) ?? windows[0]!;
 
   const client = getPublicClient(60);
   const filterOptions = await safe(client.rateFilterOptions({ destination }), {
     rateCodes: [],
     roomTypes: [],
   });
-  const availableRateCodes: RateCodeValue[] = filterOptions.rateCodes.length > 0
-    ? filterOptions.rateCodes
-    : ["STANDARD"];
+  const availableRateCodes: RateCodeValue[] = destination === "universal-orlando"
+    ? [...new Set<RateCodeValue>(["STANDARD","APH",...filterOptions.rateCodes])]
+    : filterOptions.rateCodes.length ? filterOptions.rateCodes : ["STANDARD"];
   const requestedRateCode = params.rateCode
     ? RateCode.catch("STANDARD").parse(params.rateCode)
     : null;
@@ -124,7 +121,7 @@ export default async function HotelsPage({
       client.listRates({
         destination,
         rateCode: code,
-        adults,
+        adults: 2,
         from: activeWindow.from,
         to: activeWindow.to,
         limit: 1500,
@@ -152,13 +149,14 @@ export default async function HotelsPage({
     }
   }
 
-  const dates = [...new Set(rates.items.map((r) => r.stayDate))].sort();
+  const dates = Array.from({length:activeWindow.endOffset-activeWindow.startOffset+1},(_,i) => addDaysIso(activeWindow.from,i));
   const byProperty = new Map<string, Map<string, (typeof rates.items)[number]>>();
   for (const rate of rates.items) {
     if (!byProperty.has(rate.propertySlug)) byProperty.set(rate.propertySlug, new Map());
     byProperty.get(rate.propertySlug)!.set(rate.stayDate, rate);
   }
-  const visibleProperties = availableOnly
+  const unavailable = new Map(rates.unavailable?.map((r) => [r.propertyId + r.date, r.checkedAt]));
+  const visibleProperties = availableOnly && rates.items.length > 0
     ? properties.filter((property) => byProperty.has(property.slug))
     : properties;
   const lastObserved = rates.items.map((r) => r.observedAt).sort().at(-1);
@@ -171,8 +169,9 @@ export default async function HotelsPage({
     const q = new URLSearchParams();
     q.set("destination", overrides.destination ?? destination);
     q.set("rateCode", overrides.rateCode ?? rateCode);
-    q.set("adults", String(adults));
+
     const win = overrides.window ?? activeWindow.id;
+    if (!overrides.window && params.date) q.set("date",params.date);
     if (win !== "1") q.set("window", win);
     if (overrides.available ?? availableOnly) q.set("available", "1");
     return `/hotels?${q.toString()}`;
@@ -184,11 +183,11 @@ export default async function HotelsPage({
         image={destination === "universal-orlando" ? { src: "/hotels/royal-pacific.webp", alt: "Loews Royal Pacific Resort", label: "Loews Royal Pacific Resort · Orlando" } : undefined}
         action={{ href: "#hotel-calendar", label: "Compare nights side by side" }}>
       <p className="lede" style={{ marginTop: 12 }}>
-        The cheapest available room at every hotel, night by night.
+        The cheapest tracked room for two adults at each hotel. Use the trip planner for family and multi-room totals.
         {availableRateCodes.includes("APH")
           ? " Switch rate type to see exactly what the passholder discount is worth on each date."
           : " Rates shown are the plans currently published for this destination."}
-        {lastObserved ? ` Updated ${relativeTime(lastObserved)}.` : ""}
+        {lastObserved ? ` Latest check ${relativeTime(lastObserved)}.` : ""}
       </p>
       </PageIntro>
 
@@ -219,6 +218,7 @@ export default async function HotelsPage({
         </a>
       </div>
 
+      <p className="tiny muted">{RATE_CODE_LABELS[rateCode]} · {byProperty.size} of {properties.length} hotels with tracked prices in this window. “None” means the last check returned no offer. A dash means no confirmed reading. <a href="/deals">Price drops →</a></p>
       {visibleProperties.length > 0 ? (
         <section className="hotel-browse" aria-labelledby="hotel-browse-heading">
           <div className="refresh-section-head">
@@ -264,9 +264,14 @@ export default async function HotelsPage({
           </a>
         ))}
       </div>
-      {rates.items.length === 0 ? (
+      <HotelCompare hotels={visibleProperties.map((p) => ({slug:p.slug,name:p.name,express:p.includesExpressPass,
+        early:p.earlyParkAdmission,transport:HOTEL_PROFILES[p.slug]?.transport ?? ""}))}
+        nights={rates.items.map(({propertySlug,stayDate,nightlyCents,observedAt}) => ({propertySlug,stayDate,nightlyCents,observedAt}))}
+        initial={rates.items.find((r) => r.stayDate === params.date)?.stayDate ?? rates.items[0]?.stayDate ?? today}
+        rateCode={rateCode}/>
+      {rates.items.length === 0 && !unavailable.size ? (
         <div className="notice">
-          <b>No {RATE_CODE_LABELS[rateCode]} rates published for {activeWindow.rangeLabel} yet.</b>{" "}
+          <b>No confirmed {RATE_CODE_LABELS[rateCode]} prices for {activeWindow.rangeLabel} yet.</b>{" "}
           {rateCode !== "STANDARD" ? (
             <>
               Not every night has a passholder rate. Try{" "}
@@ -305,7 +310,7 @@ export default async function HotelsPage({
                   return (
                     <tr key={property.slug}>
                       <td className="sticky-col">
-                        <a href={`/hotels/${property.slug}`}>{property.name}</a>
+                        <a href={`/hotels/${property.slug}?rateCode=${rateCode}`}>{property.name}</a>
                         <div style={{ display: "flex", gap: 5, marginTop: 4, flexWrap: "wrap" }}>
                           <span className="badge">{propertyTierLabel(property.tier, property.onSite)}</span>
                           {property.includesExpressPass ? (
@@ -315,11 +320,17 @@ export default async function HotelsPage({
                       </td>
                       {dates.map((date) => {
                         const cell = row.get(date);
-                        if (!cell) return <td key={date} className="num muted">—</td>;
+                        if (!cell) {
+                          const checked = unavailable.get(property.id+date);
+                          return <td key={date} className="num muted" title={checked ? "No offer · checked "+relativeTime(checked) : "No confirmed reading"}>{checked ? "None" : "—"}</td>;
+                        }
                         const isBest = best !== null && cell.nightlyCents === best;
                         return (
                           <td key={date} className="num">
-                            <span style={{
+                            <a href={`/hotels/${property.slug}?rateCode=${rateCode}&stayDate=${date}#history`}
+                              title={formatLongDate(date) + " · " + cell.roomTypeName + " · checked " + relativeTime(cell.observedAt)}
+                              aria-label={property.name + " " + date + " " + centsToDisplay(cell.nightlyCents)}
+                              style={{
                               fontWeight: isBest ? 700 : 500,
                               color: isBest ? "#077368" : "var(--ink)",
                               background: isBest ? "var(--teal-tint)" : "transparent",
@@ -327,7 +338,7 @@ export default async function HotelsPage({
                               borderRadius: 8,
                             }}>
                               {centsToDisplay(cell.nightlyCents)}
-                            </span>
+                            </a>
                             {cell.savingsCents && cell.savingsCents > 0 ? (
                               <div className="tiny delta-down">save {centsToDisplay(cell.savingsCents)}</div>
                             ) : null}
@@ -351,7 +362,7 @@ export default async function HotelsPage({
       <h2 style={{ marginTop: 48 }}>Every hotel we track</h2>
       <div className="grid grid-3" style={{ marginTop: 18 }}>
         {properties.map((property) => (
-          <a key={property.slug} href={`/hotels/${property.slug}`}>
+          <a key={property.slug} href={`/hotels/${property.slug}?rateCode=${rateCode}`}>
             <div className="card card-hover">
               <h3 style={{ fontSize: 17 }}>{property.name}</h3>
               <div className="tiny muted" style={{ marginTop: 4 }}>

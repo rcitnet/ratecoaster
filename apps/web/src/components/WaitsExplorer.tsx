@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { RIDES, storedList } from "./TripTools";
+import { useEffect, useRef, useMemo, useState } from "react";
 import {
   attractionClosureOn,
   closureReturnLabel,
   deriveParkState,
   formatParkHours,
+  formatParkTime,
   parkClosureOn,
   parkLocalDate,
   parkStateMessage,
@@ -28,8 +31,8 @@ const PARK_COLORS: Record<string, string> = {
   "universal-kids-resort": "#ffc53d",
 };
 
-function relativeTime(iso: string): string {
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+function relativeTime(iso: string, now: number): string {
+  const minutes = Math.round((now - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.round(minutes / 60);
@@ -62,6 +65,8 @@ function waitClass(minutes: number | null, status: string): string {
 }
 
 function statusLabel(status: string): string {
+  if (status === "unknown") return "Stale";
+  if (status === "operating") return "Open";
   if (status === "down") return "Down";
   if (status === "refurbishment") return "Refurb";
   return "Closed";
@@ -94,12 +99,59 @@ const SORTERS: Record<SortOption, (left: LiveWait, right: LiveWait) => number> =
 };
 
 export function WaitsExplorer({
-  data,
+  data: snapshot,
+  favoritesOnly,
   initialParkSlug,
 }: {
   data: WebWaitsData;
   initialParkSlug?: string;
+  favoritesOnly: boolean;
 }) {
+  const router = useRouter();
+  const [now, setNow] = useState(() => Date.parse(snapshot.fetchedAt));
+  const [favorites,setFavorites] = useState<string[]>([]);
+  const [onlyFavorites,setOnlyFavorites] = useState(favoritesOnly);
+  const [height,setHeight] = useState("");
+  const [access,setAccess] = useState("");
+  const [express,setExpress] = useState(false);
+  const [alerts,setAlerts] = useState(false);
+  const [message,setMessage] = useState("");
+  const previous = useRef(new Map<string,string>());
+  const key = RIDES;
+  useEffect(() => {
+    setFavorites(storedList(key));
+    setNow(Date.now());
+    const refresh = () => { setNow(Date.now()); if (!document.hidden) router.refresh(); };
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange",refresh);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange",refresh); };
+  },[router]);
+  const data = useMemo(() => ({...snapshot, parks:snapshot.parks.map((entry) => {
+    const closed = deriveParkState({...entry,now:new Date(now),parkClosed:!!parkClosureOn(entry.park.slug,parkLocalDate(entry.park.timezone,new Date(now)))}) === "closed";
+    return {...entry, waits:entry.waits.map((w) => {
+      const stale = now - Date.parse(w.observedAt) > 30*60000;
+      if ((!closed && !stale) || w.status === "refurbishment") return w;
+      return {...w, waitMinutes:null, singleRiderMinutes:null, status:closed ? "closed" as const : "unknown" as const};
+    })};
+  })}),[snapshot,now]);
+  useEffect(() => {
+    for (const w of data.parks.flatMap((entry) => entry.waits)) {
+      const last = previous.current.get(w.attractionSlug);
+      if (alerts && favorites.includes(w.attractionSlug) && last && ["closed","down","refurbishment"].includes(last) && w.status === "operating") {
+        const body = w.attractionName + " is open again at " + w.parkName;
+        setMessage(body);
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification("Ride reopened", {body}); } catch { /* in-page alert remains */ }
+        }
+      }
+      if (w.status !== "unknown") previous.current.set(w.attractionSlug,w.status);
+    }
+  },[data,alerts,favorites]);
+  function favorite(slug:string) {
+    const next = favorites.includes(slug) ? favorites.filter((v) => v!==slug) : [...favorites,slug];
+    setFavorites(next);
+    try {localStorage.setItem(key,JSON.stringify(next));} catch {setMessage("Favorites are available in this tab only.");}
+  }
   const validInitialPark = data.parks.some(({ park }) => park.slug === initialParkSlug)
     ? initialParkSlug ?? null
     : null;
@@ -133,10 +185,14 @@ export function WaitsExplorer({
     return [...values].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label));
   }, [parkAttractions]);
 
+  const tags = (field:"accessibility"|"heightRequirements") => [...new Set(parkAttractions.flatMap((r) => r[field].map((tag) => tag.label)))].sort();
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filtered = useMemo(
     () =>
       parkAttractions
+        .filter((w) => (!onlyFavorites || favorites.includes(w.attractionSlug)) && (!express || w.expressPass === true)
+          && (!height || w.heightRequirements.some((tag) => tag.label === height))
+          && (!access || w.accessibility.some((tag) => tag.label === access)))
         .filter((attraction) => !attractionKind || attraction.kind === attractionKind)
         .filter(
           (attraction) =>
@@ -155,7 +211,7 @@ export function WaitsExplorer({
           return searchable.includes(normalizedQuery);
         })
         .sort(SORTERS[sort]),
-    [attractionKind, normalizedQuery, parkAttractions, rideType, sort]
+    [attractionKind, normalizedQuery, parkAttractions, rideType, sort, height, access, onlyFavorites, favorites, express]
   );
 
   const filteredIds = useMemo(
@@ -177,6 +233,7 @@ export function WaitsExplorer({
   function choosePark(nextPark: string | null) {
     setParkSlug(nextPark);
     setRideType(null);
+    setHeight(""); setAccess("");
     const url = nextPark ? `/waits?park=${encodeURIComponent(nextPark)}` : "/waits";
     window.history.replaceState(null, "", url);
   }
@@ -185,13 +242,14 @@ export function WaitsExplorer({
     setParkSlug(null);
     setAttractionKind("ride");
     setRideType(null);
+    setHeight(""); setAccess("");
     setSort("wait-asc");
-    setQuery("");
+    setQuery(""); setExpress(false); setOnlyFavorites(false);
     window.history.replaceState(null, "", "/waits");
   }
 
   const hasCustomFilters = Boolean(
-    parkSlug || attractionKind !== "ride" || rideType || sort !== "wait-asc" || query
+    express || onlyFavorites || height || access || parkSlug || attractionKind !== "ride" || rideType || sort !== "wait-asc" || query
   );
 
   return (
@@ -267,8 +325,26 @@ export function WaitsExplorer({
           ) : null}
         </div>
 
+        <div className="rc-fields">
+          <label>Height requirement<select className="field" value={height} onChange={(e) => setHeight(e.target.value)}>
+            <option value="">All heights</option>{tags("heightRequirements").map((v) => <option key={v}>{v}</option>)}
+          </select></label>
+          <label>Accessibility<select className="field" value={access} onChange={(e) => setAccess(e.target.value)}>
+            <option value="">All options</option>{tags("accessibility").map((v) => <option key={v}>{v}</option>)}
+          </select></label>
+          <label><span><input type="checkbox" checked={express} onChange={() => setExpress(!express)}/> Express eligible</span></label>
+          <label><span><input type="checkbox" checked={onlyFavorites} onChange={() => setOnlyFavorites(!onlyFavorites)}/> Favorites ({favorites.length})</span></label>
+          <button className="btn btn-ghost btn-sm" aria-pressed={alerts} onClick={async () => {
+            setAlerts(!alerts);
+            setMessage(alerts ? "" : "Favorite reopening alerts are on while this board is visible.");
+            if (!alerts && "Notification" in window && Notification.permission === "default") {
+              try { await Notification.requestPermission(); } catch { /* in-page alerts */ }
+            }
+          }}>{alerts ? "Stop alerts" : "Alert on reopening"}</button>
+        </div>
+        <div role="status">{message}</div>
         <div className="waits-toolbar-foot">
-          <span className="tiny muted">Filters update the list instantly.</span>
+          <span className="tiny muted">Refreshes every minute while visible. Favorite a ride for reopening alerts.</span>
           {hasCustomFilters ? (
             <button type="button" className="waits-clear" onClick={clearFilters}>Reset filters</button>
           ) : null}
@@ -277,7 +353,7 @@ export function WaitsExplorer({
 
       <div className="waits-results-head">
         <strong>{filtered.length} attraction{filtered.length === 1 ? "" : "s"}</strong>
-        <span className="tiny muted">Updated {relativeTime(data.fetchedAt)}</span>
+        <span className="tiny muted">Board checked {relativeTime(data.fetchedAt,now)} · readings older than 30 min excluded</span>
       </div>
 
       {allOpen.length > 0 ? (
@@ -322,6 +398,7 @@ export function WaitsExplorer({
                   {state === "closed"
                     ? `${parkStateMessage(state, 0, 0, hours, park.timezone, new Date(), closure)}${todaysHours ? ` · today ${todaysHours}` : ""}`
                     : `${waits.length} matching · ${allParkOpen.length} currently open${todaysHours ? ` · open ${todaysHours}` : ""}`}
+                  {hours?.earlyEntryAt && !closure && " · Early entry " + formatParkTime(hours.earlyEntryAt,park.timezone)}
                 </div>
               </div>
             </div>
@@ -333,9 +410,9 @@ export function WaitsExplorer({
                   : null;
                 const returns = refurbishment ? closureReturnLabel(refurbishment) : null;
                 return (
+                <article key={wait.attractionId} className="rc-ride">
                 <a
                   className="wait-card"
-                  key={wait.attractionId}
                   href={`/waits/${encodeURIComponent(wait.attractionSlug)}`}
                   aria-label={`See wait history and park map for ${wait.attractionName}`}
                 >
@@ -351,6 +428,12 @@ export function WaitsExplorer({
                       {wait.land ?? park.name}
                       {wait.singleRiderMinutes !== null ? ` · single rider ${wait.singleRiderMinutes}m` : ""}
                     </div>
+                    <div className="wait-land">Reported {relativeTime(wait.observedAt,now)}</div>
+                    {waitValue(wait) !== null && <>
+                      {wait.trendMinutes != null && <div className="wait-land">{wait.trendMinutes > 0 ? "↑" : wait.trendMinutes < 0 ? "↓" : "→"} {Math.abs(wait.trendMinutes)}m change · last 10–20 min</div>}
+                      {wait.typicalMinutes != null && <div className="wait-land">Typical {wait.typicalMinutes}m · {Math.abs(wait.vsTypicalMinutes ?? 0)}m {(wait.vsTypicalMinutes ?? 0) > 0 ? "above" : (wait.vsTypicalMinutes ?? 0) < 0 ? "below" : "difference"}</div>}
+                    </>}
+                    {wait.bestRemaining && state !== "closed" && <div className="wait-land">Best remaining hour · {wait.bestRemaining.hour%12 || 12}{wait.bestRemaining.hour>=12 ? "pm" : "am"} · typically {wait.bestRemaining.minutes}m</div>}
                     {returns ? <div className="wait-land">Expected back {returns}</div> : null}
                   </div>
                   <div className={`wait-figure ${waitClass(wait.waitMinutes, wait.status)}`}>
@@ -360,6 +443,11 @@ export function WaitsExplorer({
                     {wait.status === "operating" && wait.waitMinutes !== null ? <span style={{ fontSize: 13 }}>m</span> : null}
                   </div>
                 </a>
+                <button className="waits-clear" aria-pressed={favorites.includes(wait.attractionSlug)}
+                  aria-label={"Favorite " + wait.attractionName} onClick={() => favorite(wait.attractionSlug)}>
+                  {favorites.includes(wait.attractionSlug) ? "♥ Saved" : "♡ Favorite"}
+                </button>
+                </article>
                 );
               })}
             </div>
@@ -367,7 +455,7 @@ export function WaitsExplorer({
         );
       }) : (
         <div className="notice">
-          <b>No attractions match these filters.</b> Try another park, category, or search term.
+          {!data.parks.length ? "Wait data unavailable. Retrying automatically." : onlyFavorites && !favorites.length ? "No favorites yet. Turn off Favorites and select a heart to save a ride." : "No matching attractions. Try another filter."}
         </div>
       )}
     </>

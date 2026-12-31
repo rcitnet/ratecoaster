@@ -19,7 +19,7 @@ function HotelPhoto({ slug, name }: { slug: string; name: string }) {
   </div>;
 }
 
-export function HomeDeals({ deals }: { deals: Deal[] }) {
+export function HomeDeals({ deals, allDeals }: { deals: Deal[]; allDeals: Deal[] }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [onlySaved, setOnlySaved] = useState(false);
@@ -38,7 +38,7 @@ export function HomeDeals({ deals }: { deals: Deal[] }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  function toggle(deal: Deal) {
+  function toggle(deal: Pick<Deal,"propertyName"|"propertySlug">) {
     const exists = saved.includes(deal.propertySlug);
     const next = exists ? saved.filter((slug) => slug !== deal.propertySlug) : [...saved, deal.propertySlug];
     try {
@@ -47,8 +47,8 @@ export function HomeDeals({ deals }: { deals: Deal[] }) {
       setMessage(`${deal.propertyName} ${exists ? "removed from" : "added to"} your saved stays.`);
     } catch { setMessage("Your browser couldn’t save this stay. Allow local storage to keep a shortlist on this device."); }
   }
-  const visible = onlySaved ? deals.filter((deal) => saved.includes(deal.propertySlug)) : deals;
-  const savedCount = deals.filter((deal) => saved.includes(deal.propertySlug)).length;
+  const visible = onlySaved ? allDeals.filter((deal) => saved.includes(deal.propertySlug)) : deals;
+  const savedCount = saved.length;
 
   return <>
     <div className="refresh-section-head">
@@ -59,8 +59,11 @@ export function HomeDeals({ deals }: { deals: Deal[] }) {
         <a href="/hotels" className="refresh-text-link">All hotel rates <span aria-hidden="true">→</span></a>
       </div>
     </div>
+    {onlySaved && saved.filter((slug) => !visible.some((deal) => deal.propertySlug === slug)).map((slug) =>
+      <p key={slug}><a href={"/hotels/" + encodeURIComponent(slug)}>{slug.replaceAll("-", " ")}</a> · No current deal
+        <button className="waits-clear" onClick={() => toggle({propertySlug:slug,propertyName:slug})}>Remove</button></p>)}
     {deals.length === 0 ? <div className="notice"><b>We’re gathering hotel rates.</b> Explore <a href="/hotels">our hotels</a> or <a href="/waits">live ride waits</a> while new prices are collected.</div> :
-      visible.length === 0 ? <div className="refresh-empty">No saved picks in today’s selection. Show all picks and tap a heart to start your shortlist.</div> :
+      visible.length === 0 && !savedCount ? <div className="refresh-empty">No saved picks yet. Show all picks and tap a heart to start your shortlist.</div> :
       <div className="refresh-deals">
         {visible.map((deal, index) => {
           const isSaved = saved.includes(deal.propertySlug);
@@ -73,7 +76,7 @@ export function HomeDeals({ deals }: { deals: Deal[] }) {
                 aria-pressed={isSaved} onClick={() => toggle(deal)}>{isSaved ? "♥" : "♡"}</button>
             </div>
             <div className="refresh-deal-body">
-              <div className="refresh-eyebrow">{propertyTierLabel(deal.tier)} · Best in category</div>
+              <div className="refresh-eyebrow">{propertyTierLabel(deal.tier)} · Featured rate</div>
               <h3><a href={href}>{deal.propertyName}</a></h3>
               <div className="refresh-deal-perks">
                 {deal.includesExpressPass && <span className="refresh-tag">Express Unlimited included</span>}

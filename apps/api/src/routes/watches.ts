@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, asc, count, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
-import { properties, ticketProducts, watches } from "@ratecoaster/db/schema";
+import { properties, roomTypes, ticketProducts, watches } from "@ratecoaster/db/schema";
 import { CreateWatch, ENTITLEMENTS } from "@ratecoaster/shared";
 import { tierOf } from "../lib/entitlements.js";
 
@@ -35,6 +35,8 @@ watchesRouter.get("/", async (c) => {
       rateCode: watches.rateCode,
       checkIn: watches.checkIn,
       checkOut: watches.checkOut,
+      rooms: watches.rooms,
+      roomTypeId: watches.roomTypeId,
       adults: watches.adults,
       children: watches.children,
       thresholdCents: watches.thresholdCents,
@@ -67,6 +69,8 @@ watchesRouter.get("/", async (c) => {
         rateCode: r.rateCode,
         checkIn: r.checkIn,
         checkOut: r.checkOut,
+        rooms: r.rooms,
+        roomTypeId: r.roomTypeId,
         adults: r.adults,
         children: r.children,
       },
@@ -115,6 +119,10 @@ watchesRouter.post("/", async (c) => {
     );
   }
 
+  if ((input.bookedNightlyCents ?? 0) > 1_000_000 ||
+      Date.parse(input.target.checkOut) - Date.parse(input.target.checkIn) > 30 * 86400000) {
+    return c.json({ error: { code: "invalid_body", message: "Watch up to 30 nights at up to $10,000 per room per night." } }, 400);
+  }
   if (input.target.checkOut <= input.target.checkIn) {
     return c.json(
       { error: { code: "invalid_body", message: "check-out must be after check-in" } },
@@ -152,6 +160,11 @@ watchesRouter.post("/", async (c) => {
     }
     // Older clients omitted this for property-specific hotel watches. Store the
     // canonical value so links, expiration and time-zone handling stay correct.
+    if (input.target.roomTypeId) {
+      const [room] = await db.select({ id: roomTypes.id }).from(roomTypes)
+        .where(and(eq(roomTypes.id, input.target.roomTypeId), eq(roomTypes.propertyId, property.id)));
+      if (!room) return c.json({ error: { code: "invalid_target", message: "Choose a room at this hotel." } }, 400);
+    }
     normalizedDestination = property.destination;
   }
 
@@ -192,6 +205,8 @@ watchesRouter.post("/", async (c) => {
         rateCode: input.target.rateCode,
         checkIn: input.target.checkIn,
         checkOut: input.target.checkOut,
+        rooms: input.target.rooms ?? 1,
+        roomTypeId: input.target.roomTypeId,
         adults: input.target.adults,
         children: input.target.children,
         thresholdCents: input.thresholdCents,

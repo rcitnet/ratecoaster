@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
-import { properties, rateCurrent, rateObservations, roomTypes } from "@ratecoaster/db/schema";
+import { properties, rateCurrent, rateObservations, roomTypes, hotelRateChecks } from "@ratecoaster/db/schema";
 import { DestinationSlug, RateCode, RateQuery } from "@ratecoaster/shared";
 import { addDays, todayInTimezone } from "../collectors/framework/dates.js";
 import { gateDateWindow, requireFeature, tierOf } from "../lib/entitlements.js";
@@ -131,6 +131,7 @@ ratesRouter.get("/", async (c) => {
       merchant: rateCurrent.merchant,
       historicalLowCents: rateCurrent.historicalLowCents,
       previousCents: rateCurrent.previousCents,
+      changedAt: rateCurrent.changedAt,
       observedAt: rateCurrent.observedAt,
       roomTypeId: rateCurrent.roomTypeId,
       roomTypeName: roomTypes.name,
@@ -200,6 +201,17 @@ ratesRouter.get("/", async (c) => {
     );
   }
 
+  const firstSeen = new Map<string, string>();
+  if (q.firstSeen && q.rateCode === "APH" && paged.length) {
+    const ro = rateObservations;
+    const observations = await db.select({
+      id: ro.propertyId, room: ro.roomTypeId, night: ro.stayDate,
+      first: sql<string>`min(${ro.observedAt})`,
+    }).from(ro).where(and(inArray(ro.propertyId, propertyIds), eq(ro.rateCode, q.rateCode),
+      eq(ro.nights, q.nights), eq(ro.adults, q.adults), eq(ro.children, q.children), eq(ro.available, true),
+      gte(ro.stayDate, from), lte(ro.stayDate, to))).groupBy(ro.propertyId, ro.roomTypeId, ro.stayDate);
+    for (const r of observations) firstSeen.set([r.id,r.room,r.night].join("|"), new Date(r.first).toISOString());
+  }
   const items = paged.map((row) => {
     const property = propertyById.get(row.propertyId)!;
     const std = standardByKey.get(`${row.propertyId}|${row.stayDate}|${row.roomTypeId ?? ""}`);
@@ -212,6 +224,9 @@ ratesRouter.get("/", async (c) => {
       nightlyCents: row.nightlyCents,
       totalCents: row.totalCents,
       roomTypeName: row.roomTypeName,
+      roomTypeId: row.roomTypeId,
+      changedAt: row.changedAt.toISOString(),
+      firstSeenAt: firstSeen.get([row.propertyId,row.roomTypeId,row.stayDate].join("|")),
       available: row.available,
       source: row.source,
       isEstimated: row.isEstimated,
@@ -224,7 +239,14 @@ ratesRouter.get("/", async (c) => {
     };
   });
 
-  return c.json({ items, attribution: [], gate: gate.info });
+  const unavailable = q.destination === "universal-orlando" && !q.roomTypeId && q.nights === 1 &&
+    q.adults === 2 && q.children === 0 ? await db.select({
+      propertyId:hotelRateChecks.propertyId, date:hotelRateChecks.stayDate, checkedAt:hotelRateChecks.checkedAt,
+    }).from(hotelRateChecks).where(and(
+      inArray(hotelRateChecks.propertyId,propertyIds),eq(hotelRateChecks.rateCode,q.rateCode),
+      eq(hotelRateChecks.offered,false),gte(hotelRateChecks.stayDate,from),lte(hotelRateChecks.stayDate,to),
+    )) : [];
+  return c.json({ items, unavailable, attribution: [], gate: gate.info });
 });
 
 /**
@@ -282,6 +304,9 @@ ratesRouter.get("/:slug/history", async (c) => {
         eq(rateObservations.propertyId, property.id),
         eq(rateObservations.stayDate, stayDate),
         eq(rateObservations.rateCode, rateCode),
+        eq(rateObservations.adults, 2),
+        eq(rateObservations.children, 0),
+        eq(rateObservations.nights, 1),
         roomTypeId ? eq(rateObservations.roomTypeId, roomTypeId) : sql`true`
       )
     )
@@ -360,9 +385,9 @@ export const dealsRouter = new Hono().get("/", async (c) => {
   const deals = rows
     .filter((row) => row.rateCode === "APH" || !withPassholderRate.has(row.propertyId))
     .map((r) => {
-      const low = r.historicalLowCents ?? r.nightlyCents;
+      const low = r.historicalLowCents;
       // 0 = at its all-time low, 100 = far above it.
-      const percentile = low > 0 ? Math.min(100, ((r.nightlyCents - low) / low) * 100) : null;
+      const percentile = low !== null && low > 0 ? Math.min(100, ((r.nightlyCents - low) / low) * 100) : null;
       return {
         propertyId: r.propertyId,
         propertySlug: r.slug,

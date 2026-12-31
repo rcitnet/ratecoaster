@@ -121,6 +121,7 @@ export const PriceCalendarDay = z.object({
   band: z.enum(["low", "mid", "high"]).nullable(),
   /** Cheapest price seen in the window, for highlighting. */
   isWindowLow: z.boolean(),
+  observedAt: IsoInstant.optional(),
   /** Provenance of this cell's price; defaults to observed. */
   source: RateSource.default("observed"),
   isEstimated: z.boolean().default(false),

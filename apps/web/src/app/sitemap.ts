@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
    * they are not load-bearing, and no time should be spent tuning them.
    */
   const staticRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/deals`, changeFrequency: "daily", priority: 0.9 },
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/hotels`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/tickets`, changeFrequency: "daily", priority: 0.9 },

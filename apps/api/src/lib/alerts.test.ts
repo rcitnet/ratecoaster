@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CreateWatch } from "@ratecoaster/shared";
-import { COOLDOWN_HOURS, evaluateWatch, totalForStay, type WatchState } from "./alerts.js";
+import { COOLDOWN_HOURS, evaluateWatch, hotelWatchTotal, totalForStay, type WatchState } from "./alerts.js";
 
 const NOW = new Date("2026-08-21T12:00:00Z");
 
@@ -190,4 +190,17 @@ test("refuses to total a stay with a missing night", () => {
 
 test("an empty stay has no total", () => {
   assert.equal(totalForStay(new Map(), []), null);
+});
+
+test("booking watches compare only one matching room for the full party", () => {
+  const row = {propertyId:"id", slug:"cabana-bay", roomTypeId:"a", name:"Queen", maxOccupancy:4,
+    stayDate:"2027-04-11", nightlyCents:12000};
+  const second = {...row,stayDate:"2027-04-12",roomTypeId:"b"};
+  const nights = [row.stayDate,second.stayDate];
+  const party = { adults:5,children:1,rooms:2 };
+  assert.equal(hotelWatchTotal([row,second],nights,party),null);
+  const rows = [row,second,{...second,roomTypeId:"a"}];
+  assert.equal(hotelWatchTotal(rows,nights,party),52000);
+  assert.equal(hotelWatchTotal(rows,nights,{...party,roomTypeId:"b"}),null);
+  assert.equal(hotelWatchTotal(rows,nights,{...party,rooms:1}),null);
 });

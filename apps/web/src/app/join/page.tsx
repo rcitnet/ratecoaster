@@ -29,13 +29,13 @@ export default async function JoinPage({
             Save the trip you&apos;re planning.
           </h1>
           <p className="lede" style={{ marginTop: 14 }}>
-            Every RateCoaster price calendar is free for everyone. An account remembers your trips
+            Every RateCoaster price calendar is free for everyone. An account remembers your price watches
             and lets us tell you when the dates you care about get cheaper.
           </p>
 
           <div className="grid" style={{ gap: 12, marginTop: 26 }}>
             {[
-              ["Saved trip plans", "Keep your dates, party size, hotel rate, and ticket fit together."],
+              ["Saved trip plans", "Keep dates, guests and daily plans on this device or copy a shareable link."],
               ["Your watchlist", "Come back to the same hotels and dates without rebuilding the search."],
               ["Rate-drop alerts", "We email you the moment your dates get cheaper."],
               ["Watch 5 trips at once", "Compare options before you commit."],

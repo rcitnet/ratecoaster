@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { WatchView } from "@ratecoaster/shared";
+import { centsToDisplay, type WatchView } from "@ratecoaster/shared";
 
 const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8787";
 
@@ -49,6 +49,7 @@ export function WatchList({ watches }: { watches: WatchView[] }) {
             <th>Watching</th>
             <th>Dates</th>
             <th>Price type</th>
+            <th>Booked rate / savings</th>
             <th>Last alert</th>
             <th />
           </tr>
@@ -58,7 +59,7 @@ export function WatchList({ watches }: { watches: WatchView[] }) {
             <tr key={w.id}>
               <td>
                 {w.target.kind === "hotel" && w.propertySlug ? (
-                  <a href={`/hotels/${w.propertySlug}`}>{w.propertyName}</a>
+                  <a href={`/hotels/${w.propertySlug}?rateCode=${w.target.rateCode}&stayDate=${w.target.checkIn}&checkOut=${w.target.checkOut}&adults=${w.target.adults}&children=${w.target.children}&rooms=${w.target.rooms ?? 1}&roomTypeId=${w.target.roomTypeId ?? ""}`}>{w.propertyName}</a>
                 ) : (
                   w.ticketProductName ?? w.propertyName ?? "Destination hotels"
                 )}
@@ -70,10 +71,17 @@ export function WatchList({ watches }: { watches: WatchView[] }) {
               </td>
               <td className="tiny muted">
                 {w.target.kind === "hotel"
-                  ? w.target.rateCode
+                  ? w.target.rateCode + " · " + (w.target.rooms ?? 1) + " room(s) · " + (w.target.adults + w.target.children) + " guests"
                   : w.target.kind === "express"
                     ? "Express Pass"
                     : "Admission"}
+              </td>
+              <td className="tiny muted">
+                {w.bookedNightlyCents ? <>
+                  {centsToDisplay(w.bookedNightlyCents)} / room / night
+                  {w.lastNotifiedCents !== null && <div>Potential savings at last alert · {centsToDisplay(Math.max(0,
+                    w.bookedNightlyCents * (w.target.rooms ?? 1) * (Date.parse(w.target.checkOut)-Date.parse(w.target.checkIn))/86400000 - w.lastNotifiedCents))}</div>}
+                </> : "Any drop"}
               </td>
               <td className="tiny muted">
                 {w.lastNotifiedCents !== null

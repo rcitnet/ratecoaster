@@ -744,6 +744,8 @@ export const watches = pgTable(
     children: smallint("children").notNull().default(0),
     thresholdCents: integer("threshold_cents"),
     bookedNightlyCents: integer("booked_nightly_cents"),
+    rooms: smallint("rooms").notNull().default(1),
+    roomTypeId: uuid("room_type_id").references(() => roomTypes.id, { onDelete: "cascade" }),
     channels: jsonb("channels").$type<string[]>().notNull().default(["email"]),
     active: boolean("active").notNull().default(true),
     lastNotifiedAt: timestamp("last_notified_at", { withTimezone: true }),
@@ -994,3 +996,12 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_at_idx").on(t.at)]
 );
+
+/** Successful two-adult, one-night checks, including explicit no-offer pages. */
+export const hotelRateChecks = pgTable("hotel_rate_checks", {
+  propertyId: uuid("property_id").notNull().references(() => properties.id, { onDelete: "cascade" }),
+  stayDate: date("stay_date").notNull(),
+  rateCode: rateCodeEnum("rate_code").notNull(),
+  offered: boolean("offered").notNull(),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("hotel_rate_checks_key").on(t.propertyId,t.stayDate,t.rateCode)]);

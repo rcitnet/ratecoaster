@@ -43,7 +43,7 @@ import {
   parseUniversalOrlandoExpressCatalog,
   universalExpressConfigOf,
 } from "./tickets/universal-orlando-express.js";
-import { selectRotatingBatch, selectRotatingDates } from "./hotels/schedule.js";
+import { missingPassholderDates, selectRotatingBatch, selectRotatingDates } from "./hotels/schedule.js";
 import { normalizeDate } from "./tickets/index.js";
 import { parseCsv, csvToObjects } from "./framework/csv.js";
 import { mapFeedRecords, isPlaceholderFeedUrl, type TicketFeedConfig } from "./tickets/feed-config.js";
@@ -816,4 +816,10 @@ describe("affiliate ticket feed mapping", () => {
     assert.equal(isPlaceholderFeedUrl("ftp://feeds.cj.com/x.csv"), true);
     assert.equal(isPlaceholderFeedUrl("https://feeds.cj.com/12345/uct.csv"), false);
   });
+});
+
+test("passholder catch-up skips both scheduled dates and confirmed checks, bounded at eight", () => {
+  const dates = Array.from({length:100},(_,i) => String(i));
+  assert.deepEqual(missingPassholderDates(dates,["0","1"],["2","4"]),["3","5","6","7","8","9","10","11"]);
+  assert.deepEqual(missingPassholderDates(dates,dates.slice(0,90),[]),[]);
 });

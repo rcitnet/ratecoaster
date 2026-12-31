@@ -99,6 +99,7 @@ ticketsRouter.get("/calendar", async (c) => {
       priceCents: ticketPriceCurrent.priceCents,
       totalCents: ticketPriceCurrent.totalCents,
       available: ticketPriceCurrent.available,
+      observedAt: ticketPriceCurrent.observedAt,
     })
     .from(ticketPriceCurrent)
     .where(
@@ -130,6 +131,7 @@ ticketsRouter.get("/calendar", async (c) => {
           : comparablePrice(r) >= highCut
             ? "high"
             : "mid",
+      observedAt: r.observedAt.toISOString(),
       isWindowLow: r.available && windowLow !== null && comparablePrice(r) === windowLow,
     }))
   );

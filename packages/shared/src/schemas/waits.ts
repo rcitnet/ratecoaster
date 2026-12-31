@@ -97,6 +97,8 @@ export const LiveWait = z.object({
   status: AttractionStatus,
   observedAt: IsoInstant,
   /** Typical wait for this attraction at this hour, from rolled-up history. */
+  bestRemaining: z.object({ hour: z.number(), minutes: z.number() }).nullable().optional(),
+  trendMinutes: z.number().nullable().optional(),
   typicalMinutes: z.number().int().nonnegative().nullable(),
   /** waitMinutes - typicalMinutes. Negative means it is quieter than usual. */
   vsTypicalMinutes: z.number().int().nullable(),

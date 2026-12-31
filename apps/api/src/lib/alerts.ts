@@ -1,3 +1,5 @@
+import { extraAdultNightlyCents, guestsPerRoom, isAccessibleRoom, roomFitsGuests, type PartyRooms } from "./occupancy.js";
+
 /**
  * When to send a price-drop alert — and, far more often, when not to.
  *
@@ -144,4 +146,26 @@ export function totalForStay(
     total += cents;
   }
   return nights.length > 0 ? total : null;
+}
+
+/** Compare like-for-like pre-tax stays, never piecing together different rooms. */
+export function hotelWatchTotal(
+  rows: { propertyId: string; slug: string; name: string | null; maxOccupancy: number | null;
+    roomTypeId: string | null; nightlyCents: number; stayDate: string }[],
+  nights: string[], party: PartyRooms & { roomTypeId?: string | null }
+) {
+  const options = new Map<string, Map<string, number>>();
+  for (const row of rows) {
+    if (party.roomTypeId ? party.roomTypeId !== row.roomTypeId : isAccessibleRoom(row.name)) continue;
+    if (!roomFitsGuests(row, guestsPerRoom(party))) continue;
+    const extra = extraAdultNightlyCents(row.slug, party);
+    if (extra === null) continue;
+    const key = row.propertyId + ":" + row.roomTypeId;
+    const stay = options.get(key) ?? new Map<string, number>();
+    stay.set(row.stayDate, row.nightlyCents * party.rooms + extra);
+    options.set(key, stay);
+  }
+  const totals = [...options.values()].map((stay) => totalForStay(stay, nights))
+    .filter((value): value is number => value !== null);
+  return totals.length ? Math.min(...totals) : null;
 }

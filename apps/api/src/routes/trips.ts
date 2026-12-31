@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
 import {
   properties,
@@ -46,6 +46,7 @@ export interface HotelQuoteRow {
   stayDate: string;
   nightlyCents: number;
   totalCents: number | null;
+  observedAt?: Date;
 }
 
 /**
@@ -93,6 +94,9 @@ export function summarizeHotelOptions(
       propertyName: first.propertyName,
       tier: first.tier,
       roomTypeName: first.roomTypeName,
+      roomTypeId: first.roomTypeId,
+      taxIncluded: stay.every((r) => r.totalCents !== null),
+      oldestCheck: stay.map((r) => r.observedAt?.toISOString()).filter(Boolean).sort()[0],
       includesExpressPass: first.includesExpressPass,
       nights,
       rooms,
@@ -155,6 +159,10 @@ export function recommendTicket(
   children: number,
   startDate: string
 ): TripTicketRecommendation | null {
+  const sellable = new Set(rows.filter((r) => r.guestCategory === "adult" &&
+    (!children || rows.some((c) => c.productSlug === r.productSlug && c.guestCategory === "child")))
+    .map((r) => r.productSlug));
+  rows = rows.filter((r) => sellable.has(r.productSlug));
   const availableDurations = [...new Set(rows.map((row) => row.ticketDays))].sort((a, b) => a - b);
   const fitting = availableDurations.filter((days) => days <= tripDays);
   const targetDays = fitting.at(-1) ?? availableDurations[0];
@@ -340,10 +348,10 @@ tripsRouter.get("/quote", async (c) => {
     );
   }
 
-  const query = parsed.data;
+  const request = parsed.data;
   const today = todayInTimezone("America/New_York");
-  const nights = daysBetween(query.checkIn, query.checkOut);
-  if (query.checkIn < today) {
+  const nights = daysBetween(request.checkIn, request.checkOut);
+  if (request.checkIn < today) {
     return c.json({ error: { code: "invalid_query", message: "Check-in cannot be in the past." } }, 400);
   }
   if (nights < 1 || nights > 30) {
@@ -356,7 +364,7 @@ tripsRouter.get("/quote", async (c) => {
   const tier = tierOf(c);
   const gate = gateDateWindow(tier, today, undefined);
   const visibleThrough = gate.info.visibleThrough ?? today;
-  const lastHotelNight = addDays(query.checkOut, -1);
+  const lastHotelNight = addDays(request.checkOut, -1);
   if (lastHotelNight > visibleThrough) {
     return c.json(
       {
@@ -369,6 +377,16 @@ tripsRouter.get("/quote", async (c) => {
     );
   }
 
+  const offset = request.firstParkOffset ?? 0;
+  const parkDays = request.parkDays ?? (nights + 1 - offset);
+  if (offset + parkDays > nights + 1 || request.rooms > request.adults) {
+    return c.json({ error: { code: "invalid_query", message: "Allow one adult per room and fit park days within your stay." } }, 400);
+  }
+  // Read each feed once, including the flexible dates. Every candidate uses the
+  // same occupancy, duration, pass selection and pricing snapshot.
+  const starts = Array.from({ length: 2 * (request.flex ?? 0) + 1 }, (_, i) =>
+    addDays(request.checkIn, i - (request.flex ?? 0))
+  ).filter((date) => date >= today && addDays(date, nights - 1) <= visibleThrough);
   const db = getDb();
   const hotelRows = await db
     .select({
@@ -383,6 +401,7 @@ tripsRouter.get("/quote", async (c) => {
       stayDate: rateCurrent.stayDate,
       nightlyCents: rateCurrent.nightlyCents,
       totalCents: rateCurrent.totalCents,
+      observedAt: rateCurrent.observedAt,
     })
     .from(rateCurrent)
     .innerJoin(properties, eq(rateCurrent.propertyId, properties.id))
@@ -391,26 +410,20 @@ tripsRouter.get("/quote", async (c) => {
       and(
         eq(properties.destination, "universal-orlando"),
         eq(properties.active, true),
-        eq(rateCurrent.rateCode, query.rateCode),
+        eq(rateCurrent.rateCode, request.rateCode),
         eq(rateCurrent.nights, 1),
         eq(rateCurrent.adults, 2),
         eq(rateCurrent.children, 0),
         eq(rateCurrent.available, true),
-        gte(rateCurrent.stayDate, query.checkIn),
-        lt(rateCurrent.stayDate, query.checkOut)
+        gte(rateCurrent.stayDate, starts[0]!),
+        lt(rateCurrent.stayDate, addDays(starts.at(-1)!, nights))
       )
     )
     .orderBy(asc(properties.name), asc(rateCurrent.stayDate));
 
-  const hotelOptions = summarizeHotelOptions(hotelRows, nights, query.rooms, {
-    adults: query.adults,
-    children: query.children,
-  });
-  const hotel = hotelOptions[0] ?? null;
-  const tripDays = nights + 1;
-
   const ticketRows = await db
     .select({
+      validDate: ticketPriceCurrent.validDate,
       productSlug: ticketProducts.slug,
       productName: ticketProducts.name,
       ticketDays: ticketProducts.days,
@@ -427,113 +440,149 @@ tripsRouter.get("/quote", async (c) => {
         eq(ticketProducts.active, true),
         sql`${ticketProducts.kind} <> 'express-pass'`,
         sql`${ticketProducts.days} is not null`,
-        eq(ticketPriceCurrent.validDate, query.checkIn),
+        inArray(ticketPriceCurrent.validDate, starts.map((d) => addDays(d, offset))),
         eq(ticketPriceCurrent.available, true)
       )
     );
 
-  const normalizedTicketRows: TicketQuoteRow[] = ticketRows
-    .filter(
-      (row): row is typeof row & {
-        ticketDays: number;
-        guestCategory: "adult" | "child" | "senior";
-      } => row.ticketDays !== null && row.guestCategory !== "all-ages"
-    )
-    .map((row) => ({ ...row, ticketDays: row.ticketDays }));
-  const ticketCoveredByPass = passCoversEpicOnDate(
-    query.rateCode,
-    query.passIncludesEpic,
-    query.checkIn
-  );
-  const ticket = ticketCoveredByPass
-    ? null
-    : recommendTicket(
-        eligibleTicketRows(
-          normalizedTicketRows,
-          query.rateCode,
-          query.passIncludesEpic,
-          query.checkIn
-        ),
-        tripDays,
-        query.adults,
-        query.children,
-        query.checkIn
-      );
-
   const destinationAirport = DESTINATION_AIRPORTS["universal-orlando"];
-  let flight: TripFlightEstimate | null = null;
+  const now = new Date();
+  const nearbyWindowDays = boundedEnv("FLIGHT_PLANNER_NEARBY_DAYS", 45, 180);
+  let fareRows: PlannerFareCandidate[] = [];
 
-  if (query.origin) {
-    const now = new Date();
+  if (request.origin) {
     const maximumAgeHours = boundedEnv("FLIGHT_PLANNER_MAX_AGE_HOURS", 36, 168);
-    const nearbyWindowDays = boundedEnv("FLIGHT_PLANNER_NEARBY_DAYS", 45, 180);
     const observedSince = new Date(now.getTime() - maximumAgeHours * 60 * 60 * 1_000);
-    const fareRows = await db
+    fareRows = await db
       .select()
       .from(flightQuoteCurrent)
       .where(
         and(
-          eq(flightQuoteCurrent.origin, query.origin),
+          eq(flightQuoteCurrent.origin, request.origin),
           eq(flightQuoteCurrent.destination, destinationAirport),
+          eq(flightQuoteCurrent.currency, "USD"),
           gte(flightQuoteCurrent.observedAt, observedSince)
         )
       )
       .orderBy(desc(flightQuoteCurrent.observedAt))
       .limit(400);
 
-    const selected = selectPlannerFare(
-      fareRows,
-      query.checkIn,
-      nights,
-      nearbyWindowDays
+  }
+  const optionsFor = (date: string, count: number, end = addDays(date, count)) => summarizeHotelOptions(
+    hotelRows.filter((r) => r.stayDate >= date && r.stayDate < end),
+    count, request.rooms, request
+  );
+  const tripDays = nights + 1;
+  function price(checkIn: string) {
+    const query = { ...request, checkIn, checkOut: addDays(checkIn, nights) };
+    const startDate = addDays(checkIn, offset);
+    const hotelOptions = optionsFor(checkIn, nights);
+    const hotel = hotelOptions[0] ?? null;
+    const normalizedTicketRows: TicketQuoteRow[] = ticketRows.filter((r) => r.validDate === startDate)
+      .filter(
+        (row): row is typeof row & {
+          ticketDays: number;
+          guestCategory: "adult" | "child" | "senior";
+        } => row.ticketDays !== null && row.guestCategory !== "all-ages"
+      )
+      .map((row) => ({ ...row, ticketDays: row.ticketDays }));
+    const ticketCoveredByPass = passCoversEpicOnDate(
+      request.rateCode,
+      query.passIncludesEpic,
+      startDate
     );
+    const ticket = ticketCoveredByPass
+      ? null
+      : recommendTicket(
+          eligibleTicketRows(
+            normalizedTicketRows,
+            request.rateCode,
+            query.passIncludesEpic,
+            startDate
+          ),
+          parkDays,
+          query.adults,
+          query.children,
+          startDate
+        );
 
-    if (selected) {
-      const partySize = query.adults + query.children;
-      flight = buildPlannerFlightEstimate(
-        selected,
-        {
-          checkIn: query.checkIn,
-          checkOut: query.checkOut,
-          passengers: partySize,
-          marker: readCredentials()?.marker ?? null,
-        },
-        now
+    let flight: TripFlightEstimate | null = null;
+    if (query.origin) {
+      const selected = selectPlannerFare(
+        fareRows,
+        query.checkIn,
+        nights,
+        nearbyWindowDays
       );
+
+      if (selected) {
+        const partySize = query.adults + query.children;
+        flight = buildPlannerFlightEstimate(
+          selected,
+          {
+            checkIn: query.checkIn,
+            checkOut: query.checkOut,
+            passengers: partySize,
+            marker: readCredentials()?.marker ?? null,
+          },
+          now
+        );
+      }
     }
+
+    const combinedTotalCents = completeTripTotal({
+      hotelCents: hotel?.subtotalCents ?? null,
+      ticketCents: ticket && (query.rateCode === "APH" || ticket.exactDurationMatch) ? ticket.subtotalCents : null,
+      ticketRequired: !ticketCoveredByPass,
+      flightRequested: Boolean(query.origin),
+      flightCents: flight?.subtotalCents ?? null,
+    });
+
+    return { query, hotel, hotelOptions, ticket, ticketCoveredByPass, flight, combinedTotalCents };
   }
 
-  const combinedTotalCents = completeTripTotal({
-    hotelCents: hotel?.subtotalCents ?? null,
-    ticketCents: ticket?.subtotalCents ?? null,
-    ticketRequired: !ticketCoveredByPass,
-    flightRequested: Boolean(query.origin),
-    flightCents: flight?.subtotalCents ?? null,
-  });
-
+  const results = starts.map(price);
+  const { query, hotel, hotelOptions, ticket, ticketCoveredByPass, flight, combinedTotalCents } =
+    results.find((r) => r.query.checkIn === request.checkIn)!;
+  const nearby = results.flatMap((r) => r.hotel && r.combinedTotalCents !== null ? [{
+    checkIn: r.query.checkIn, checkOut: r.query.checkOut, hotel: r.hotel.propertyName,
+    total: r.combinedTotalCents, airfare: r.flight?.basis ?? null, ticket: r.ticket?.productName ?? null,
+  }] : []).sort((a, b) => a.total - b.total);
+  const splitStays = [];
+  for (let i = 1; i < nights; i++) {
+    const move = addDays(query.checkIn, i);
+    const before = optionsFor(query.checkIn, i);
+    const after = optionsFor(move, nights - i);
+    for (const premiumFirst of [true, false]) {
+      const first = before.find((h) => h.includesExpressPass === premiumFirst);
+      const second = after.find((h) => h.includesExpressPass !== premiumFirst);
+      if (first && second) splitStays.push({ first, second, move });
+    }
+  }
   const ticketAssumption = ticketCoveredByPass
     ? "Your Epic Universe-inclusive Annual Pass covers Universal Studios Florida, Islands of Adventure, and Epic Universe admission ($0 added for tickets). Advance Epic Universe reservations are required (up to 2 active at a time) and tier blockouts still apply."
-    : query.rateCode === "APH" && query.passIncludesEpic
+    : request.rateCode === "APH" && query.passIncludesEpic
       ? "Epic Universe Annual Pass visits begin January 4, 2027, so this pre-launch estimate still adds one separately ticketed Epic Universe day."
-      : query.rateCode === "APH"
+      : request.rateCode === "APH"
         ? "Pass Member estimates for 2-Park or Volcano Bay passes add one separately ticketed Epic Universe day; Universal Studios Florida and Islands of Adventure are assumed to be covered by your pass."
-        : "Ticket estimates assume the first park day is check-in day and favor the widest park access for the closest available duration.";
+        : "Ticket estimates use your first park day and favor broader park access. Missing admission days are excluded from complete estimates.";
 
   return c.json(
     TripQuote.parse({
-      checkIn: query.checkIn,
-      checkOut: query.checkOut,
+      checkIn: request.checkIn,
+      checkOut: request.checkOut,
       nights,
       tripDays,
       rooms: query.rooms,
       adults: query.adults,
       children: query.children,
       origin: query.origin ?? null,
-      rateCode: query.rateCode,
+      rateCode: request.rateCode,
       passIncludesEpic: query.passIncludesEpic,
       ticketCoveredByPass,
       hotel,
-      hotelAlternatives: hotelOptions.slice(1, 7),
+      hotelAlternatives: hotelOptions.slice(1),
+      nearby, splitStays,
       ticket,
       flight,
       combinedTotalCents,
@@ -552,7 +601,7 @@ tripsRouter.get("/quote", async (c) => {
               : query.origin
                 ? "No recently observed airfare baseline is available for this departure market yet."
           : "Flights are excluded because no departure city was selected.",
-        "The hotel subtotal already includes hotel tax. Ticket prices are before sales tax, and parking is extra. Always confirm availability and the final price before booking.",
+        "Hotel tax is included where supplied. Ticket sales tax, parking and separately purchased Express passes are extra. Confirm prices and availability before booking.",
       ],
     })
   );

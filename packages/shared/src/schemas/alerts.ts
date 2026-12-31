@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Cents, DestinationSlug, IsoDate, IsoInstant } from "./common.js";
+import { Cents, DestinationSlug, IsoInstant } from "./common.js";
 import { RateCode } from "./hotels.js";
 
 /**
@@ -34,11 +34,16 @@ export const WatchTarget = z.object({
    * park date, and `checkOut` is simply the day after — which keeps the stored
    * range valid without a nullable column on a live table.
    */
-  checkIn: IsoDate,
-  checkOut: IsoDate,
+  checkIn: z.string().date(),
+  checkOut: z.string().date(),
+  rooms: z.number().int().min(1).max(4).optional(),
+  roomTypeId: z.string().uuid().nullable().optional(),
   adults: z.number().int().min(1).max(8).default(2),
   children: z.number().int().min(0).max(8).default(0),
 }).superRefine((target, ctx) => {
+  if ((target.rooms ?? 1) > target.adults || (target.roomTypeId && (!target.propertyId || target.kind !== "hotel"))) {
+    ctx.addIssue({ code: "custom", message: "Check room selection and number of adults." });
+  }
   if (target.kind === "hotel" && !target.propertyId && !target.destination) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

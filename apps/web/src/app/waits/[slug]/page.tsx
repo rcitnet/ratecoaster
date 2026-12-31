@@ -10,6 +10,8 @@ export const revalidate = 60;
 
 function statusText(status: string, wait: number | null): string {
   if (status === "operating" && wait !== null) return `${wait} min`;
+  if (status === "unknown") return "No fresh report";
+  if (status === "operating") return "Open · no wait posted";
   if (status === "down") return "Temporarily down";
   if (status === "refurbishment") return "Under refurbishment";
   return "Currently closed";

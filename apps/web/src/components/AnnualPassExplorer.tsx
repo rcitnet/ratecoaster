@@ -92,7 +92,7 @@ export function AnnualPassExplorer({
   );
 
   return (
-    <div style={{ display: "grid", gap: 36 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 36 }}>
       {/* Residency switcher + key policy callouts */}
       <section aria-labelledby="uoap-pricing-heading">
         <div className="refresh-section-head">

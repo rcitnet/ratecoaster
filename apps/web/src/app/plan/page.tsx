@@ -6,6 +6,8 @@ import {
   TripQuoteQuery,
   type TripQuote,
 } from "@ratecoaster/shared";
+import { TripActions, ExpressComparison } from "@/components/TripTools";
+import { tripLink, hotelLink } from "@/lib/planning";
 import { AdSlot } from "@/components/AdSlot";
 import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
 import { TripDateFields } from "@/components/TripDateFields";
@@ -48,8 +50,8 @@ function durationCopy(ticket: NonNullable<TripQuote["ticket"]>, rateCode: TripQu
   if (rateCode === "APH") {
     return "One Epic Universe admission day; USF and Islands of Adventure are assumed to be covered by your 2-Park or Volcano Bay pass";
   }
-  if (ticket.exactDurationMatch) return "Matches your trip length";
-  return `${ticket.ticketDays}-day ticket is the closest tracked fit; ${ticket.uncoveredTripDays} trip day${ticket.uncoveredTripDays === 1 ? " is" : "s are"} not covered`;
+  if (ticket.exactDurationMatch) return "Covers your requested park days";
+  return `${ticket.ticketDays}-day ticket is the closest tracked fit; ${ticket.uncoveredTripDays} park day${ticket.uncoveredTripDays === 1 ? " is" : "s are"} not covered`;
 }
 
 type PassMode = "standard" | "aph-2p" | "aph-epic";
@@ -96,6 +98,10 @@ export default async function TripPlannerPage({
     rateCode?: string;
     passIncludesEpic?: string;
     passMode?: string;
+    flex?: string;
+    parkDays?: string;
+    firstParkOffset?: string;
+    itinerary?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -120,8 +126,16 @@ export default async function TripPlannerPage({
     passIncludesEpic: passSelection.passIncludesEpic,
     passMode: passSelection.passMode,
   };
+  const offset = numberParam(params.firstParkOffset, 0);
+  const nights = (Date.parse(values.checkOut) - Date.parse(values.checkIn)) / 86_400_000;
+  const settings = {
+    flex: numberParam(params.flex, 3),
+    parkDays: params.parkDays ? numberParam(params.parkDays, 0) : Math.min(nights, nights + 1 - offset),
+    firstParkOffset: offset,
+  };
   const submitted = Boolean(params.checkIn || params.checkOut);
   const parsed = TripQuoteQuery.safeParse({
+    ...settings,
     checkIn: values.checkIn,
     checkOut: values.checkOut,
     origin: values.origin || undefined,
@@ -134,14 +148,23 @@ export default async function TripPlannerPage({
   let quote: TripQuote | null = null;
   let error: string | null = parsed.success ? null : "Check the dates and party details, then try again.";
 
+  const client = await getClient();
   if (submitted && parsed.success) {
     try {
-      quote = await (await getClient()).tripQuote(parsed.data);
+      quote = await client.tripQuote(parsed.data);
     } catch (err) {
       error = err instanceof Error ? err.message : "We could not build this trip estimate yet.";
     }
   }
 
+  const [express, outlook] = quote?.hotel ? await Promise.all([
+    client.expressPassCalendar({from:quote.checkIn, to:quote.checkOut, days:1, passType:"unlimited"}).catch(() => []),
+    client.crowdCalendar({parkSlug:"universal-studios-florida",from:quote.checkIn,to:quote.checkOut}).catch(() => null),
+  ]) : [[],null] as const;
+  const prices = Object.fromEntries(express.filter((r) => r.available && r.parkSlugs.length === 2 &&
+    r.parkSlugs.includes("universal-studios-florida") && r.parkSlugs.includes("islands-of-adventure"))
+    .map((r) => [r.validDate, r.totalCents]));
+  const crowd = Object.fromEntries((outlook?.days ?? []).map((d) => [d.date,d.level]));
   const closures = quote ? closuresBetween(quote.checkIn, quote.checkOut) : [];
 
   return (
@@ -151,13 +174,13 @@ export default async function TripPlannerPage({
           <p className="refresh-eyebrow">Make it your kind of trip</p>
           <h1>The excitement starts with a plan.</h1>
           <p className="lede">
-            Enter your dates and party size. We&apos;ll find the least-expensive complete hotel stay
+            Choose your dates, party and park days. We&apos;ll find the least-expensive complete hotel stay
             and match it with the ticket duration and cached round-trip airfare that best fit your visit.
           </p>
           <div className="planner-steps" aria-label="Your planning steps"><span><b>01</b> Pick your dates</span><span><b>02</b> Bring your party</span><span><b>03</b> See the whole trip</span></div>
         </div>
 
-        <form action="/plan" method="get" className="trip-form">
+        <form action="/plan#results" method="get" className="trip-form">
           <div className="trip-form-heading"><p className="refresh-eyebrow">Start here</p><h2>Your trip details</h2></div>
           <TripDateFields
             initialCheckIn={values.checkIn}
@@ -193,21 +216,34 @@ export default async function TripPlannerPage({
               <option value="aph-epic">Pass Member — 3-Park / 4-Park w/ Epic ($0 from Jan 4)</option>
             </select>
           </label>
+          <label>Flexible arrival
+            <select name="flex" className="field" defaultValue={settings.flex}>
+              {[0,1,3,7,14].map((d) => <option key={d} value={d}>{d ? "±" + d + " days" : "Exact dates"}</option>)}
+            </select>
+          </label>
+          <label>First park day
+            <select name="firstParkOffset" className="field" defaultValue={settings.firstParkOffset}>
+              {Array.from({length:31}, (_,i) => <option key={i} value={i}>{i ? "Day " + (i+1) : "Check-in day"}</option>)}
+            </select>
+          </label>
+          <label>Park days · defaults to one per night
+            <input className="field" name="parkDays" type="number" min="1" max="31" placeholder="One per night" defaultValue={params.parkDays}/>
+          </label>
           <button type="submit" className="btn btn-primary btn-lg">Find my best trip price</button>
-          <p className="tiny muted">The complete collected year is free to explore. Sign in only when you want to save a trip or receive alerts.</p>
+          <p className="tiny muted">The complete collected year is free to explore. Save a plan on this device or sign in for price alerts.</p>
         </form>
       </div>
 
       {error ? <div className="notice notice-warn"><b>We need one change:</b> {error}</div> : null}
 
       {quote ? (
-        <section className="trip-results" aria-live="polite">
+        <section id="results" className="trip-results" aria-live="polite">
           <div className="trip-total-card">
             <div>
-              <span className="badge badge-deal">Best complete estimate</span>
+              <span className="badge badge-deal">{quote.combinedTotalCents === null ? "Partial estimate" : "Trip estimate"}</span>
               <h2>{formatLongDate(quote.checkIn)} to {formatLongDate(quote.checkOut)}</h2>
               <p className="muted">
-                {quote.nights} nights · {quote.tripDays} trip days · {quote.adults} adult{quote.adults === 1 ? "" : "s"}
+                {quote.nights} nights · {settings.parkDays} park day{settings.parkDays === 1 ? "" : "s"} from {addIsoDays(quote.checkIn,offset)} · {quote.adults} adult{quote.adults === 1 ? "" : "s"}
                 {quote.children ? ` · ${quote.children} child${quote.children === 1 ? "" : "ren"}` : ""}
               </p>
             </div>
@@ -226,6 +262,20 @@ export default async function TripPlannerPage({
             </div>
           </div>
 
+          {settings.flex > 0 && <section className="rc-panel">
+            <p className="refresh-eyebrow">Flexible arrival · ±{settings.flex} days</p>
+            <h2>Lowest complete estimates</h2>
+            <p>Up to five options with the same length and party. Only dates with all requested prices appear. Airfares can be estimates.</p>
+            {quote.nearby?.length ? quote.nearby.slice(0, 5).map((row) =>
+              <a key={row.checkIn} className="rc-line" href={tripLink(quote!,settings,row.checkIn)+"#results"}>
+                <div><b>{row.checkIn} → {row.checkOut}</b>{row.checkIn === quote!.checkIn && " · Selected"}
+                  <small>{row.hotel} · {row.ticket ?? "Pass admission"} {row.airfare && " · " + row.airfare + " airfare"}</small></div>
+                <strong>{centsToDisplay(row.total)}</strong>
+                {quote!.combinedTotalCents !== null && row.total < quote!.combinedTotalCents &&
+                  <span className="badge badge-deal">Save {centsToDisplay(quote!.combinedTotalCents-row.total)}</span>}
+              </a>) : <p>No complete matches. Try fewer park days or a different rate type.</p>}
+          </section>}
+          <TripActions link={tripLink(quote,settings)} nights={quote.nights} initial={/^[0-5]{1,31}$/.test(params.itinerary ?? "") ? params.itinerary! : ""} />
           <div className={`grid ${quote.origin ? "grid-3" : "grid-2"} trip-breakdown`}>
             <article className="card">
               {quote.hotel ? <HotelPhoto slug={quote.hotel.propertySlug} name={quote.hotel.propertyName} /> : null}
@@ -239,11 +289,12 @@ export default async function TripPlannerPage({
                   <div className="trip-price-line">
                     <strong>{centsToDisplay(quote.hotel.averageNightlyCents)}</strong><span>average / room / night, before tax</span>
                   </div>
-                  <p>{centsToDisplay(quote.hotel.subtotalCents)} hotel subtotal for {quote.rooms} room{quote.rooms === 1 ? "" : "s"}, tax included</p>
+                  <p>{centsToDisplay(quote.hotel.subtotalCents)} hotel subtotal for {quote.rooms} room{quote.rooms === 1 ? "" : "s"} · {quote.hotel.taxIncluded ? "tax included" : "tax may be extra"}</p>
+                  {quote.hotel.oldestCheck && <small>Oldest nightly check {relativeTime(quote.hotel.oldestCheck)}</small>}
                   {quote.hotel.includesExpressPass ? <span className="badge badge-express">Express Unlimited included</span> : null}
-                  <div><a className="btn btn-ghost btn-sm" href={`/hotels/${quote.hotel.propertySlug}`}>See hotel rates</a></div>
+                  <div><a className="btn btn-ghost btn-sm" href={hotelLink(quote,quote.hotel)}>See hotel rates</a></div>
                 </>
-              ) : <p>No hotel has one available room type for every night of this stay yet.</p>}
+              ) : <p>We have no matching room recorded for every night. Try other dates or a different rate type.</p>}
             </article>
 
             <article className="card">
@@ -258,9 +309,9 @@ export default async function TripPlannerPage({
                 <>
                   <h3>Covered by your Annual Pass</h3>
                   <p className="muted">
-                    Your 3-Park or 4-Park Epic Universe pass covers USF, Islands of Adventure, and
+                    Assumes everyone has eligible 3-Park or 4-Park passes for USF, Islands of Adventure, and
                     Epic Universe (visits from Jan 4, 2027). Advance Epic reservations are required
-                    (up to 2 active at a time).
+                    (up to 2 active at a time). <a href="/crowd-calendar?park=epic-universe#hours">Check blockouts before booking.</a>
                   </p>
                   <div className="trip-price-line">
                     <strong>$0</strong><span>added ticket cost</span>
@@ -278,9 +329,9 @@ export default async function TripPlannerPage({
                     Adults {centsToDisplay(quote.ticket.adultUnitCents)} each
                     {quote.children ? ` · Children ${centsToDisplay(quote.ticket.childUnitCents)} each` : ""}
                   </p>
-                  <div><a className="btn btn-ghost btn-sm" href={`/tickets?destination=universal-orlando&product=${quote.ticket.productSlug}`}>See ticket calendar</a></div>
+                  <div><a className="btn btn-ghost btn-sm" href={`/tickets?destination=universal-orlando&product=${quote.ticket.productSlug}&date=${quote.ticket.startDate}`}>See ticket calendar</a></div>
                 </>
-              ) : <p>No tracked ticket price is available for the first day of this trip yet.</p>}
+              ) : <p>No ticket price is available for the selected first park day and party.</p>}
             </article>
 
             {quote.origin ? (
@@ -346,17 +397,20 @@ export default async function TripPlannerPage({
             ) : null}
           </div>
 
+          {quote.hotel && <ExpressComparison trip={quote} prices={prices} crowd={crowd}
+            start={addIsoDays(quote.checkIn,settings.firstParkOffset)}
+            count={settings.parkDays ?? quote.tripDays - settings.firstParkOffset} />}
           {quote.hotelAlternatives.length ? (
             <>
               <h2 className="trip-alternatives-title">Other complete hotel options</h2>
               <div className="grid grid-3">
                 {quote.hotelAlternatives.map((option) => (
-                  <a key={option.propertySlug} href={`/hotels/${option.propertySlug}`} className="card card-hover">
+                  <a key={option.propertySlug} href={hotelLink(quote!,option)} className="card card-hover">
                     <HotelPhoto slug={option.propertySlug} name={option.propertyName} />
                     <span className="badge">{TIER_LABELS[option.tier] ?? option.tier}</span>
                     <h3>{option.propertyName}</h3>
                     <p className="muted tiny">{option.roomTypeName ?? "Room type pending"}</p>
-                    <div className="trip-price-line"><strong>{centsToDisplay(option.subtotalCents)}</strong><span>stay subtotal, tax included</span></div>
+                    <div className="trip-price-line"><strong>{centsToDisplay(option.subtotalCents)}</strong><span>stay subtotal · {option.taxIncluded ? "tax included" : "tax may be extra"}</span></div>
                   </a>
                 ))}
               </div>

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  earlyAdmission,
   deriveParkState,
   formatParkHours,
   formatParkTime,
@@ -156,4 +157,14 @@ test("a half-known schedule still says something useful", () => {
 test("one ride reporting reads as singular", () => {
   assert.match(parkStateMessage("open", 1, 0), /1 ride reporting/);
   assert.match(parkStateMessage("open", 7, 2), /7 rides reporting/);
+});
+
+test("extra hours must lead into opening to qualify as early admission", () => {
+  const opensAt = "2027-01-02T14:00:00Z";
+  const closesAt = "2027-01-03T02:00:00Z";
+  const regular = {kind:"OPERATING",opensAt,closesAt};
+  const extra = {kind:"EXTRA_HOURS",opensAt:"2027-01-02T13:00:00Z",closesAt:opensAt};
+  assert.equal(earlyAdmission([regular,extra]),extra.opensAt);
+  assert.equal(earlyAdmission([regular,{...extra,opensAt:closesAt,closesAt:null}]),null);
+  assert.equal(earlyAdmission([regular,{...extra,kind:"TICKETED_EVENT"}]),null);
 });

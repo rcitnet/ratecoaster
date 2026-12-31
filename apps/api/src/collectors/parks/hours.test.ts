@@ -35,3 +35,13 @@ test("park schedule parsing refuses malformed timestamps", () => {
     []
   );
 });
+
+test("a labelled early entry period remains separate from public hours", () => {
+  const date="2027-01-15";
+  const rows=parseSchedule({id:"park", schedule:[
+    {date,type:"OPERATING",openingTime:"2027-01-15T09:00:00-05:00"},
+    {date,type:"EXTRA_HOURS",description:"Early Park Admission",openingTime:"2027-01-15T08:00:00-05:00"},
+    {date,type:"TICKETED_EVENT",openingTime:"2027-01-15T20:00:00-05:00"},
+  ]});
+  assert.deepEqual(rows.map((r) => r.kind),["OPERATING","EARLY_ENTRY","TICKETED_EVENT"]);
+});

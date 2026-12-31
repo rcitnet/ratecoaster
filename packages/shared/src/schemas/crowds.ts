@@ -24,6 +24,11 @@ export type CrowdCalendarDay = z.infer<typeof CrowdCalendarDay>;
 export const CrowdCalendarResponse = z.object({
   park: Park,
   days: z.array(CrowdCalendarDay),
+  schedule: z.array(z.object({
+    date: IsoDate, kind: z.string(), opensAt: IsoInstant.nullable(), closesAt: IsoInstant.nullable(),
+    earlyEntryAt: IsoInstant.nullable(),
+  })).optional(),
+  actuals: z.array(z.object({date: IsoDate, minutes: z.number(), samples: z.number()})).optional(),
   updatedAt: IsoInstant.nullable(),
   gate: GateInfo,
 });

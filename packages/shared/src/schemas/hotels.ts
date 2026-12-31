@@ -169,6 +169,9 @@ export const CurrentRate = z.object({
   rateCode: RateCode,
   nightlyCents: Cents,
   totalCents: Cents.nullable(),
+  roomTypeId: z.string().nullable().optional(),
+  changedAt: IsoInstant.optional(),
+  firstSeenAt: IsoInstant.nullable().optional(),
   roomTypeName: z.string().nullable(),
   available: z.boolean(),
   source: RateSource,
@@ -220,6 +223,7 @@ export const Deal = z.object({
 export type Deal = z.infer<typeof Deal>;
 
 export const RateQuery = z.object({
+  firstSeen: z.literal("1").optional(),
   destination: DestinationSlug.optional(),
   propertySlug: z.string().optional(),
   roomTypeId: z.string().uuid().optional(),

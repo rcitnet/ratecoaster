@@ -78,6 +78,7 @@ export default async function AnnualPassesPage() {
         </p>
       </PageIntro>
 
+      <div className="notice"><a href="/crowd-calendar?park=epic-universe#hours"><b>Check monthly pass blockouts, hours and events →</b></a></div>
       <AnnualPassExplorer benchmarks={benchmarks} />
 
       <AdSlot

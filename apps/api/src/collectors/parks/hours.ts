@@ -20,6 +20,7 @@ import { fetchJson } from "../framework/http.js";
 const ScheduleEntry = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   type: z.string(),
+  description: z.string().nullish(),
   openingTime: z.string().optional(),
   closingTime: z.string().optional(),
 });
@@ -60,7 +61,8 @@ export function parseSchedule(payload: unknown): NormalizedHours[] {
     if (opensAt && Number.isNaN(opensAt.getTime())) continue;
     if (closesAt && Number.isNaN(closesAt.getTime())) continue;
 
-    const key = `${entry.date}|${entry.type}`;
+    const kind = /early (park )?(admission|entry)/i.test(entry.description ?? "") ? "EARLY_ENTRY" : entry.type;
+    const key = `${entry.date}|${kind}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({
@@ -71,7 +73,7 @@ export function parseSchedule(payload: unknown): NormalizedHours[] {
        * Horror Nights being the obvious case — and collapsing those loses the
        * difference between "open to everyone" and "open to ticket holders".
        */
-      kind: entry.type,
+      kind,
       opensAt,
       closesAt,
     });
