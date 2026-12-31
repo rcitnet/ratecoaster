@@ -3,12 +3,12 @@ import type { GuideContent } from "./types.js";
 export const EXPRESS_GUIDES: GuideContent[] = [
   {
     slug: "universal-express-pass-worth-it",
-    title: "Is Universal Express Pass worth it?",
+    title: "Is Universal Express Pass Worth It in 2027? Cost, Epic Universe & Rides",
     summary:
-      "What each Express product covers in 2026–2027, which rides it includes or excludes, when it pays for itself, and the cheaper ways to get the same result.",
+      "2027 Universal Orlando & Epic Universe Express Pass costs, which rides are included or excluded, when it pays off, and cheaper alternatives.",
     category: "express",
     published: "2026-08-21",
-    updated: "2026-12-11",
+    updated: "2026-12-31",
     takeaways: [
       "Express buys time, not access. Its value is the queue you skip, so it is worth the most on the busiest days and close to nothing on the quietest.",
       "There are four products: Express (once per ride), Express Unlimited (original two parks only), a separate Epic Universe Express, and pay-per-ride Express Now.",
@@ -119,12 +119,12 @@ export const EXPRESS_GUIDES: GuideContent[] = [
   },
   {
     slug: "premier-hotel-or-express-pass",
-    title: "Express-included hotel or purchased Express Pass?",
+    title: "Universal Hotel With Free Express vs. Buying Express Pass (2027 Math)",
     summary:
-      "A worked method for comparing the room premium at Portofino Bay, Hard Rock or Royal Pacific with the Express passes your party would otherwise buy.",
+      "Compare Portofino Bay, Hard Rock and Royal Pacific room premiums against buying Express Pass separately for your party—with live 2027 prices.",
     category: "express",
     published: "2026-08-21",
-    updated: "2026-12-01",
+    updated: "2026-12-31",
     takeaways: [
       "The room premium is paid once per night. Purchased Express is paid per person per day. Party size decides most cases.",
       "One hotel night covers two park days of Express, because the benefit runs from check-in day through check-out day.",

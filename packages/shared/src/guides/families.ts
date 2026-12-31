@@ -3,12 +3,12 @@ import type { GuideContent } from "./types.js";
 export const FAMILY_GUIDES: GuideContent[] = [
   {
     slug: "universal-orlando-with-young-kids",
-    title: "Universal Orlando with young children",
+    title: "Is Universal Orlando Worth It for Young Kids? Rides & Heights (2027)",
     summary:
-      "What matters when the party includes small children: height limits, the areas built for them, Child Swap, which hotel to choose and where the money is best spent.",
+      "Are there enough rides for young children at Universal Orlando? Height limits, kid zones across all parks, free Child Swap, and where to stay.",
     category: "families",
     published: "2026-08-21",
-    updated: "2026-12-11",
+    updated: "2026-12-31",
     takeaways: [
       "Measure children before you plan. Height requirements decide which rides, and therefore which parks and tickets, are worth it.",
       "Every park has an area built for small children, and Epic Universe has two.",

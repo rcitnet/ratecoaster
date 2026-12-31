@@ -313,7 +313,7 @@ async function PassholderSavings({ client, properties }: { client: RateCoasterCl
     const percents = discounted.map((rate) => (rate.savingsCents! / rate.standardNightlyCents!) * 100);
     const medianPercent = median(percents.map((value) => Math.round(value)));
     rows.push([
-      <a key="name" href={`/hotels/${property.slug}?rateCode=APH`}>{property.name}</a>,
+      <a key="name" href={`/hotels/${property.slug}`}>{property.name}</a>,
       `${discounted.length} of ${own.length}`,
       discounted.length > 0 ? centsToDisplay(median(discounted.map((rate) => rate.savingsCents!))) : "—",
       medianPercent !== null ? `${medianPercent}%` : "—",

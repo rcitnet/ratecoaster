@@ -12,9 +12,9 @@ import { pageMetadata } from "@/lib/seo";
 import { PageExplainer } from "@/components/PageExplainer";
 
 export const metadata = pageMetadata({
-  title: "Universal ticket prices by date",
+  title: "Universal Orlando Ticket Prices by Date (2027 1-Day & Multi-Day)",
   description:
-    "Universal prices admission dynamically, so the same ticket costs noticeably more on a December Saturday than a September Tuesday. See every date priced side by side.",
+    "Compare 2027 Universal Orlando ticket prices by start date—1-day, Park-to-Park, multi-day and Epic Universe—to spot the cheapest dates before buying.",
   path: "/tickets",
 });
 

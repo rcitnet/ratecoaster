@@ -3,12 +3,12 @@ import type { GuideContent } from "./types.js";
 export const TICKET_GUIDES: GuideContent[] = [
   {
     slug: "understanding-universal-ticket-pricing",
-    title: "Understanding Universal ticket pricing by date",
+    title: "Universal Orlando Ticket Prices by Date (2027 Guide)",
     summary:
-      "Why the same ticket changes price, how the 2026 rules for Epic Universe work, and how to match ticket length to the trip you are taking.",
+      "Why the same Universal Orlando ticket changes price by date, how 2027 Epic Universe rules work, and how to pick the cheapest ticket length.",
     category: "tickets",
     published: "2026-08-21",
-    updated: "2026-12-11",
+    updated: "2026-12-31",
     takeaways: [
       "Universal Orlando tickets are priced by the date of first use. The same ticket costs more on high-demand dates.",
       "The per-day cost falls steeply as days are added, most of all between one day and three.",

@@ -49,15 +49,17 @@ export async function generateMetadata({
   }
 
   const express = property.includesExpressPass
-    ? " Includes free Express Unlimited for every guest in the room."
+    ? " Includes free Express Unlimited."
     : "";
+  const isOrlando = property.destination === "universal-orlando";
 
   return pageMetadata({
-    title: `${property.name} rates — passholder and standard prices`,
-    description:
-      `Nightly rates for ${property.name} for the next 365 nights, at Annual Passholder ` +
-      `and standard prices, with price history so you can tell a genuine low from the ` +
-      `new normal.${express}`,
+    title: isOrlando
+      ? `${property.name} Rates — Passholder (UOAP) & Standard (2027)`
+      : `${property.name} Rates & Price History (2027)`,
+    description: isOrlando
+      ? `Live 2027 ${property.name} nightly rates for 365 nights at Annual Passholder (UOAP/APH) and standard prices, with price history.${express}`
+      : `Live 2027 ${property.name} nightly rates for 365 nights with step-chart price history.${express}`,
     path: `/hotels/${slug}`,
   });
 }
@@ -252,6 +254,7 @@ export default async function PropertyPage({
           {rateChoices.map((choice) => (
           <a
             key={choice.code}
+            rel="nofollow"
             href={`/hotels/${slug}?rateCode=${choice.code}${selectedDate ? `&stayDate=${selectedDate}` : ""}${roomTypeParam}${contextQuery}#history`}
             className={`chip ${rateCode === choice.code ? "on" : ""}`}
             aria-pressed={rateCode === choice.code}
@@ -314,7 +317,7 @@ export default async function PropertyPage({
 
       <section className="rc-panel" id="history">
         <div className="rc-row"><h3>Price history · {selectedDate}</h3>
-          {[30,90,365].map((n) => <a className={"chip" + (n === range ? " on" : "")} key={n} href={hotelUrl + "&range=" + n + "#history"}>{n} days</a>)}
+          {[30,90,365].map((n) => <a rel="nofollow" className={"chip" + (n === range ? " on" : "")} key={n} href={hotelUrl + "&range=" + n + "#history"}>{n} days</a>)}
         </div>
         {rate ? <>
           <p><strong>{centsToDisplay(rate.nightlyCents)}</strong> · {rate.roomTypeName} · two adults before tax · checked {relativeTime(rate.observedAt)}</p>
@@ -360,7 +363,7 @@ export default async function PropertyPage({
             {rates.items.map((rate) => (
               <tr key={rate.stayDate}>
                 <td>
-                  <a href={`/hotels/${slug}?stayDate=${rate.stayDate}&rateCode=${rateCode}${roomTypeParam}${contextQuery}#history`}>
+                  <a rel="nofollow" href={`/hotels/${slug}?stayDate=${rate.stayDate}&rateCode=${rateCode}${roomTypeParam}${contextQuery}#history`}>
                     {formatStayDate(rate.stayDate)}
                   </a>
                 </td>

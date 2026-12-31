@@ -6,8 +6,9 @@ import { PageIntro } from "@/components/PageIntro";
 import { breadcrumbSchema, jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Orlando hotel price drops and passholder deals",
-  description: "Explore recently lowered prices, recorded lows and newly tracked Annual Passholder offers.",
+  title: "Universal Orlando Hotel Price Drops & Passholder (UOAP) Deals",
+  description:
+    "Track recent Universal Orlando hotel price drops, recorded lows and newly released Annual Passholder (UOAP/APH) room rates across all resorts.",
   path: "/deals",
 });
 export const revalidate = 300;
@@ -80,6 +81,7 @@ export default async function Deals() {
           {items.slice(0, 12).map((r) => (
             <a
               className="rc-line"
+              rel="nofollow"
               key={r.propertyId + r.rateCode + r.stayDate}
               href={
                 "/hotels/" +

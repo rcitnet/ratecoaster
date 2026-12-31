@@ -9,6 +9,12 @@ export default {
   poweredByHeader: false,
   transpilePackages: ["@ratecoaster/shared"],
 
+  // Emit blocking <title>, <meta name="description">, <meta name="robots">,
+  // and <link rel="canonical"> directly inside <head> for search, AdSense,
+  // and social crawlers instead of streaming them into <body>.
+  htmlLimitedBots:
+    /Googlebot|AdsBot-Google|Google-InspectionTool|Mediapartners-Google|Bingbot|BingPreview|Slurp|DuckDuckBot|applebot|baiduspider|yandex|sogou|redditbot|ia_archiver|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview/i,
+
   // The older whole-trip calendar. /plan replaced it and answers the same query.
   async redirects() {
     return [{ source: "/planner", destination: "/plan", permanent: true }];

@@ -68,16 +68,17 @@ export function HomeDeals({ deals, allDeals }: { deals: Deal[]; allDeals: Deal[]
         {visible.map((deal, index) => {
           const isSaved = saved.includes(deal.propertySlug);
           const href = `/hotels/${deal.propertySlug}?${new URLSearchParams({ rateCode: deal.rateCode, stayDate: deal.stayDate })}`;
+          const canonicalHref = `/hotels/${deal.propertySlug}`;
           return <article className={`refresh-deal ${index === 0 ? "refresh-deal-featured" : ""}`} key={deal.propertySlug}>
             <div className="refresh-deal-visual">
-              <a href={href} tabIndex={-1} aria-hidden="true"><HotelPhoto slug={deal.propertySlug} name={deal.propertyName} /></a>
+              <a href={href} rel="nofollow" tabIndex={-1} aria-hidden="true"><HotelPhoto slug={deal.propertySlug} name={deal.propertyName} /></a>
               {index === 0 && <span className="refresh-feature-tag">✦ Featured find</span>}
               <button className="refresh-save" disabled={!ready} aria-label={`${isSaved ? "Unsave" : "Save"} ${deal.propertyName}`}
                 aria-pressed={isSaved} onClick={() => toggle(deal)}>{isSaved ? "♥" : "♡"}</button>
             </div>
             <div className="refresh-deal-body">
               <div className="refresh-eyebrow">{propertyTierLabel(deal.tier)} · Featured rate</div>
-              <h3><a href={href}>{deal.propertyName}</a></h3>
+              <h3><a href={canonicalHref}>{deal.propertyName}</a></h3>
               <div className="refresh-deal-perks">
                 {deal.includesExpressPass && <span className="refresh-tag">Express Unlimited included</span>}
                 {deal.percentileOfHistory !== null && deal.percentileOfHistory < 5 && <span className="refresh-tag">Among its lowest tracked rates</span>}
@@ -86,7 +87,7 @@ export function HomeDeals({ deals, allDeals }: { deals: Deal[]; allDeals: Deal[]
               </div>
               <p>{new Date(`${deal.stayDate}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} · {deal.nights} {deal.nights === 1 ? "night" : "nights"}</p>
               <p>{RATE_CODE_LABELS[deal.rateCode]} rate</p>
-              <div className="refresh-deal-bottom"><div className="refresh-price">{centsToDisplay(deal.nightlyCents)} <small>/ night</small></div><a href={href} className={`btn btn-sm ${index === 0 ? "btn-primary" : "btn-ghost"}`}>See deal <span aria-hidden="true">→</span></a></div>
+              <div className="refresh-deal-bottom"><div className="refresh-price">{centsToDisplay(deal.nightlyCents)} <small>/ night</small></div><a href={href} rel="nofollow" className={`btn btn-sm ${index === 0 ? "btn-primary" : "btn-ghost"}`}>See deal <span aria-hidden="true">→</span></a></div>
             </div>
           </article>;
         })}

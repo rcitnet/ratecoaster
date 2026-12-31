@@ -30,9 +30,9 @@ const HOME_GUIDE_SLUGS = [
 ];
 
 export const metadata = pageMetadata({
-  title: "Universal Orlando hotel deals",
+  title: "Universal Orlando Hotel Deals & Passholder (UOAP) Rate Calendar",
   description:
-    "Find lower-priced nights at Universal Orlando hotels. Compare public and passholder rates for free, with daily updates.",
+    "Compare 2027 Universal Orlando hotel rates at Passholder (UOAP/APH) and standard prices for 365 nights, plus tickets, Express Pass & live waits.",
   path: "/",
   image: {
     url: "/brand/ratecoaster-hotel-deals-v1.jpg",
@@ -142,7 +142,7 @@ export default async function DealsPage() {
           <span className="refresh-trust">A few useful places to start</span>
         </div>
         <div className="refresh-insights">
-          <a className="refresh-insight" href={featured ? `/hotels/${featured.propertySlug}?${new URLSearchParams({ rateCode: featured.rateCode, stayDate: featured.stayDate })}` : "/hotels"}>
+          <a className="refresh-insight" rel={featured ? "nofollow" : undefined} href={featured ? `/hotels/${featured.propertySlug}?${new URLSearchParams({ rateCode: featured.rateCode, stayDate: featured.stayDate })}` : "/hotels"}>
             <span className="refresh-insight-icon" aria-hidden="true">↘</span>
             <h3>{featured ? "A great stay, a better find" : "Find your kind of stay"}</h3>
             <p>{featured ? `${featured.propertyName} from ${centsToDisplay(featured.nightlyCents)} per night on ${formatLongDate(featured.stayDate)}, before taxes and fees.${featured.isEstimated ? " Estimated rate." : ""}` : "Compare Orlando hotels, included perks, and public and passholder rate calendars."}</p>

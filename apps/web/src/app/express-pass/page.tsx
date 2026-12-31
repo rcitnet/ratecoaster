@@ -8,9 +8,9 @@ import { pageMetadata } from "@/lib/seo";
 import { PageExplainer } from "@/components/PageExplainer";
 
 export const metadata = pageMetadata({
-  title: "Universal Express Pass prices by date",
+  title: "Universal Orlando Express Pass Cost & Prices by Date (2027)",
   description:
-    "Express Pass is the most volatile price at Universal, swinging by hundreds of dollars between dates. Compare every day before you buy — or check which hotels include it free.",
+    "See 2027 Universal Orlando & Epic Universe Express Pass prices by date. Compare 1-day, multi-day and Unlimited costs—or hotels that include it free.",
   path: "/express-pass",
 });
 

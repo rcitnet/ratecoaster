@@ -19,9 +19,9 @@ import { pageMetadata } from "@/lib/seo";
 import { PageExplainer } from "@/components/PageExplainer";
 
 export const metadata = pageMetadata({
-  title: "Universal hotel rates — a full year of prices",
+  title: "Universal Orlando Passholder (UOAP) & Hotel Rates (2027)",
   description:
-    "Compare nightly rates across every on-site Universal hotel, at Annual Passholder and standard prices, for the next 365 nights. See which hotels include free Express Unlimited.",
+    "Compare 2027 Universal Orlando hotel rates across all on-site resorts at Passholder (UOAP/APH) and standard prices, plus free Express hotels.",
   path: "/hotels",
 });
 
@@ -228,7 +228,7 @@ export default async function HotelsPage({
           <div className="hotel-browse-strip" tabIndex={0} role="region" aria-label="Hotel photos and lowest tracked nights; scroll horizontally for more hotels">
             {visibleProperties.map((property) => {
               const lowest = [...(byProperty.get(property.slug)?.values() ?? [])].sort((a, b) => a.nightlyCents - b.nightlyCents)[0];
-              return <a key={property.slug} className="hotel-browse-card" href={`/hotels/${property.slug}?rateCode=${rateCode}${lowest ? `&stayDate=${lowest.stayDate}` : ""}`}>
+              return <a key={property.slug} rel="nofollow" className="hotel-browse-card" href={`/hotels/${property.slug}?rateCode=${rateCode}${lowest ? `&stayDate=${lowest.stayDate}` : ""}`}>
                 <HotelPhoto slug={property.slug} name={property.name} />
                 <div className="hotel-browse-copy">
                   <span className="refresh-eyebrow">{propertyTierLabel(property.tier, property.onSite)}</span>
@@ -310,7 +310,7 @@ export default async function HotelsPage({
                   return (
                     <tr key={property.slug}>
                       <td className="sticky-col">
-                        <a href={`/hotels/${property.slug}?rateCode=${rateCode}`}>{property.name}</a>
+                        <a href={`/hotels/${property.slug}`}>{property.name}</a>
                         <div style={{ display: "flex", gap: 5, marginTop: 4, flexWrap: "wrap" }}>
                           <span className="badge">{propertyTierLabel(property.tier, property.onSite)}</span>
                           {property.includesExpressPass ? (
@@ -327,7 +327,7 @@ export default async function HotelsPage({
                         const isBest = best !== null && cell.nightlyCents === best;
                         return (
                           <td key={date} className="num">
-                            <a href={`/hotels/${property.slug}?rateCode=${rateCode}&stayDate=${date}#history`}
+                            <a rel="nofollow" href={`/hotels/${property.slug}?rateCode=${rateCode}&stayDate=${date}#history`}
                               title={formatLongDate(date) + " · " + cell.roomTypeName + " · checked " + relativeTime(cell.observedAt)}
                               aria-label={property.name + " " + date + " " + centsToDisplay(cell.nightlyCents)}
                               style={{
@@ -362,7 +362,7 @@ export default async function HotelsPage({
       <h2 style={{ marginTop: 48 }}>Every hotel we track</h2>
       <div className="grid grid-3" style={{ marginTop: 18 }}>
         {properties.map((property) => (
-          <a key={property.slug} href={`/hotels/${property.slug}?rateCode=${rateCode}`}>
+          <a key={property.slug} href={`/hotels/${property.slug}`}>
             <div className="card card-hover">
               <h3 style={{ fontSize: 17 }}>{property.name}</h3>
               <div className="tiny muted" style={{ marginTop: 4 }}>

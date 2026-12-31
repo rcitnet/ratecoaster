@@ -128,12 +128,12 @@ export const HOTEL_GUIDES: GuideContent[] = [
   },
   {
     slug: "standard-vs-passholder-hotel-rates",
-    title: "Standard versus Annual Passholder hotel rates",
+    title: "Universal Orlando Passholder (UOAP / APH) Hotel Rates Explained",
     summary:
-      "How passholder (APH) hotel rates work, how to compare them without fooling yourself, and what the tracked discount actually looks like.",
+      "How Universal Orlando Annual Passholder (UOAP / APH) hotel rates work in 2027, how to compare them fairly against standard rates, and what live savings look like.",
     category: "hotels",
     published: "2026-08-21",
-    updated: "2026-12-01",
+    updated: "2026-12-31",
     takeaways: [
       "An APH rate is a separate rate plan with eligibility rules. Universal sets it per hotel and per night, and can change or withdraw it for any date.",
       "The only fair comparison holds the hotel, night, room type and occupancy constant and changes the rate plan alone.",
@@ -145,7 +145,7 @@ export const HOTEL_GUIDES: GuideContent[] = [
       {
         heading: "APH is a rate plan, not a hotel category",
         paragraphs: [
-          "An Annual Passholder rate is a booking offer with conditions attached. Universal's booking engine publishes it for some hotels, some dates and some room types, and leaves it out for others. It has nothing to do with the hotel's category, and its presence on one night says nothing about the next.",
+          "An Annual Passholder rate (often called a UOAP or APH rate—and sometimes searched alongside Loews's promotional Red Carpet rates) is a booking offer with conditions attached. Universal's booking engine publishes it for some hotels, some dates and some room types, and leaves it out for others. It has nothing to do with the hotel's category, and its presence on one night says nothing about the next.",
           "The discount is not a promise. It is set per hotel and per night, it is released for particular travel windows, and Universal can reduce or withdraw it for any date. A passholder rate you saw last month is not guaranteed to exist today. The table below shows what RateCoaster's tracked rates look like right now: on how many upcoming nights each hotel has a passholder rate below its standard rate, and by how much.",
           "RateCoaster only offers the Annual Passholder filter for a destination or hotel where the booking engine has actually published an APH rate. Hotels without one show a standard-only view, so an empty passholder column never looks like broken data or a hidden deal.",
         ],
