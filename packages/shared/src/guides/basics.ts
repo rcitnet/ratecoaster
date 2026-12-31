@@ -8,10 +8,10 @@ export const BASICS_GUIDES: GuideContent[] = [
       "What every calendar on this site measures, how often it is refreshed, where the numbers come from, and how to tell a real low from an ordinary Tuesday.",
     category: "start-here",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-31",
     takeaways: [
       "Every price here is an observation of what the official seller published for a specific date, room and rate plan. It is not a quote and nothing is held for you.",
-      "Hotel rates are re-checked four times a day, Express Pass prices six times a day, ticket prices twice a day and ride waits every five minutes.",
+      "Hotel rates are re-checked daily for the next two weeks and every few days after that, Express Pass prices six times a day, ticket prices twice a day and ride waits every five minutes.",
       "A new row is stored only when a price changes, which is why the history charts show steps rather than a wiggly line.",
       "Standard and Annual Passholder rates, room types and occupancies are kept separate so a discount is never invented by comparing two different things.",
     ],
@@ -33,7 +33,7 @@ export const BASICS_GUIDES: GuideContent[] = [
           caption: "Collection schedule",
           head: ["What", "How often", "How far ahead"],
           rows: [
-            ["On-site hotel rates", "Four times a day", "365 nights"],
+            ["On-site hotel rates", "Daily for the next two weeks, then every few days", "365 nights"],
             ["Express Pass prices", "Six times a day", "As far as Universal sells"],
             ["Ticket prices", "Twice a day", "As far as Universal sells"],
             ["Ride wait times", "Every five minutes", "Live only"],
@@ -103,7 +103,7 @@ export const BASICS_GUIDES: GuideContent[] = [
       {
         question: "How current are the hotel rates?",
         answer:
-          "Each hotel is re-checked four times a day for the next 365 nights. Every table shows how long ago each number was checked.",
+          "Every hotel is tracked for the next 365 nights. The next two weeks are re-checked daily and later dates every few days. Every table shows how long ago each number was checked.",
       },
       {
         question: "Does RateCoaster show every room type?",

@@ -119,7 +119,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       "The December 2026 overhaul: Bronze, Silver, Gold and Platinum pricing for Florida and out-of-state guests, Epic Universe reservation rules, FlexPay changes, and when the Epic pass pays for itself.",
     category: "tickets",
     published: "2026-12-01",
-    updated: "2026-12-11",
+    updated: "2026-12-31",
     takeaways: [
       "Universal renamed Seasonal, Power, Preferred and Premier to Bronze, Silver, Gold and Platinum, raised 2-Park and Volcano Bay pass prices, and added 3-Park and 4-Park options that include Epic Universe.",
       "Epic Universe pass visits start January 4, 2027 and require advance reservations on every tier, capped at two active reservations at a time.",
@@ -198,7 +198,7 @@ export const TICKET_GUIDES: GuideContent[] = [
       {
         heading: "Upgrade windows, prorated credits and the expiration reset",
         paragraphs: [
-          "Existing Pass Members were given phased upgrade access in December 2026—adjusted after heavy callback demand to Platinum on December 1, Gold on December 9 (pushed from Dec 6), Silver on December 19 (pushed from Dec 11), and Bronze on December 21 (pushed from Dec 13)—before general public sales later in the month. Between December 1, 2026 and January 31, 2027, Universal is offering a prorated upgrade credit based on what you originally paid for your existing pass and the unused months remaining (capped at 12 months).",
+          "Existing Pass Members were given phased upgrade access in December 2026—adjusted after heavy callback demand to Platinum on December 1, Gold on December 9 (pushed from Dec 6), Silver on December 19 (pushed from Dec 11), and Bronze on December 21 (pushed from Dec 13). New passes went on sale to the general public the same day, December 21. Between December 1, 2026 and January 31, 2027, Universal is offering a prorated upgrade credit based on what you originally paid for your existing pass and the unused months remaining (capped at 12 months).",
           "One important detail catches upgrading members off guard: upgrading is structured like purchasing a new 12-month pass and resets your expiration date to the date of upgrade rather than stacking extra months onto your old term. Paid-in-full Pass Members inside their renewal window can upgrade online; FlexPay members and anyone upgrading outside their renewal window must upgrade via Universal's scheduled phone callback system or at Guest Services inside the resort. Standard paid-in-full renewals within 30 days of expiration continue to receive a 20% renewal discount.",
         ],
       },

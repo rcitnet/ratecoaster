@@ -8,7 +8,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       "Which weeks are reliably cheap, which are reliably expensive, what the tracked rates show month by month, and why the calendar beats any discount code.",
     category: "timing",
     published: "2026-08-21",
-    updated: "2026-12-11",
+    updated: "2026-12-31",
     takeaways: [
       "The week you choose moves the total more than any promotion applied to a fixed week.",
       "Reliably cheaper: mid-January to early February, late April to mid-May, and late August through September.",
@@ -54,7 +54,7 @@ export const TIMING_GUIDES: GuideContent[] = [
         heading: "The 2026 and 2027 calendar",
         paragraphs: [
           "Events shift demand inside the seasonal pattern, and Universal publishes their dates well ahead. The holiday season runs from November 14, 2026 to January 3, 2027. Looking into 2027, Rock the Universe returns to Universal Studios Florida on January 22–23, 2027 (separately ticketed, 4:00 PM–1:00 AM, closing USF early to day guests), and Universal Mardi Gras runs February 6 through March 27, 2027 (included with USF admission; Float Ride and Dine packages require riders to be 48 inches or taller). Halloween Horror Nights typically runs select nights from late August through early November.",
-          "Several major closures and openings also shape 2026–2027 trips. Volcano Bay is closed for refurbishment from October 26, 2026 until on or before April 1, 2027. At Universal Studios Florida, Fast & Furious – Supercharged permanently closed on August 17, 2026, while Fast & Furious: Hollywood Drift is under construction on the former Rip Ride Rockit site for a 2027 opening. At Islands of Adventure, The Lost Continent is undergoing phased permanent closure across 2026–2027 (with Mythos Restaurant slated for permanent closure in 2027), and CityWalk is refreshing dining venues (Five Guys and Fat One's replacing Burger King and Hot Dog Hall of Fame, with Luke Combs' Category 10 slated for 2027; note CityWalk also enforces an 8:00 PM curfew for unaccompanied minors without park tickets).",
+          "Several major closures and openings also shape 2026–2027 trips. Volcano Bay is closed for refurbishment from October 26, 2026 until on or before April 1, 2027. At Universal Studios Florida, Fast & Furious – Supercharged permanently closed on August 17, 2026, while Fast & Furious: Hollywood Drift is under construction on the former Rip Ride Rockit site for a 2027 opening. At Islands of Adventure, The Lost Continent is undergoing phased permanent closure across 2026–2027 (with Mythos Restaurant slated for permanent closure in 2027), and CityWalk is refreshing dining venues (Five Guys and Fat One's replacing Burger King and Hot Dog Hall of Fame, with Luke Combs' Category 10 announced for late 2027, though some reports now say 2028; note CityWalk also enforces an 8:00 PM curfew for unaccompanied minors without park tickets).",
         ],
       },
       {
@@ -224,7 +224,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       "A method for combining the hotel, ticket, Express and crowd calendars with live wait data, so you are not optimising one number at the expense of the trip.",
     category: "timing",
     published: "2026-08-21",
-    updated: "2026-11-09",
+    updated: "2026-12-31",
     takeaways: [
       "One cheap hotel night does not make a cheap trip. Look for a run of nights where the same room is available throughout.",
       "The crowd calendar reads Universal's own pricing as a demand signal. It is an outlook, not a wait-time promise.",
@@ -288,7 +288,7 @@ export const TIMING_GUIDES: GuideContent[] = [
       {
         heading: "Things no calendar can tell you",
         paragraphs: [
-          "A few factors sit outside price and crowd data and are worth a quick check once you have dates in mind. Look at Universal's park hours for your days, since shorter hours compress the same crowd into less time. Look for separately ticketed events that close a park early to day guests. Check the refurbishment list for the rides that matter most to your party, because a long-planned trip built around one coaster is spoiled by finding it closed. As of late 2026 that list includes all of Volcano Bay, which is shut until spring 2027.",
+          "A few factors sit outside price and crowd data and are worth a quick check once you have dates in mind. Look at Universal's park hours for your days, since shorter hours compress the same crowd into less time. Look for separately ticketed events that close a park early to day guests. Check the refurbishment list for the rides that matter most to your party, because a long-planned trip built around one coaster is spoiled by finding it closed. Our [closures page](/closures) lists the announced ones, including all of Volcano Bay, which is shut until spring 2027.",
         ],
       },
     ],

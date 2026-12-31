@@ -75,7 +75,12 @@ export const observedAdapter: RateAdapter = {
     const timezone = TIMEZONES[property.destination] ?? "America/New_York";
     const today = todayInTimezone(timezone);
     const allDates = prioritizeDates(dateRange(today, params.lookaheadDays));
-    const dates = selectRotatingDates(allDates, params.sliceFraction);
+    const dates = selectRotatingDates(
+      allDates,
+      params.sliceFraction,
+      Date.now(),
+      params.visitIntervalMinutes
+    );
 
     const codes = RATE_CODES[property.destination] ?? ["STANDARD"];
     const readings: RateReading[] = [];

@@ -120,6 +120,49 @@ export async function sendMagicLinkEmail(to: string, link: string): Promise<Send
   return { sent: true };
 }
 
+/** Operational alert to the site owner. An empty list means "all clear". */
+export async function sendDataHealthEmail(to: string, problems: string[]): Promise<SendResult> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  const siteName = process.env.SITE_NAME ?? "RateCoaster";
+  if (!apiKey || !from) {
+    return { sent: false, reason: "RESEND_API_KEY or EMAIL_FROM is not set" };
+  }
+
+  const base = webBase();
+  const statusUrl = base ? new URL("/admin/status", base).toString() : null;
+  const healthy = problems.length === 0;
+  const subject = healthy
+    ? `${siteName} data is healthy again`
+    : `${siteName} data problem: ${problems.length === 1 ? "1 check" : `${problems.length} checks`} failing`;
+  const intro = healthy
+    ? "Every data check is passing again."
+    : "These checks are failing on the live site:";
+
+  const res = await fetch(RESEND_ENDPOINT, {
+    method: "POST",
+    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from,
+      to,
+      subject,
+      html:
+        `<p>${intro}</p>` +
+        (healthy ? "" : `<ul>${problems.map((problem) => `<li>${escapeHtml(problem)}</li>`).join("")}</ul>`) +
+        (statusUrl ? `<p><a href="${escapeHtml(statusUrl)}">Open data status</a></p>` : ""),
+      text:
+        `${intro}\n` +
+        problems.map((problem) => `- ${problem}\n`).join("") +
+        (statusUrl ? `\n${statusUrl}\n` : ""),
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    return { sent: false, reason: `Resend returned ${res.status}: ${body.slice(0, 300)}` };
+  }
+  return { sent: true };
+}
+
 export interface PriceDropEmail {
   to: string;
   hotelName: string;

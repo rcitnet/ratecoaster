@@ -44,6 +44,7 @@ export function createHotelRateCollector(options: HotelCollectorOptions = {}): C
     nights: options.nights ?? 1,
   };
   const propertiesPerRun = Math.max(1, Math.floor(options.propertiesPerRun ?? 3));
+  const intervalMinutes = 360;
   const propertyFilter = options.propertySlug
     ? and(eq(properties.active, true), eq(properties.slug, options.propertySlug))
     : eq(properties.active, true);
@@ -51,7 +52,7 @@ export function createHotelRateCollector(options: HotelCollectorOptions = {}): C
   return {
     name: "hotel-rates",
     description: `Hotel rates, ${params.lookaheadDays}-day lookahead, all room types and occupancies${options.propertySlug ? `, property ${options.propertySlug}` : `, ${propertiesPerRun} rotating properties/run`}`,
-    intervalMinutes: 360,
+    intervalMinutes,
 
     async isConfigured(ctx: CollectorContext) {
       const rows = await ctx.db.select().from(properties).where(propertyFilter);
@@ -108,8 +109,15 @@ export function createHotelRateCollector(options: HotelCollectorOptions = {}): C
         `selected ${selected.length} of ${collectable.length} collectable properties: ${selected.map(({ property }) => property.slug).join(", ")}`
       );
 
+      // Each property is only visited every few runs. Rotating its dates on the
+      // run clock instead made consecutive visits overlap, so far-out nights
+      // took nine days to come round rather than four or five.
+      const visitIntervalMinutes = options.propertySlug
+        ? intervalMinutes
+        : intervalMinutes * Math.max(1, Math.ceil(collectable.length / propertiesPerRun));
+
       for (const { property, adapter } of selected) {
-        await adapter.collect(ctx, property, params, emit);
+        await adapter.collect(ctx, property, { ...params, visitIntervalMinutes }, emit);
       }
     },
   };

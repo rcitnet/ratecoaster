@@ -57,6 +57,26 @@ async function main() {
 
   console.log(`rolled up wait times (${rolled.count ?? 0} buckets)`);
 
+  /*
+   * Drop hours an attraction no longer reports.
+   *
+   * The upsert above only touches buckets that have samples, so an hour that
+   * stopped producing any kept its old figure forever. That is how buckets
+   * written in UTC, before this job used park time, still showed waits at
+   * midnight. Attractions with no fresh bucket at all are left alone: a ride in
+   * refurbishment keeps its history for when it reopens.
+   */
+  const orphaned = await db.execute(sql`
+    DELETE FROM wait_rollups stale
+    WHERE stale.updated_at < NOW() - INTERVAL '2 days'
+      AND EXISTS (
+        SELECT 1 FROM wait_rollups fresh
+        WHERE fresh.attraction_id = stale.attraction_id
+          AND fresh.updated_at > NOW() - INTERVAL '1 hour'
+      )
+  `);
+  console.log(`dropped ${orphaned.count ?? 0} wait buckets with no recent samples`);
+
   const pruned = await db.execute(sql`
     DELETE FROM wait_observations
     WHERE observed_at < NOW() - (${RAW_RETENTION_DAYS} || ' days')::interval

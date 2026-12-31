@@ -2,6 +2,8 @@ import {
   centsToDisplay,
   DEFAULT_HOMEPAGE_SETTINGS,
   deriveParkState,
+  parkClosureOn,
+  parkLocalDate,
 } from "@ratecoaster/shared";
 import {
   formatLongDate,
@@ -82,7 +84,8 @@ export default async function DealsPage() {
      * so any status-based guess calls an empty midnight park "open". The
      * schedule is the only source that actually answers the question.
      */
-    const state = deriveParkState({ waits: parkWaits, hours });
+    const parkClosed = parkClosureOn(park.slug, parkLocalDate(park.timezone)) !== null;
+    const state = deriveParkState({ waits: parkWaits, hours, parkClosed });
 
     return {
       park,
@@ -189,8 +192,8 @@ export default async function DealsPage() {
           </p>
           <p>
             Hotel rates at {properties.length > 0 ? `all ${properties.length}` : "every"} on-site
-            hotels are re-checked four times a day for the next 365 nights, at standard and Annual
-            Passholder prices. Ticket and Express Pass prices are tracked by date, ride wait times
+            hotels cover the next 365 nights at standard and Annual Passholder prices, with the
+            next two weeks re-checked daily and later dates every few days. Ticket and Express Pass prices are tracked by date, ride wait times
             are collected every five minutes, and a crowd calendar reads Universal&apos;s own
             pricing as a signal of how busy each day is expected to be. The site is free,
             independent and not affiliated with Universal.{" "}

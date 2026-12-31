@@ -23,6 +23,14 @@ import {
 import { buildBookingUrl, readCredentials } from "../collectors/flights/travelpayouts.js";
 import { addDays, daysBetween, todayInTimezone } from "../collectors/framework/dates.js";
 import { gateDateWindow, tierOf } from "../lib/entitlements.js";
+import {
+  extraAdultNightlyCents,
+  guestsPerRoom,
+  isAccessibleRoom,
+  roomFitsGuests,
+  INCLUDED_ADULTS_PER_ROOM,
+  type PartyRooms,
+} from "../lib/occupancy.js";
 
 export const tripsRouter = new Hono();
 
@@ -34,19 +42,32 @@ export interface HotelQuoteRow {
   includesExpressPass: boolean;
   roomTypeId: string | null;
   roomTypeName: string | null;
+  maxOccupancy?: number | null;
   stayDate: string;
   nightlyCents: number;
   totalCents: number | null;
 }
 
-/** Build one complete, same-room quote per hotel and discard partial stays. */
+/**
+ * Build one complete, same-room quote per hotel and discard partial stays.
+ *
+ * Rooms the party cannot fit in are dropped, and so are accessible rooms: they
+ * are held for guests who need them and stay selectable on the hotel's own page.
+ */
 export function summarizeHotelOptions(
   rows: HotelQuoteRow[],
   nights: number,
-  rooms: number
+  rooms: number,
+  party: Omit<PartyRooms, "rooms"> = { adults: 2, children: 0 }
 ): TripHotelOption[] {
+  const partyRooms = { ...party, rooms };
+  const guests = guestsPerRoom(partyRooms);
   const groups = new Map<string, HotelQuoteRow[]>();
   for (const row of rows) {
+    if (isAccessibleRoom(row.roomTypeName)) continue;
+    if (!roomFitsGuests({ name: row.roomTypeName, maxOccupancy: row.maxOccupancy ?? null }, guests)) {
+      continue;
+    }
     const key = `${row.propertyId}|${row.roomTypeId ?? "unassigned"}`;
     const current = groups.get(key) ?? [];
     current.push(row);
@@ -62,6 +83,11 @@ export function summarizeHotelOptions(
     const first = stay[0]!;
     const nightlySum = stay.reduce((sum, row) => sum + row.nightlyCents, 0);
     const stayTotal = stay.reduce((sum, row) => sum + (row.totalCents ?? row.nightlyCents), 0);
+    const extraNightly = extraAdultNightlyCents(first.propertySlug, partyRooms);
+    // An unknown surcharge would make this hotel look cheaper than it is.
+    if (extraNightly === null) continue;
+    // Room totals already carry tax, so the surcharge is taxed at the same rate.
+    const extraTotal = Math.round(extraNightly * nights * (stayTotal / nightlySum));
     completeRooms.push({
       propertySlug: first.propertySlug,
       propertyName: first.propertyName,
@@ -70,8 +96,8 @@ export function summarizeHotelOptions(
       includesExpressPass: first.includesExpressPass,
       nights,
       rooms,
-      averageNightlyCents: Math.round(nightlySum / nights),
-      subtotalCents: stayTotal * rooms,
+      averageNightlyCents: Math.round(nightlySum / nights + extraNightly / rooms),
+      subtotalCents: stayTotal * rooms + extraTotal,
     });
   }
 
@@ -353,6 +379,7 @@ tripsRouter.get("/quote", async (c) => {
       includesExpressPass: properties.includesExpressPass,
       roomTypeId: rateCurrent.roomTypeId,
       roomTypeName: roomTypes.name,
+      maxOccupancy: roomTypes.maxOccupancy,
       stayDate: rateCurrent.stayDate,
       nightlyCents: rateCurrent.nightlyCents,
       totalCents: rateCurrent.totalCents,
@@ -375,7 +402,10 @@ tripsRouter.get("/quote", async (c) => {
     )
     .orderBy(asc(properties.name), asc(rateCurrent.stayDate));
 
-  const hotelOptions = summarizeHotelOptions(hotelRows, nights, query.rooms);
+  const hotelOptions = summarizeHotelOptions(hotelRows, nights, query.rooms, {
+    adults: query.adults,
+    children: query.children,
+  });
   const hotel = hotelOptions[0] ?? null;
   const tripDays = nights + 1;
 
@@ -508,7 +538,10 @@ tripsRouter.get("/quote", async (c) => {
       flight,
       combinedTotalCents,
       assumptions: [
-        "Hotel estimates use one room type for the entire stay and the tracked two-adult occupancy, multiplied by the number of rooms.",
+        query.adults > query.rooms * INCLUDED_ADULTS_PER_ROOM
+          ? "Hotel estimates use one room type for the entire stay. Universal's rates cover two adults per room, so this total adds its nightly charge for each extra adult. Children add nothing to the room rate."
+          : "Hotel estimates use one room type for the entire stay, sized for your party and multiplied by the number of rooms. Children add nothing to the room rate.",
+        "Mobility and hearing accessible rooms are left out of these suggestions. To price one, open the hotel and choose it from the room-type list.",
         ticketAssumption,
         query.origin && flight?.basis === "exact-date"
           ? "The airfare component uses a recently observed cached fare for the selected dates, multiplied by every traveler."
@@ -519,7 +552,7 @@ tripsRouter.get("/quote", async (c) => {
               : query.origin
                 ? "No recently observed airfare baseline is available for this departure market yet."
           : "Flights are excluded because no departure city was selected.",
-        "Taxes and fees are included when the source supplies a total. Always confirm availability and the final price before booking.",
+        "The hotel subtotal already includes hotel tax. Ticket prices are before sales tax, and parking is extra. Always confirm availability and the final price before booking.",
       ],
     })
   );

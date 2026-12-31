@@ -1,5 +1,7 @@
 import {
   centsToDisplay,
+  closureDateLabel,
+  closuresBetween,
   ORIGINS,
   TripQuoteQuery,
   type TripQuote,
@@ -140,6 +142,8 @@ export default async function TripPlannerPage({
     }
   }
 
+  const closures = quote ? closuresBetween(quote.checkIn, quote.checkOut) : [];
+
   return (
     <main className="section page-refresh planner-refresh">
       <div className="trip-hero">
@@ -233,9 +237,9 @@ export default async function TripPlannerPage({
                     {TIER_LABELS[quote.hotel.tier] ?? quote.hotel.tier} · {quote.hotel.roomTypeName ?? "Room type pending"}
                   </p>
                   <div className="trip-price-line">
-                    <strong>{centsToDisplay(quote.hotel.averageNightlyCents)}</strong><span>average / room / night</span>
+                    <strong>{centsToDisplay(quote.hotel.averageNightlyCents)}</strong><span>average / room / night, before tax</span>
                   </div>
-                  <p>{centsToDisplay(quote.hotel.subtotalCents)} hotel subtotal for {quote.rooms} room{quote.rooms === 1 ? "" : "s"}</p>
+                  <p>{centsToDisplay(quote.hotel.subtotalCents)} hotel subtotal for {quote.rooms} room{quote.rooms === 1 ? "" : "s"}, tax included</p>
                   {quote.hotel.includesExpressPass ? <span className="badge badge-express">Express Unlimited included</span> : null}
                   <div><a className="btn btn-ghost btn-sm" href={`/hotels/${quote.hotel.propertySlug}`}>See hotel rates</a></div>
                 </>
@@ -352,11 +356,25 @@ export default async function TripPlannerPage({
                     <span className="badge">{TIER_LABELS[option.tier] ?? option.tier}</span>
                     <h3>{option.propertyName}</h3>
                     <p className="muted tiny">{option.roomTypeName ?? "Room type pending"}</p>
-                    <div className="trip-price-line"><strong>{centsToDisplay(option.subtotalCents)}</strong><span>stay subtotal</span></div>
+                    <div className="trip-price-line"><strong>{centsToDisplay(option.subtotalCents)}</strong><span>stay subtotal, tax included</span></div>
                   </a>
                 ))}
               </div>
             </>
+          ) : null}
+
+          {closures.length ? (
+            <div className="notice notice-warn">
+              <b>Closed during your dates</b>
+              <ul>
+                {closures.map((closure) => (
+                  <li key={`${closure.parkSlug}-${closure.attraction ?? "park"}`}>
+                    {closure.attraction ? `${closure.attraction} (${closure.parkName})` : `All of ${closure.parkName}`}: {closureDateLabel(closure)}
+                  </li>
+                ))}
+              </ul>
+              <a href="/closures"><b>See every announced closure</b></a>
+            </div>
           ) : null}
 
           <div className="notice trip-assumptions">

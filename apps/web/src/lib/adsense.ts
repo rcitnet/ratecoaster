@@ -8,7 +8,6 @@ const AD_FREE_EXACT = new Set([
   "/contact",
   "/join",
   "/plan",
-  "/planner",
   "/privacy",
   "/terms",
 ]);
@@ -19,7 +18,6 @@ const AD_FREE_PREFIXES = [
   "/auth/",
   "/join/",
   "/plan/",
-  "/planner/",
   "/privacy/",
   "/terms/",
   // Individual live attraction status cards are short utility pages (noindex).

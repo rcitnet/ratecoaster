@@ -1,5 +1,6 @@
 import { apiFetch, relativeTime } from "@/lib/api";
 import { CrowdArchiveStatus } from "@/components/CrowdArchiveStatus";
+import { DataHealthStatus } from "@/components/DataHealthStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function AdminStatus() {
 
   return (
     <>
+      <DataHealthStatus />
       <CrowdArchiveStatus />
       <div className="notice">
         <b>Every collector, and when it last produced anything.</b> A feed that has gone quiet

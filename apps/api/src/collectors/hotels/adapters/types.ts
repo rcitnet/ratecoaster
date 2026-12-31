@@ -11,6 +11,8 @@ export interface RateAdapterParams {
   lookaheadDays: number;
   sliceFraction: number;
   nights: number;
+  /** Minutes between two visits to the same property, which paces date rotation. */
+  visitIntervalMinutes?: number;
 }
 
 /** Persists a batch of readings. The collector owns the single write path. */

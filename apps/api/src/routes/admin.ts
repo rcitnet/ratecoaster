@@ -21,6 +21,7 @@ import { isCollectorRunning, runCollector } from "../collectors/framework/runner
 import { universalOrlandoTicketCredentialsConfigured } from "../collectors/tickets/universal-orlando-commerce.js";
 import { adminSocialRouter } from "./admin-social.js";
 import { getCrowdArchiveStatus } from "../lib/crowd-archive.js";
+import { getDataHealth } from "../lib/data-health.js";
 
 export const adminRouter = new Hono();
 
@@ -31,6 +32,7 @@ adminRouter.use("*", requireAdmin);
 
 adminRouter.route("/social", adminSocialRouter);
 adminRouter.get("/crowd-archive", async (c) => c.json(await getCrowdArchiveStatus()));
+adminRouter.get("/data-health", async (c) => c.json({ issues: await getDataHealth() }));
 
 /* ------------------------------------------------------------------ *
  * Homepage presentation

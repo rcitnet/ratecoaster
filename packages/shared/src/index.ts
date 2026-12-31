@@ -11,6 +11,7 @@ export * from "./schemas/flights.js";
 export * from "./affiliate.js";
 export * from "./annual-passes.js";
 export * from "./park-state.js";
+export * from "./closures.js";
 export * from "./client.js";
 export * from "./money.js";
 export * from "./guides/index.js";

@@ -406,6 +406,84 @@ export const PARK_GUIDES: GuideContent[] = [
     related: ["cheapest-time-to-visit-universal-orlando", "universal-orlando-hotels-compared", "understanding-universal-ticket-pricing"],
   },
   {
+    slug: "whats-new-universal-orlando-2027",
+    title: "What's new at Universal Orlando in 2027",
+    summary:
+      "The new coaster, the areas that are closing, Volcano Bay's return and the event dates, with a clear line between what has a date and what does not.",
+    category: "parks",
+    published: "2026-12-31",
+    updated: "2026-12-31",
+    takeaways: [
+      "Fast & Furious: Hollywood Drift is confirmed for 2027 at Universal Studios Florida, but Universal has not given an opening date.",
+      "Annual passes that include Epic Universe can be used there from January 4, 2027, with a reservation.",
+      "Volcano Bay is due back on or before April 1, 2027.",
+      "The Lost Continent at Islands of Adventure is closing in stages, and Mythos Restaurant closes during 2027.",
+    ],
+    sections: [
+      {
+        heading: "The dates that are set",
+        paragraphs: [
+          "These are the 2027 dates Universal has announced so far. Everything else on this page is a year or a season, and is worth treating that way when you book.",
+        ],
+        table: {
+          caption: "Announced 2027 dates",
+          head: ["When", "What", "Where"],
+          rows: [
+            ["January 4", "Pass Member visits begin, reservation required", "Epic Universe"],
+            ["January 22 and 23", "Rock the Universe, separately ticketed", "Universal Studios Florida"],
+            ["February 6 to March 27", "Universal Mardi Gras, included with admission", "Universal Studios Florida"],
+            ["On or before April 1", "Water park reopens", "Volcano Bay"],
+          ],
+        },
+      },
+      {
+        heading: "Fast & Furious: Hollywood Drift",
+        paragraphs: [
+          "The year's main addition is an outdoor roller coaster on the former Hollywood Rip Ride Rockit site. Its cars rotate a full 360 degrees as they travel, and the layout includes a 170-foot spike. A version of the ride opened at Universal Studios Hollywood in September 2026.",
+          "Universal says 2027 and nothing more specific. If the coaster is the reason for your trip, wait for a date before booking anything you cannot cancel. New rides also tend to open with long queues and occasional downtime, so a visit a few weeks after opening is usually the easier one.",
+        ],
+      },
+      {
+        heading: "What is going away",
+        paragraphs: [
+          "Islands of Adventure is losing The Lost Continent. Its venues are closing in stages, and Mythos Restaurant will close during 2027. Universal has not announced a last day for Mythos or said what replaces the land.",
+          "Elsewhere in the park, a new table-service restaurant is planned for Jurassic Park on the Thunder Falls Terrace site. It is expected in 2027, with no name or opening date yet.",
+        ],
+      },
+      {
+        heading: "Refurbishments early in the year",
+        paragraphs: [
+          "Several rides close for maintenance in January and February, which is normal for the quieter weeks. The [closures page](/closures) lists each one with its dates, and the [trip planner](/plan) flags any that fall during your stay.",
+          "Islands of Adventure is the park most affected. For part of January, Jurassic Park River Adventure and Popeye & Bluto's Bilge-Rat Barges are due to be closed at the same time, which leaves few water rides running.",
+        ],
+      },
+      {
+        heading: "Already open, or not coming in 2027",
+        paragraphs: [
+          "The Horror Make-Up Show at Universal Studios Florida returned in December 2026 with new Blumhouse material after a seven-month refurbishment, so it will be new to most 2027 visitors.",
+          "Two projects are easy to mistake for 2027 openings. The indoor coaster under construction in Epic Universe's Dark Universe has no announced year. Category 10, the Luke Combs venue at CityWalk, was announced for late 2027, but some reports now point to 2028.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "When does Fast & Furious: Hollywood Drift open in Orlando?",
+        answer: "Universal has confirmed 2027 but has not announced a date.",
+      },
+      {
+        question: "Is Rip Ride Rockit still open?",
+        answer:
+          "No. Hollywood Rip Ride Rockit closed permanently in August 2025, and Fast & Furious: Hollywood Drift is being built in its place.",
+      },
+      {
+        question: "Will Volcano Bay be open for spring break 2027?",
+        answer:
+          "Not for most of it. Universal says it will reopen on or before April 1, 2027, so March trips should be planned without it.",
+      },
+    ],
+    related: ["cheapest-time-to-visit-universal-orlando", "volcano-bay-what-to-know", "epic-universe-first-visit"],
+  },
+  {
     slug: "universal-studios-hollywood-planning",
     title: "Universal Studios Hollywood: how it differs from Orlando",
     summary:

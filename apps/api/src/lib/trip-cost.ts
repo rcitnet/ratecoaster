@@ -4,6 +4,7 @@ import {
   flightQuoteCurrent,
   properties,
   rateCurrent,
+  roomTypes,
   ticketPriceCurrent,
   ticketProducts,
 } from "@ratecoaster/db/schema";
@@ -16,6 +17,12 @@ import {
   type TripCostDay,
 } from "@ratecoaster/shared";
 import { addDays, dateRange } from "../collectors/framework/dates.js";
+import {
+  extraAdultNightlyCents,
+  guestsPerRoom,
+  isAccessibleRoom,
+  roomFitsGuests,
+} from "./occupancy.js";
 
 /**
  * The trip-cost calculation: flights + hotel + tickets, per candidate start date.
@@ -138,8 +145,11 @@ export async function computeTripCosts(
         stayDate: rateCurrent.stayDate,
         nightlyCents: rateCurrent.nightlyCents,
         observedAt: rateCurrent.observedAt,
+        roomTypeName: roomTypes.name,
+        maxOccupancy: roomTypes.maxOccupancy,
       })
       .from(rateCurrent)
+      .leftJoin(roomTypes, eq(rateCurrent.roomTypeId, roomTypes.id))
       .where(
         and(
           inArray(
@@ -148,8 +158,9 @@ export async function computeTripCosts(
           ),
           eq(rateCurrent.rateCode, input.rateCode),
           eq(rateCurrent.nights, 1),
-          eq(rateCurrent.adults, input.adults),
-          eq(rateCurrent.children, input.children),
+          // Collected for two adults; other parties are priced in the loop below.
+          eq(rateCurrent.adults, 2),
+          eq(rateCurrent.children, 0),
           eq(rateCurrent.available, true),
           gte(rateCurrent.stayDate, input.from),
           lte(rateCurrent.stayDate, rateWindowEnd)
@@ -157,7 +168,14 @@ export async function computeTripCosts(
       )
       .orderBy(asc(rateCurrent.nightlyCents));
 
+    const party = { adults: input.adults, children: input.children, rooms: 1 };
+    const guests = guestsPerRoom(party);
+
     for (const row of rateRows) {
+      if (isAccessibleRoom(row.roomTypeName)) continue;
+      if (!roomFitsGuests({ name: row.roomTypeName, maxOccupancy: row.maxOccupancy }, guests)) continue;
+      const extra = extraAdultNightlyCents(propertyById.get(row.propertyId)?.slug ?? "", party);
+      if (extra === null) continue;
       let byDate = ratesByProperty.get(row.propertyId);
       if (!byDate) {
         byDate = new Map();
@@ -165,7 +183,7 @@ export async function computeTripCosts(
       }
       // Rows arrive cheapest-first, so the first sighting of a date is the
       // cheapest room type for that night.
-      if (!byDate.has(row.stayDate)) byDate.set(row.stayDate, row.nightlyCents);
+      if (!byDate.has(row.stayDate)) byDate.set(row.stayDate, row.nightlyCents + extra);
       if (!oldestRateObservedAt || row.observedAt < oldestRateObservedAt) {
         oldestRateObservedAt = row.observedAt;
       }

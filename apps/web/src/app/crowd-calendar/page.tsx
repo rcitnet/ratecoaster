@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { closureReturnLabel, parkClosureOn } from "@ratecoaster/shared";
 import { dayOfWeekLabel, getPublicClient, PARK_COLORS, safe } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
 import { PageIntro } from "@/components/PageIntro";
@@ -92,6 +93,11 @@ function lastDayOfMonth(month: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function monthDays(month: string): string[] {
+  const count = utcDate(lastDayOfMonth(month)).getUTCDate();
+  return Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
+}
+
 function calendarHref(park: string, month: string): string {
   return `/crowd-calendar?${new URLSearchParams({ park, month })}`;
 }
@@ -119,9 +125,12 @@ export default async function CrowdCalendarPage({
     from: requestedFrom,
     to: lastDayOfMonth(selectedMonth),
   }), null);
-  const days = (data?.days ?? []).filter((day) => day.date.slice(0, 7) === selectedMonth);
+  const closedDates = new Set(monthDays(selectedMonth).filter((date) => parkClosureOn(selectedPark, date)));
+  const closure = [...closedDates].map((date) => parkClosureOn(selectedPark, date))[0] ?? null;
+  const closureReturns = closure ? closureReturnLabel(closure) : null;
+  const days = (data?.days ?? []).filter((day) => day.date.slice(0, 7) === selectedMonth && !closedDates.has(day.date));
   const daysByDate = new Map(days.map((day) => [day.date, day]));
-  const monthDates = Array.from({ length: utcDate(lastDayOfMonth(selectedMonth)).getUTCDate() }, (_, index) => `${selectedMonth}-${String(index + 1).padStart(2, "0")}`);
+  const monthDates = monthDays(selectedMonth);
   const isHistory = selectedMonth < currentMonth;
   const quietDays = days.filter((day) => day.level === "very-low" || day.level === "low");
   const busyDays = days.filter((day) => day.level === "high" || day.level === "very-high");
@@ -163,6 +172,14 @@ export default async function CrowdCalendarPage({
         <button type="submit" className="btn btn-ghost btn-sm">Go to month</button>
       </form>
       <p className="tiny muted">Past crowd estimates are saved permanently. Older dates may be reconstructed from retained pricing signals; these are demand estimates, not measured attendance. Dates we never collected show “No data.”</p>
+
+      {closure ? (
+        <div className="notice notice-warn" style={{ marginTop: 28 }}>
+          <b>{closure.parkName} is closed for part or all of this month.</b>{" "}
+          {closureReturns ? `Universal expects it back by ${closureReturns}. ` : ""}
+          <a href="/closures"><b>See every announced closure</b></a>.
+        </div>
+      ) : null}
 
       {data && days.length > 0 ? (
         <>
@@ -229,6 +246,10 @@ export default async function CrowdCalendarPage({
                   <strong>{LEVEL_LABELS[day.level]}</strong>
                   <span className="crowd-score">{day.score}/10</span>
                 </div>
+              ) : closedDates.has(date) ? (
+                <div key={date} className="crowd-day crowd-no-data" title={`${date}: park closed`}>
+                  <span className="crowd-date">{dateNumber(date)}</span><strong>Closed</strong>
+                </div>
               ) : <div key={date} className="crowd-day crowd-no-data" title={`${date}: no archived crowd signals available`}><span className="crowd-date">{dateNumber(date)}</span><strong>No data</strong></div>;
               })}
             </div>
@@ -242,7 +263,7 @@ export default async function CrowdCalendarPage({
             you&apos;re at the resort for what is happening right now.
             {data?.updatedAt ? <> Signals last refreshed from RateCoaster&apos;s collected pricing data.</> : null}
           </section>
-      ) : (
+      ) : closure ? null : (
         <div className="notice" style={{ marginTop: 28 }}>
           <b>{isHistory ? "No archived signals for this month." : "The crowd calendar is building."}</b>{" "}
           {isHistory ? "RateCoaster has no stored ticket, Express, or hotel demand signals for these dates. You can continue browsing earlier or later months." : "It will appear as ticket, Express, and hotel demand data become available for this park."}

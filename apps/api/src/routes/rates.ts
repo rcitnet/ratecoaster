@@ -27,6 +27,9 @@ ratesRouter.get("/options", async (c) => {
   if (props.length === 0) return c.json({ rateCodes: [], roomTypes: [] });
 
   const propertyIds = props.map((property) => property.id);
+  // Past nights keep `available = true` forever. Without this floor, a rate plan
+  // that stopped being published weeks ago was still offered as a choice.
+  const today = todayInTimezone("America/New_York");
   const [codes, rooms] = await Promise.all([
     db
       .selectDistinct({ rateCode: rateCurrent.rateCode })
@@ -34,6 +37,7 @@ ratesRouter.get("/options", async (c) => {
       .where(
         and(
           inArray(rateCurrent.propertyId, propertyIds),
+          gte(rateCurrent.stayDate, today),
           eq(rateCurrent.available, true)
         )
       ),
@@ -51,6 +55,7 @@ ratesRouter.get("/options", async (c) => {
           .where(
             and(
               inArray(roomTypes.propertyId, propertyIds),
+              gte(rateCurrent.stayDate, today),
               eq(rateCurrent.available, true)
             )
           )
@@ -312,12 +317,13 @@ export const dealsRouter = new Hono().get("/", async (c) => {
     gte(rateCurrent.stayDate, from),
     lte(rateCurrent.stayDate, to),
     eq(rateCurrent.available, true),
-    eq(rateCurrent.rateCode, "APH"),
+    inArray(rateCurrent.rateCode, ["APH", "STANDARD"]),
   ];
 
   const rows = await db
-    .selectDistinctOn([rateCurrent.propertyId], {
+    .selectDistinctOn([rateCurrent.propertyId, rateCurrent.rateCode], {
       propertyId: rateCurrent.propertyId,
+      rateCode: rateCurrent.rateCode,
       slug: properties.slug,
       name: properties.name,
       destination: properties.destination,
@@ -340,11 +346,19 @@ export const dealsRouter = new Hono().get("/", async (c) => {
     // inventory fill the entire candidate window and starved higher tiers.
     .orderBy(
       asc(rateCurrent.propertyId),
+      asc(rateCurrent.rateCode),
       asc(rateCurrent.nightlyCents),
       asc(rateCurrent.stayDate)
     );
 
+  // Passholder rates lead. A hotel without one falls back to its standard rate,
+  // so a gap in one rate plan never empties the board.
+  const withPassholderRate = new Set(
+    rows.filter((row) => row.rateCode === "APH").map((row) => row.propertyId)
+  );
+
   const deals = rows
+    .filter((row) => row.rateCode === "APH" || !withPassholderRate.has(row.propertyId))
     .map((r) => {
       const low = r.historicalLowCents ?? r.nightlyCents;
       // 0 = at its all-time low, 100 = far above it.
@@ -357,7 +371,7 @@ export const dealsRouter = new Hono().get("/", async (c) => {
         tier: r.tier,
         stayDate: r.stayDate,
         nights: r.nights,
-        rateCode: "APH" as const,
+        rateCode: r.rateCode,
         nightlyCents: r.nightlyCents,
         totalCents: r.totalCents,
         savingsCents: null,

@@ -12,6 +12,8 @@
     "verify:endpoint": "tsx src/jobs/verify-endpoint.ts",
     "rollup": "tsx src/jobs/rollup.ts",
     "rollup:prod": "node dist/jobs/rollup.js",
+    "health:check": "tsx src/jobs/check-data-health.ts",
+    "health:check:prod": "node dist/jobs/check-data-health.js",
     "crowds:archive": "tsx src/jobs/archive-crowds.ts",
     "crowds:archive:prod": "node dist/jobs/archive-crowds.js",
     "test": "node ../../scripts/run-tests.mjs src",

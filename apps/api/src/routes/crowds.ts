@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
 import { crowdDailyHistory, parks } from "@ratecoaster/db/schema";
-import { CrowdCalendarQuery } from "@ratecoaster/shared";
+import { CrowdCalendarQuery, parkClosureOn } from "@ratecoaster/shared";
 import { tierOf } from "../lib/entitlements.js";
 import { todayInTimezone } from "../collectors/framework/dates.js";
 import { buildCrowdCalendar, crowdDateWindow } from "../lib/crowds.js";
@@ -36,7 +36,11 @@ crowdsRouter.get("/calendar", async (c) => {
   return c.json({
     park: { id: park.id, destination: park.destination, slug: park.slug, name: park.name,
       timezone: park.timezone, queueTimesId: park.queueTimesId, themeParksWikiId: park.themeParksWikiId },
-    days: mergeArchivedCrowds(computed, archived, today),
+    // A closed park has no crowd. Prices that exist for those dates (hotels, a
+    // stale ticket row) describe the resort, not this park.
+    days: mergeArchivedCrowds(computed, archived, today).filter(
+      (day) => !parkClosureOn(park.slug, day.date)
+    ),
     updatedAt: inputs?.updatedAt?.toISOString() ?? null,
     gate: gate.info,
   });

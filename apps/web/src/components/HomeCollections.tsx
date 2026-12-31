@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { centsToDisplay, formatParkHours, parkStateMessage, propertyTierLabel, RATE_CODE_LABELS, type Deal } from "@ratecoaster/shared";
+import { centsToDisplay, formatParkHours, parkClosureOn, parkLocalDate, parkStateMessage, propertyTierLabel, RATE_CODE_LABELS, type Deal } from "@ratecoaster/shared";
 import type { HomeParkPulse } from "@/components/HomeHero";
 import hotelImages from "@/lib/hotel-images.json";
 
@@ -109,7 +109,7 @@ export function HomeParkCards({ parks }: { parks: HomeParkPulse[] }) {
           <h3>{park.name}</h3>
           {state === "closed" || average === null ? <div className="refresh-park-status">{state === "closed" ? "Closed" : "No waits posted"}</div> :
             <div className="refresh-minutes">{average} <small>min average</small></div>}
-          <p>{parkStateMessage(state, openCount, walkOnCount, hours, park.timezone)}</p>
+          <p>{parkStateMessage(state, openCount, walkOnCount, hours, park.timezone, new Date(), parkClosureOn(park.slug, parkLocalDate(park.timezone)))}</p>
           {hoursLabel && <p>Today: {hoursLabel}</p>}
           {shortest && state !== "closed" && <p className="refresh-shortest"><b>Shortest posted:</b> {shortest.attractionName} · {shortest.waitMinutes}m</p>}
           <span className="refresh-text-link">See attractions <span aria-hidden="true">→</span></span>

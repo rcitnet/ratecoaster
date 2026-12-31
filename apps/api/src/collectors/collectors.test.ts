@@ -285,6 +285,16 @@ describe("dates", () => {
     assert.notDeepEqual(first.slice(14), second.slice(14));
   });
 
+  test("covers the whole year without overlap when paced to property visits", () => {
+    const year = Array.from({ length: 365 }, (_, index) => `d${index}`);
+    const day = 1440 * 60_000;
+    const seen = new Set<string>();
+    for (let visit = 0; visit < 5; visit++) {
+      for (const date of selectRotatingDates(year, 0.25, visit * day, 1440)) seen.add(date);
+    }
+    assert.equal(seen.size, 365);
+  });
+
   test("rotates bounded property batches without starving wraparound items", () => {
     const properties = ["a", "b", "c", "d", "e"];
     const interval = 360 * 60_000;
@@ -325,12 +335,26 @@ describe("Universal reservation engine", () => {
       roomName: "Standard 2 Queen Beds",
       nightlyCents: 59200,
       totalCents: 66600,
+      maxOccupancy: null,
       available: true,
     }]);
     assert.equal(aph.length, 1);
     assert.equal(aph[0]!.roomName, "Future Rock Star Kids' Suite");
     assert.equal(aph[0]!.nightlyCents, 33725);
     assert.equal(aph[0]!.totalCents, 37942);
+  });
+
+  test("accepts the December 2026 Pass Member label for the same rate code", () => {
+    const renamed = aphHtml.replace("Annual Passholder Rate", "Annual Pass Member Rate");
+    assert.equal(parseUniversalRatePage(renamed, "APH")[0]?.nightlyCents, 33725);
+    assert.deepEqual(parseUniversalRatePage(renamed, "STANDARD"), []);
+  });
+
+  test("reads each room's stated capacity", () => {
+    const html = `
+      <p id="MyViewRate_rptRooms_ctl00_txDesc">Two queen beds.<br/>Maximum occupancy of 4 guests.</p>
+      ${standardHtml.replace("<a ", '<a id="MyViewRate_rptRooms_ctl00_buAdd" ')}`;
+    assert.equal(parseUniversalRatePage(html, "STANDARD")[0]?.maxOccupancy, 4);
   });
 
   test("rejects an APH-looking price when the access marker is missing", () => {
@@ -341,6 +365,13 @@ describe("Universal reservation engine", () => {
     assert.equal(isUniversalRateUnavailablePage("The property is currently unavailable."), true);
     assert.equal(isUniversalRateUnavailablePage("The offer is not available or expired."), true);
     assert.equal(isUniversalRateUnavailablePage("<html>new unexplained markup</html>"), false);
+    // Present in the script block of every page, including fully bookable ones.
+    assert.equal(
+      isUniversalRateUnavailablePage(
+        `<script>WsMulti.InvalidOffer='Offer is not available or expired';</script><p>Book now</p>`
+      ),
+      false
+    );
   });
 });
 

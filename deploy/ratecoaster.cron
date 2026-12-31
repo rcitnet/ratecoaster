@@ -41,3 +41,6 @@ PATH=/usr/local/bin:/usr/bin:/bin
 
 # Hourly: preserve dated crowd estimates and flag missing/stale signals in admin.
 54 * * * * cd /home/ratecoaster/app && set -a && . ./.env && set +a && mkdir -p /home/ratecoaster/locks && /usr/bin/flock -n /home/ratecoaster/locks/crowd-archive.lock /usr/bin/npm run -w @ratecoaster/api crowds:archive:prod >> /home/ratecoaster/logs/crowd-archive.log 2>&1
+
+# Hourly: email the owner when prices go missing or a collector stops updating.
+47 * * * * cd /home/ratecoaster/app && set -a && . ./.env && set +a && mkdir -p /home/ratecoaster/locks && /usr/bin/flock -n /home/ratecoaster/locks/data-health.lock /usr/bin/npm run -w @ratecoaster/api health:check:prod -- --send >> /home/ratecoaster/logs/data-health.log 2>&1

@@ -26,6 +26,7 @@ const entryPoints = [
   "src/jobs/run.ts",
   "src/jobs/rollup.ts",
   "src/jobs/archive-crowds.ts",
+  "src/jobs/check-data-health.ts",
   "src/jobs/dispatch-alerts.ts",
   "src/jobs/publish-social.ts",
   "src/jobs/grant-admin.ts",

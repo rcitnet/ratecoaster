@@ -9,6 +9,11 @@ export default {
   poweredByHeader: false,
   transpilePackages: ["@ratecoaster/shared"],
 
+  // The older whole-trip calendar. /plan replaced it and answers the same query.
+  async redirects() {
+    return [{ source: "/planner", destination: "/plan", permanent: true }];
+  },
+
   async headers() {
     return [
       {

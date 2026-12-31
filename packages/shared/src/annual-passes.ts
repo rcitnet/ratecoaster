@@ -12,7 +12,7 @@ export type PassTierId = "bronze" | "silver" | "gold" | "platinum";
 export type PassResidency = "nonFlorida" | "florida";
 export type PassParkCombo = "twoPark" | "threeParkVb" | "threeParkEpic" | "fourPark";
 
-export const UOAP_UPDATED_DATE = "2026-12-11";
+export const UOAP_UPDATED_DATE = "2026-12-31";
 /** First date Pass Members with Epic-inclusive passes can visit Epic Universe. */
 export const UOAP_EPIC_START_DATE = "2027-01-04";
 export const UOAP_MAX_ACTIVE_EPIC_RESERVATIONS = 2;
@@ -58,8 +58,8 @@ export const UOAP_ROLLOUT_WINDOWS: readonly PassRolloutWindow[] = [
   {
     tier: "General public",
     formerName: null,
-    dateLabel: "Later in December 2026",
-    note: "New Epic-inclusive pass sales open to the general public following existing-member windows; visits begin January 4, 2027.",
+    dateLabel: "December 21, 2026",
+    note: "New Epic-inclusive passes went on sale to everyone. Visits begin January 4, 2027.",
   },
 ] as const;
 

@@ -101,7 +101,7 @@ export default function AboutPage() {
         site would be shown, at a deliberately slow rate.
       </p>
       <ul>
-        <li>Hotel rates are checked four times a day for the next 365 nights.</li>
+        <li>Hotel rates cover the next 365 nights. The next two weeks are checked daily, later dates every few days.</li>
         <li>Express Pass prices are checked six times a day.</li>
         <li>Ticket prices are checked twice a day.</li>
         <li>Ride wait times are collected every five minutes.</li>

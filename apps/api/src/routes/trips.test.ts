@@ -7,6 +7,8 @@ import {
   eligibleTicketRows,
   passCoversEpicOnDate,
   selectPlannerFare,
+  summarizeHotelOptions,
+  type HotelQuoteRow,
   type PlannerFareCandidate,
   type TicketQuoteRow,
 } from "./trips.js";
@@ -31,6 +33,44 @@ function fare(
     observedAt: OBSERVED,
   };
 }
+
+function night(stayDate: string, room: string, nightlyCents: number, maxOccupancy: number | null = 4): HotelQuoteRow {
+  return {
+    propertyId: "cabana",
+    propertySlug: "cabana-bay",
+    propertyName: "Cabana Bay",
+    tier: "value",
+    includesExpressPass: false,
+    roomTypeId: room,
+    roomTypeName: room,
+    maxOccupancy,
+    stayDate,
+    nightlyCents,
+    totalCents: Math.round(nightlyCents * 1.125),
+  };
+}
+
+test("suggests a standard room over a cheaper accessible one", () => {
+  const rows = [
+    night("2027-02-08", "Standard Hearing Accessible 2 Queen Beds", 15_000),
+    night("2027-02-08", "Standard 2 Queen Beds", 16_000),
+  ];
+  assert.equal(summarizeHotelOptions(rows, 1, 1)[0]?.roomTypeName, "Standard 2 Queen Beds");
+});
+
+test("prices extra adults with tax and skips rooms the party cannot fit", () => {
+  const rows = [
+    night("2027-02-08", "Standard 2 Queen Beds", 16_900, 4),
+    night("2027-02-08", "Family Suite Interior Entry", 26_200, 6),
+  ];
+  // Universal quoted $209 before tax for four adults where two pay $169.
+  const four = summarizeHotelOptions(rows, 1, 1, { adults: 4, children: 0 })[0]!;
+  assert.equal(four.averageNightlyCents, 20_900);
+  assert.equal(four.subtotalCents, Math.round(16_900 * 1.125) + 4_500);
+  const family = summarizeHotelOptions(rows, 1, 1, { adults: 2, children: 3 })[0]!;
+  assert.equal(family.roomTypeName, "Family Suite Interior Entry");
+  assert.equal(family.averageNightlyCents, 26_200);
+});
 
 test("includes airfare when a flight was requested", () => {
   assert.equal(

@@ -11,6 +11,8 @@
  * whose schedule we have not collected.
  */
 
+import { closureReturnLabel, type Closure } from "./closures.js";
+
 export type ParkState = "open" | "closed" | "no-standby" | "no-data";
 
 export interface ParkWaitSample {
@@ -33,6 +35,8 @@ export interface OpeningWindow {
 
 export interface ParkStateInput {
   waits: ParkWaitSample[];
+  /** True while the whole park is shut for an announced closure. */
+  parkClosed?: boolean;
   /** Today's hours, when we have them. */
   hours?: OpeningWindow | null;
   now?: Date;
@@ -41,6 +45,7 @@ export interface ParkStateInput {
 export function deriveParkState(input: ParkStateInput): ParkState {
   const { waits, hours } = input;
   const now = input.now ?? new Date();
+  if (input.parkClosed) return "closed";
 
   /*
    * Hours win over everything.
@@ -119,8 +124,17 @@ export function parkStateMessage(
   walkOnCount: number,
   hours?: OpeningWindow | null,
   timezone = "America/New_York",
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Set when the whole park is shut for weeks or months, not just overnight. */
+  closure: Closure | null = null
 ): string {
+  if (closure) {
+    const back = closureReturnLabel(closure);
+    return back
+      ? `Closed for the season — reopening by ${back}`
+      : "Closed — no reopening date announced";
+  }
+
   switch (state) {
     case "open":
       return `${rideCount} ${rideCount === 1 ? "ride" : "rides"} reporting · ${walkOnCount} at 15 min or less`;

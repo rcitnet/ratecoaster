@@ -121,6 +121,8 @@ export default async function PropertyPage({
   const requestedRateCode = search.rateCode
     ? RateCode.catch("STANDARD").parse(search.rateCode)
     : null;
+  // Rate plans are listed for this hotel only when it has upcoming nights on
+  // them, so an unrequested default always has something to show.
   const rateCode = requestedRateCode && availableRateCodes.includes(requestedRateCode)
     ? requestedRateCode
     : availableRateCodes.includes("APH")

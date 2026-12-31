@@ -28,7 +28,6 @@ test("AdSense stays off private, legal, contact, calculator, and thin ride detai
     "/contact",
     "/join",
     "/plan",
-    "/planner",
     "/privacy",
     "/terms",
     "/waits/epic-universe-curse-of-the-werewolf",

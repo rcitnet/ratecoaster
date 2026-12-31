@@ -20,7 +20,7 @@
     "db:push": "npm run -w @ratecoaster/db push",
     "db:seed": "npm run -w @ratecoaster/db seed",
     "collect": "tsx apps/api/src/jobs/run.ts",
-    "collect:prod": "npm run -w @ratecoaster/api collect:prod"
+    "collect:prod": "npm run -w @ratecoaster/api collect:prod --"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

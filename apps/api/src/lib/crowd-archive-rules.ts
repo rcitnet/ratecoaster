@@ -29,19 +29,22 @@ export function mergeArchivedCrowds(computed: CrowdCalendarDay[], archived: Crow
   return [...result.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function evaluateCrowdCoverage({ today, days, sourceTimes, now }: {
+export function evaluateCrowdCoverage({ today, days, sourceTimes, now, isClosed = () => false }: {
   today: string;
   days: CrowdCalendarDay[];
   sourceTimes: Record<string, Partial<Record<"ticket" | "express" | "hotel", string>>>;
   now: Date;
+  /** Announced park closures: no estimate is expected, so none is missing. */
+  isClosed?: (date: string) => boolean;
 }): CrowdArchiveIssue[] {
   const issues: CrowdArchiveIssue[] = [];
   // Dates already archived stay present even if a collector subsequently fails.
   const dates = new Set(days.filter(day => day.signals.length).map(day => day.date));
-  const missing = dateRange(addDays(today, -1), 31).filter(date => !dates.has(date));
+  const missing = dateRange(addDays(today, -1), 31).filter(date => !dates.has(date) && !isClosed(date));
   if (missing.length) issues.push({ kind: "missing-data", message: `${missing.length} dates have no saved crowd estimate in yesterday's and the next 30 days' window.`, dates: missing });
   for (const [signal, maxHours] of Object.entries(SIGNAL_MAX_AGE_HOURS)) {
     const stale = dateRange(today, 7).filter(date => {
+      if (isClosed(date)) return false;
       const observedAt = sourceTimes[date]?.[signal as keyof typeof SIGNAL_MAX_AGE_HOURS];
       return !observedAt || (now.getTime() - Date.parse(observedAt)) / 3_600_000 > maxHours;
     });

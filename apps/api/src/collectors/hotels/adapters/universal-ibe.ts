@@ -15,10 +15,15 @@ type SupportedRateCode = "STANDARD" | "APH";
 
 const UNIVERSAL_RATE_PLANS: Record<
   SupportedRateCode,
-  { engineCode: string; access: string; label: string }
+  { engineCode: string; access: string; labels: readonly string[] }
 > = {
-  STANDARD: { engineCode: "0RACW", access: "", label: "Flexible Rate" },
-  APH: { engineCode: "3APHW", access: "APH", label: "Annual Passholder Rate" },
+  STANDARD: { engineCode: "0RACW", access: "", labels: ["Flexible Rate"] },
+  // Universal renamed this plan on December 1, 2026 without changing its code.
+  APH: {
+    engineCode: "3APHW",
+    access: "APH",
+    labels: ["Annual Pass Member Rate", "Annual Passholder Rate"],
+  },
 };
 
 export interface UniversalRateOffer {
@@ -26,6 +31,8 @@ export interface UniversalRateOffer {
   roomName: string;
   nightlyCents: number;
   totalCents: number;
+  /** From the room's own description; null when Universal does not state it. */
+  maxOccupancy: number | null;
   available: true;
 }
 
@@ -52,6 +59,18 @@ function attributesOf(tag: string): Record<string, string> {
   return attributes;
 }
 
+/** "Maximum occupancy of 4 guests", keyed by the repeater row the room sits in. */
+function occupancyByRow(html: string): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const match of html.matchAll(
+    /\bid\s*=\s*["'][^"']*_(ctl\d+)_txDesc["'][^>]*>([\s\S]*?)<\/p>/gi
+  )) {
+    const guests = match[2]!.match(/maximum occupancy(?: of|:)?\s*(\d{1,2})\b/i);
+    if (guests) result.set(match[1]!, Number(guests[1]));
+  }
+  return result;
+}
+
 /** Parse the server-rendered room buttons, which contain the authoritative quote. */
 export function parseUniversalRatePage(
   html: string,
@@ -60,11 +79,12 @@ export function parseUniversalRatePage(
   const expected = UNIVERSAL_RATE_PLANS[expectedRateCode];
   const offers: UniversalRateOffer[] = [];
   const seen = new Set<string>();
+  const occupancy = occupancyByRow(html);
 
   for (const match of html.matchAll(/<a\b[^>]*\bclass\s*=\s*(["'])[^"']*\bwsViewRateRoom\b[^"']*\1[^>]*>/gi)) {
     const attributes = attributesOf(match[0]);
     if (attributes.ratecode !== expected.engineCode) continue;
-    if (attributes.ratetype !== expected.label) continue;
+    if (!expected.labels.includes(attributes.ratetype ?? "")) continue;
     if (expectedRateCode === "APH" && attributes.access !== "APH") continue;
 
     const nightlyCents = parseMoneyToCents(attributes.amt ?? null);
@@ -80,6 +100,7 @@ export function parseUniversalRatePage(
       roomName,
       nightlyCents,
       totalCents: nightlyCents + taxCents,
+      maxOccupancy: occupancy.get(attributes.id?.match(/_(ctl\d+)_/)?.[1] ?? "") ?? null,
       available: true,
     });
   }
@@ -87,9 +108,17 @@ export function parseUniversalRatePage(
   return offers;
 }
 
+/**
+ * True only when the page itself tells the guest there is nothing to book.
+ *
+ * Scripts are removed first. Every rate page, sold out or not, carries a
+ * JavaScript string table containing "Offer is not available or expired", and
+ * matching that made a parser break indistinguishable from a sold-out hotel.
+ */
 export function isUniversalRateUnavailablePage(html: string): boolean {
+  const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ");
   return /(?:currently unavailable|dates are not available|rate (?:is|has become) (?:no longer |not )available|offer is not available|invalid offer)/i.test(
-    html
+    visible
   );
 }
 
@@ -153,7 +182,12 @@ export const universalIbeAdapter: RateAdapter = {
     }
 
     const allDates = dateRange(todayInTimezone("America/New_York"), params.lookaheadDays);
-    const dates = selectRotatingDates(allDates, params.sliceFraction);
+    const dates = selectRotatingDates(
+      allDates,
+      params.sliceFraction,
+      Date.now(),
+      params.visitIntervalMinutes
+    );
     const readings: RateReading[] = [];
 
     for (const stayDate of dates) {
@@ -190,7 +224,7 @@ export const universalIbeAdapter: RateAdapter = {
               property.id,
               offer.roomCode,
               offer.roomName,
-              null
+              offer.maxOccupancy
             );
             seenRoomTypeIds.add(roomTypeId);
             readings.push({

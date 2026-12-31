@@ -1,7 +1,7 @@
 import { and, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
 import { crowdArchiveHealth, crowdDailyHistory, parks } from "@ratecoaster/db/schema";
-import { CrowdCalendarDay, Park } from "@ratecoaster/shared";
+import { CrowdCalendarDay, Park, parkClosureOn } from "@ratecoaster/shared";
 import { addDays, todayInTimezone } from "../collectors/framework/dates.js";
 import { loadCrowdInputs, type CrowdDb } from "./crowd-data.js";
 import { buildCrowdCalendar } from "./crowds.js";
@@ -28,7 +28,7 @@ export async function archiveCrowds({ backfill = false, now = new Date() } = {})
       const to = addDays(today, 364);
       for (const window of crowdMonthWindows(from, to)) {
         const inputs = await loadCrowdInputs(db, park, window.from, window.to, window.to < today);
-        const candidates = buildCrowdCalendar(inputs).filter(day => day.signals.length > 0);
+        const candidates = buildCrowdCalendar(inputs).filter(day => day.signals.length > 0 && !parkClosureOn(park.slug, day.date));
         for (const day of candidates) {
           const sources: typeof crowdDailyHistory.$inferInsert.sources = {};
           const ticket = inputs.ticketByDate.get(day.date);
@@ -53,7 +53,7 @@ export async function archiveCrowds({ backfill = false, now = new Date() } = {})
       await db.update(crowdDailyHistory).set({ finalizedAt: now }).where(and(eq(crowdDailyHistory.parkSlug, park.slug), lt(crowdDailyHistory.date, today), isNull(crowdDailyHistory.finalizedAt)));
       const saved = await db.select().from(crowdDailyHistory).where(and(eq(crowdDailyHistory.parkSlug, park.slug), gte(crowdDailyHistory.date, addDays(today, -1)), lte(crowdDailyHistory.date, addDays(today, 29))));
       const sourceTimes = Object.fromEntries(saved.map(row => [row.date, Object.fromEntries(Object.entries(row.sources).map(([name, source]) => [name, source.observedAt]))]));
-      const issues = evaluateCrowdCoverage({ today, days: saved.map(row => row.estimate), sourceTimes, now });
+      const issues = evaluateCrowdCoverage({ today, isClosed: date => parkClosureOn(park.slug, date) !== null, days: saved.map(row => row.estimate), sourceTimes, now });
       await db.insert(crowdArchiveHealth).values({ parkSlug: park.slug, parkName: park.name, checkedAt: now, issues }).onConflictDoUpdate({ target: crowdArchiveHealth.parkSlug, set: { checkedAt: now, issues, parkName: park.name } });
       results.push({ park: park.slug, issues, storedDays: saved.length });
     }

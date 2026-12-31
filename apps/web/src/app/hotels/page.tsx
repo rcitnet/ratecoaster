@@ -108,23 +108,22 @@ export default async function HotelsPage({
   const requestedRateCode = params.rateCode
     ? RateCode.catch("STANDARD").parse(params.rateCode)
     : null;
-  const rateCode = requestedRateCode && availableRateCodes.includes(requestedRateCode)
+  const requested = requestedRateCode && availableRateCodes.includes(requestedRateCode)
     ? requestedRateCode
-    : availableRateCodes.includes("APH")
-      ? "APH"
-      : availableRateCodes[0]!;
+    : null;
+  let rateCode: RateCodeValue = requested
+    ?? (availableRateCodes.includes("APH") ? "APH" : availableRateCodes[0]!);
   const rateChoices = availableRateCodes.map((code) => ({
     code,
     label: RATE_CODE_LABELS[code],
   }));
-  const [properties, rates] = await Promise.all([
-    safe(client.listProperties(destination), []),
-    // Bounded to a 90-day window so the HTML table stays snappy and the API
-    // payload stays well under Next.js's 2 MB per-fetch Data Cache cap.
+  // Bounded to a 90-day window so the HTML table stays snappy and the API
+  // payload stays well under Next.js's 2 MB per-fetch Data Cache cap.
+  const loadRates = (code: RateCodeValue) =>
     safe(
       client.listRates({
         destination,
-        rateCode,
+        rateCode: code,
         adults,
         from: activeWindow.from,
         to: activeWindow.to,
@@ -133,8 +132,25 @@ export default async function HotelsPage({
       {
         items: [], attribution: [], gate: EMPTY_GATE,
       } as Awaited<ReturnType<typeof client.listRates>> & { gate: typeof EMPTY_GATE }
-    ),
+    );
+  const [properties, firstRates] = await Promise.all([
+    safe(client.listProperties(destination), []),
+    loadRates(rateCode),
   ]);
+  let rates = firstRates;
+  // Passholder rates lead by default, but a mostly empty page is a bad welcome.
+  // Unless the visitor asked for this plan, open on Standard when under half of
+  // the hotels have a passholder rate in this window.
+  if (!requested && rateCode !== "STANDARD" && availableRateCodes.includes("STANDARD")) {
+    const hotelsWithRates = new Set(rates.items.map((rate) => rate.propertySlug)).size;
+    if (hotelsWithRates < properties.length / 2) {
+      const standard = await loadRates("STANDARD");
+      if (standard.items.length > 0) {
+        rateCode = "STANDARD";
+        rates = standard;
+      }
+    }
+  }
 
   const dates = [...new Set(rates.items.map((r) => r.stayDate))].sort();
   const byProperty = new Map<string, Map<string, (typeof rates.items)[number]>>();
@@ -218,7 +234,7 @@ export default async function HotelsPage({
                   <span className="refresh-eyebrow">{propertyTierLabel(property.tier, property.onSite)}</span>
                   <h3>{property.name}</h3>
                   {property.includesExpressPass ? <span className="badge badge-express">Express Unlimited included</span> : null}
-                  {lowest ? <><p><strong>{centsToDisplay(lowest.nightlyCents)}</strong> <span className="tiny muted">/ night</span></p><span className="tiny muted">{formatLongDate(lowest.stayDate)} · {RATE_CODE_LABELS[rateCode]} · before taxes and fees</span></> : <p className="tiny muted">Rates are being collected.</p>}
+                  {lowest ? <><p><strong>{centsToDisplay(lowest.nightlyCents)}</strong> <span className="tiny muted">/ night</span></p><span className="tiny muted">{formatLongDate(lowest.stayDate)} · {RATE_CODE_LABELS[rateCode]} · before taxes and fees</span></> : <p className="tiny muted">No {RATE_CODE_LABELS[rateCode]} rate for these dates yet.</p>}
                   <span className="refresh-text-link">Explore this hotel →</span>
                 </div>
               </a>;
@@ -253,9 +269,9 @@ export default async function HotelsPage({
           <b>No {RATE_CODE_LABELS[rateCode]} rates published for {activeWindow.rangeLabel} yet.</b>{" "}
           {rateCode !== "STANDARD" ? (
             <>
-              Universal typically releases passholder inventory closer to travel dates. Try{" "}
+              Not every night has a passholder rate. Try{" "}
               <a rel="nofollow" href={buildHref({ rateCode: "STANDARD" })}><b>Standard rates</b></a>{" "}
-              or switch to an earlier 90-day window above.
+              or another 90-day window above.
             </>
           ) : (
             <>Try another 90-day window above, or check <a href="/waits"><b>live ride wait times</b></a>.</>

@@ -44,7 +44,8 @@ export default async function WaitsPage({
         action={{ href: "/crowd-calendar", label: "Plan a lighter park day" }}>
       <p className="lede" style={{ marginTop: 12 }}>
         Search, sort, and filter Universal attractions using classifications published by
-        Universal, with current wait times updated throughout the day.
+        Universal, with current wait times updated throughout the day. Planning ahead? See{" "}
+        <a href="/closures"><b>announced ride closures</b></a>.
       </p>
       </PageIntro>
 

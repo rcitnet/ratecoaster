@@ -182,7 +182,9 @@ export const universalKidsCommerceAdapter: RateAdapter = {
 
     const dates = selectRotatingDates(
       dateRange(todayInTimezone("America/Chicago"), params.lookaheadDays),
-      params.sliceFraction
+      params.sliceFraction,
+      Date.now(),
+      params.visitIntervalMinutes
     );
     const searchUrl = buildKidsHotelSearchUrl();
     const bookingSessionId = crypto.randomUUID();

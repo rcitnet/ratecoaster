@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@ratecoaster/db";
 import { attractions, parkHours, parks, waitCurrent, waitRollups } from "@ratecoaster/db/schema";
+import { attractionClosureOn, parkClosureOn } from "@ratecoaster/shared";
 import {
   QUEUE_TIMES_ATTRIBUTION,
   THEMEPARKS_WIKI_ATTRIBUTION,
@@ -9,6 +10,17 @@ import {
 } from "../collectors/waits/providers.js";
 
 export const waitsRouter = new Hono();
+
+/**
+ * How long an attraction may go without a fresh report before it leaves the
+ * board. Seasonal houses and shows drop out of the feeds when their season ends
+ * but keep their last row here, which read as "Closed" for months afterwards.
+ */
+export const STALE_ATTRACTION_DAYS = 14;
+
+export function isStaleAttraction(observedAt: Date, now: Date): boolean {
+  return now.getTime() - observedAt.getTime() > STALE_ATTRACTION_DAYS * 86_400_000;
+}
 
 const WEEKDAY_TO_DOW: Record<string, number> = {
   Sun: 0,
@@ -207,6 +219,9 @@ waitsRouter.get("/live", async (c) => {
   const result = parkRows.map((park) => {
     const clock = clockByPark.get(park.id)!;
     const rows = waitsByPark.get(park.id) ?? [];
+    // A park shut for months stops reporting altogether. Its rides are coming
+    // back, so they stay listed under the park's own closure notice.
+    const parkClosed = parkClosureOn(park.slug, clock.date) !== null;
 
     return {
       park: {
@@ -220,7 +235,11 @@ waitsRouter.get("/live", async (c) => {
       },
       waits: rows
         .filter((r) => !isRetiredAttraction(park.slug, r.attractionName))
+        .filter((r) => parkClosed || !isStaleAttraction(r.observedAt, now))
         .map((r) => {
+          const refurbishing =
+            r.status !== "operating" &&
+            attractionClosureOn(park.slug, r.attractionName, clock.date) !== null;
           const typicalMinutes =
             typicalByKey.get(`${r.attractionId}|${clock.dayOfWeek}|${clock.hour}`) ?? null;
           return {
@@ -243,7 +262,7 @@ waitsRouter.get("/live", async (c) => {
             officialImageUrl: r.officialImageUrl,
             waitMinutes: r.waitMinutes,
             singleRiderMinutes: r.singleRiderMinutes,
-            status: r.status,
+            status: refurbishing ? ("refurbishment" as const) : r.status,
             observedAt: r.observedAt.toISOString(),
             typicalMinutes,
             vsTypicalMinutes:

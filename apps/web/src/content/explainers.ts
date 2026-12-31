@@ -25,7 +25,7 @@ export const EXPLAINERS = {
     eyebrow: "How to read this page",
     title: "Understanding the hotel rate calendar",
     intro: [
-      "The grid above shows one number for each on-site hotel and each night: the least expensive available room for the rate type and party size you have selected, per night, before tax. It covers every night Universal currently has on sale, up to a year ahead, and each hotel is re-checked four times a day.",
+      "The grid above shows one number for each on-site hotel and each night: the least expensive available room for the rate type you have selected, for two adults, per night, before tax. It covers every night Universal currently has on sale, up to a year ahead. The next two weeks are re-checked daily and later dates every few days.",
       "It is built for one job, which is finding the cheaper nights. Hotel rates at Universal move with demand, and the same room can cost twice as much on a holiday Saturday as on a Tuesday in late January. Scrolling across the year shows where the low stretches are in a way the official booking page, which prices one set of dates at a time, cannot.",
     ],
     sections: [
@@ -139,7 +139,7 @@ export const EXPLAINERS = {
         heading: "Epic Universe reservations and start dates",
         paragraphs: [
           "Pass Member access to Universal Epic Universe begins January 4, 2027. Every pass tier—including Platinum and Gold—requires an advance park reservation for Epic Universe, granted first-come, first-served from pass-member capacity, with a limit of two active Epic Universe reservations at a time.",
-          "Existing Pass Members received phased upgrade windows starting December 1, 2026—adjusted for callback demand to Platinum Dec 1, Gold Dec 9, Silver Dec 19, and Bronze Dec 21—with a prorated upgrade credit available through January 31, 2027 (note that upgrading resets your 12-month expiration date to the upgrade date), ahead of general public sales later in December 2026.",
+          "Existing Pass Members received phased upgrade windows starting December 1, 2026—adjusted for callback demand to Platinum Dec 1, Gold Dec 9, Silver Dec 19, and Bronze Dec 21—with a prorated upgrade credit available through January 31, 2027 (note that upgrading resets your 12-month expiration date to the upgrade date), and new passes went on sale to everyone on December 21, 2026.",
         ],
       },
       {
@@ -347,7 +347,8 @@ export const EXPLAINERS = {
         heading: "The hotel part",
         paragraphs: [
           "For each on-site hotel, the planner looks for a complete stay: one room type available on every night of your dates, at the rate type you selected. It then shows the least expensive complete stay and the alternatives. This is stricter than adding up the cheapest room on each night, and deliberately so. A stay made of a different room type each night cannot be booked.",
-          "Rates are for the party size you enter and are shown before tax.",
+          "Universal's room rates cover two adults, and children add nothing. If you enter more than two adults per room, the estimate adds the nightly charge Universal applies for each extra adult at that hotel. Rooms your party would not fit in are left out, and so are accessible rooms, which you can price from each hotel's own page.",
+          "Nightly averages are shown before tax. Hotel subtotals and the trip total include hotel tax.",
         ],
       },
       {
@@ -360,10 +361,11 @@ export const EXPLAINERS = {
       {
         heading: "What is not in the total",
         paragraphs: [
-          "The estimate leaves out hotel tax, parking, food, Express Pass and anything bought in the parks. The assumptions used for your result are listed beneath it. Every figure is an observed price, not a quote, and should be confirmed with the seller before you book.",
+          "The estimate leaves out sales tax on tickets, parking, food, Express Pass and anything bought in the parks. The assumptions used for your result are listed beneath it. Every figure is an observed price, not a quote, and should be confirmed with the seller before you book.",
         ],
         bullets: [
-          "Add roughly 12.5% to the hotel subtotal for tax.",
+          "Hotel tax is already in the hotel subtotal, so do not add it again.",
+          "Allow about 6.5% on top of the ticket subtotal for Florida sales tax.",
           "Price Express separately on the Express calendar if you plan to buy it.",
           "Save the trip and set a watch if you want to be told when its hotel rate changes.",
         ],
@@ -382,7 +384,8 @@ export const EXPLAINERS = {
       },
       {
         question: "Is tax included in the estimate?",
-        answer: "No. Hotel and ticket prices are shown before tax.",
+        answer:
+          "Hotel tax is. Ticket prices are shown before Florida sales tax, which is added at checkout.",
       },
     ],
     guides: ["universal-trip-budget-checklist", "choosing-dates-with-prices-and-waits", "how-far-ahead-to-book-universal"],

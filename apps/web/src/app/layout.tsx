@@ -186,6 +186,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <br />
                   <a href="/crowd-calendar">Crowd calendar</a>
                   <br />
+                  <a href="/closures">Ride closures</a>
+                  <br />
                   <a href="/guides">Planning guides</a>
                 </p>
               </div>

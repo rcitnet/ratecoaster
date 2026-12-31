@@ -2,8 +2,12 @@
 
 import { useMemo, useState } from "react";
 import {
+  attractionClosureOn,
+  closureReturnLabel,
   deriveParkState,
   formatParkHours,
+  parkClosureOn,
+  parkLocalDate,
   parkStateMessage,
   type AttractionKind,
   type LiveWait,
@@ -303,7 +307,9 @@ export function WaitsExplorer({
         const allParkOpen = allParkWaits.filter(
           (wait) => wait.status === "operating" && wait.waitMinutes !== null
         );
-        const state = deriveParkState({ waits: allParkWaits, hours });
+        const parkDate = parkLocalDate(park.timezone);
+        const closure = parkClosureOn(park.slug, parkDate);
+        const state = deriveParkState({ waits: allParkWaits, hours, parkClosed: closure !== null });
         const todaysHours = formatParkHours(hours, park.timezone);
         const color = PARK_COLORS[park.slug] ?? "#3355ee";
         return (
@@ -314,14 +320,19 @@ export function WaitsExplorer({
                 <h2 style={{ margin: 0 }}>{park.name}</h2>
                 <div className="tiny muted">
                   {state === "closed"
-                    ? `${parkStateMessage(state, 0, 0, hours, park.timezone)}${todaysHours ? ` · today ${todaysHours}` : ""}`
+                    ? `${parkStateMessage(state, 0, 0, hours, park.timezone, new Date(), closure)}${todaysHours ? ` · today ${todaysHours}` : ""}`
                     : `${waits.length} matching · ${allParkOpen.length} currently open${todaysHours ? ` · open ${todaysHours}` : ""}`}
                 </div>
               </div>
             </div>
 
             <div className="wait-grid">
-              {waits.map((wait) => (
+              {waits.map((wait) => {
+                const refurbishment = wait.status === "refurbishment"
+                  ? attractionClosureOn(park.slug, wait.attractionName, parkDate)
+                  : null;
+                const returns = refurbishment ? closureReturnLabel(refurbishment) : null;
+                return (
                 <a
                   className="wait-card"
                   key={wait.attractionId}
@@ -340,6 +351,7 @@ export function WaitsExplorer({
                       {wait.land ?? park.name}
                       {wait.singleRiderMinutes !== null ? ` · single rider ${wait.singleRiderMinutes}m` : ""}
                     </div>
+                    {returns ? <div className="wait-land">Expected back {returns}</div> : null}
                   </div>
                   <div className={`wait-figure ${waitClass(wait.waitMinutes, wait.status)}`}>
                     {wait.status === "operating" && wait.waitMinutes !== null
@@ -348,7 +360,8 @@ export function WaitsExplorer({
                     {wait.status === "operating" && wait.waitMinutes !== null ? <span style={{ fontSize: 13 }}>m</span> : null}
                   </div>
                 </a>
-              ))}
+                );
+              })}
             </div>
           </section>
         );
