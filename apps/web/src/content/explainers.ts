@@ -76,6 +76,113 @@ export const EXPLAINERS = {
     ],
     guides: ["universal-orlando-hotels-compared", "standard-vs-passholder-hotel-rates", "cheapest-time-to-visit-universal-orlando"],
   },
+  deals: {
+    eyebrow: "How to read this page",
+    title: "How RateCoaster spots real hotel price drops",
+    intro: [
+      "Universal Orlando hotel rates move throughout the week as rooms sell or Universal adjusts demand tiers, and Annual Passholder (APH) discounts are released in waves rather than all at once. This page surfaces the nights that actually moved downward in the past seven days so you do not have to scan all 365 nights across eleven hotels by hand.",
+      "Every listing compares the same hotel, stay night, room type and rate plan against its own recorded history. A standard rate is never compared against an Annual Passholder rate to manufacture a fake discount, and a room is only flagged as a recorded low after a confirmed price drop.",
+    ],
+    sections: [
+      {
+        heading: "What the three sections measure",
+        paragraphs: [
+          "Each section answers a different question depending on whether you already hold a reservation or are still choosing dates.",
+        ],
+        bullets: [
+          "Biggest price drops shows nights whose tracked price fell within the last seven days, ordered by the largest dollar drop from the previous reading for that room.",
+          "At a recorded low highlights nights that just dropped to the lowest price RateCoaster has ever observed for that hotel, room and date.",
+          "New passholder offers lists Annual Passholder (APH) nights that appeared for the first time in the last seven days. Because Universal releases APH blocks quietly, checking this list early gives you the widest room selection.",
+        ],
+      },
+      {
+        heading: "Turning a single cheap night into a bookable trip",
+        paragraphs: [
+          "A single discounted night is a clue, not a full vacation quote. Open any row to inspect the full step-chart price history for that hotel and see whether the surrounding nights are also priced well for the same room type.",
+          "If you already have a refundable Universal Orlando hotel reservation, a drop on this page is a good prompt to check your existing dates. Universal and Loews generally allow guests to modify an eligible room-only booking when a lower public or passholder rate becomes available for the same room category.",
+        ],
+      },
+      {
+        heading: "Why a section can be quiet",
+        paragraphs: [
+          "When Universal holds rates steady across a week—which is common right before major holiday periods or between passholder release windows—one or more lists may show few or no matches. That is intentional: RateCoaster reports observed price drops rather than padding the page with full-price nights labeled as deals. Use the full hotel rate calendar to find the lowest overall weeks even when nothing dropped this week.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "How often are hotel price drops updated?",
+        answer:
+          "Hotel rates for the next two weeks are re-checked daily, and later dates across the next 365 nights are re-checked every few days. Each row prints how recently its price was checked.",
+      },
+      {
+        question: "Do these prices include tax and parking?",
+        answer:
+          "No. Every figure is the nightly room rate for two adults before roughly 12.5% combined Florida sales and Orange County occupancy tax, plus overnight self-parking if you bring a vehicle.",
+      },
+      {
+        question: "Do I need an Annual Pass to book an APH rate?",
+        answer:
+          "You can usually view and book an Annual Passholder rate ahead of time, but at least one adult on the reservation must present an active eligible Universal Orlando Annual Pass at check-in or during the stay, or the hotel can revert the booking to the standard rate.",
+      },
+    ],
+    guides: [
+      "standard-vs-passholder-hotel-rates",
+      "cheapest-time-to-visit-universal-orlando",
+      "how-ratecoaster-compares-prices",
+    ],
+  },
+  closures: {
+    eyebrow: "Planning around refurbishments",
+    title: "How Universal Orlando ride closures affect your trip",
+    intro: [
+      "Universal schedules routine maintenance throughout the year, with the heaviest wave in January and February when attendance is lower and cooler weather makes water-ride downtime easier to absorb. Knowing which attractions are down before you lock in hotel dates helps you decide whether to shift a week or adjust which park gets your main day.",
+      "This list tracks announced multi-day refurbishments and seasonal closures across Universal Studios Florida, Islands of Adventure, Epic Universe and Volcano Bay. It does not cover brief weather delays or same-day technical downtime, which appear on the live wait times board.",
+    ],
+    sections: [
+      {
+        heading: "Seasonal patterns worth expecting",
+        paragraphs: [
+          "Water rides—especially Jurassic Park River Adventure, Popeye & Bluto's Bilge-Rat Barges and Dudley Do-Right's Ripsaw Falls at Islands of Adventure—typically take their annual maintenance windows during winter. In years with an extended Volcano Bay closure, spring-break visitors should verify the reopening date before buying a 3-Park or 4-Park ticket that includes the water park.",
+          "When a major headliner closes for refurbishment, demand does not vanish; guests redistribute to the remaining high-capacity attractions in the same park. On days with multiple closures at Islands of Adventure, expect slightly firmer waits at VelociCoaster, Hagrid's Magical Creatures Motorbike Adventure and The Amazing Adventures of Spider-Man.",
+        ],
+      },
+      {
+        heading: "How to protect flexible trip plans",
+        paragraphs: [
+          "Universal updates refurbishment windows frequently and occasionally extends a return date if maintenance takes longer than planned.",
+        ],
+        bullets: [
+          "If a single ride is the reason for your visit, avoid booking non-refundable flights or tickets right beside its scheduled reopening week.",
+          "Check the trip planner for your exact dates: RateCoaster automatically flags any announced closure that overlaps your stay.",
+          "Compare ticket tiers carefully during a Volcano Bay closure so you do not pay extra for water-park access on dates when the park is shut.",
+          "On the morning of your park day, check live wait times for unscheduled downtime before walking across the park.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "How often is the closures list updated?",
+        answer:
+          "RateCoaster reviews Universal Orlando's published refurbishment schedule regularly and prints the last review date at the top of the page. Always verify Universal's official park hours and closures page right before you travel.",
+      },
+      {
+        question: "Why is a ride closed today if it is not listed here?",
+        answer:
+          "This page lists scheduled multi-day refurbishments and seasonal closures. Attractions also pause briefly for lightning, high winds, or same-day technical checks; those show up in real time on the live wait times page.",
+      },
+      {
+        question: "Do tickets cost less when a ride or park is closed?",
+        answer:
+          "Universal does not discount standard tickets for individual ride refurbishments, though winter maintenance months often line up with lower date-based ticket and hotel pricing overall.",
+      },
+    ],
+    guides: [
+      "whats-new-universal-orlando-2027",
+      "volcano-bay-what-to-know",
+      "choosing-dates-with-prices-and-waits",
+    ],
+  },
   tickets: {
     eyebrow: "How to read this page",
     title: "Understanding Universal ticket prices by date",

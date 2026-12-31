@@ -8,7 +8,6 @@ import {
 } from "@ratecoaster/shared";
 import { TripActions, ExpressComparison } from "@/components/TripTools";
 import { tripLink, hotelLink } from "@/lib/planning";
-import { AdSlot } from "@/components/AdSlot";
 import { AffiliateDisclosure } from "@/components/AffiliateDisclosure";
 import { TripDateFields } from "@/components/TripDateFields";
 import { HotelPhoto } from "@/components/HotelPhoto";
@@ -435,11 +434,6 @@ export default async function TripPlannerPage({
             <b>How this estimate works</b>
             <ul>{quote.assumptions.map((assumption) => <li key={assumption}>{assumption}</li>)}</ul>
           </div>
-
-          <AdSlot
-            placement="planner-after-results"
-            slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_PLANNER}
-          />
         </section>
       ) : null}
 

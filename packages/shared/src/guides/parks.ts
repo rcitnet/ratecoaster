@@ -439,36 +439,44 @@ export const PARK_GUIDES: GuideContent[] = [
       {
         heading: "Fast & Furious: Hollywood Drift",
         paragraphs: [
-          "The year's main addition is an outdoor roller coaster on the former Hollywood Rip Ride Rockit site. Its cars rotate a full 360 degrees as they travel, and the layout includes a 170-foot spike. A version of the ride opened at Universal Studios Hollywood in September 2026.",
-          "Universal says 2027 and nothing more specific. If the coaster is the reason for your trip, wait for a date before booking anything you cannot cancel. New rides also tend to open with long queues and occasional downtime, so a visit a few weeks after opening is usually the easier one.",
+          "The year's main addition is an outdoor roller coaster on the former Hollywood Rip Ride Rockit site at Universal Studios Florida. Its cars rotate a full 360 degrees as they travel, and the layout includes a 170-foot spike. A version of the ride opened at Universal Studios Hollywood in September 2026, which gave Orlando fans a clear sense of the ride system even though the Florida track layout is built for a flat footprint rather than a hillside.",
+          "Universal says 2027 and nothing more specific. If the coaster is the reason for your trip, wait for a confirmed opening date before booking non-refundable airfare or dated park tickets. On-site hotel rooms are easier to handle because standard room-only reservations are refundable until five days before arrival, so you can hold a target week and watch [the hotel rate calendar](/hotels) while you wait for an announcement.",
+          "New headline coasters also tend to open with the longest standby queues in the park and periodic technical resets during their first several weeks. At Hollywood, Universal excluded Hollywood Drift from standard Express Pass at launch and sold a separate timed access add-on; until Universal publishes Orlando's Express rules for the ride, plan on using Early Park Admission or a late-evening standby run rather than assuming Express will cover it.",
+        ],
+      },
+      {
+        heading: "Epic Universe with Annual Passes",
+        paragraphs: [
+          "The biggest operational shift of early 2027 happens on January 4, when Pass Members holding the new 3-Park or 4-Park Epic-inclusive tiers can begin visiting Universal Epic Universe. Every pass tier—including Gold and Platinum—requires an advance park reservation for Epic Universe, capped at two active reservations at a time and drawn from pass-member capacity.",
+          "For day-ticket guests, the practical effect is heavier local attendance on weekends and school breaks, especially during the first few months after pass access opens. If your dates are flexible, mid-week mornings remain the cleanest way to visit Epic Universe; compare start dates on the [ticket calendar](/tickets) and check how pricing signals look on the [crowd calendar](/crowd-calendar). Passholders deciding whether to upgrade can run the break-even numbers on the [Annual Passes page](/annual-passes).",
         ],
       },
       {
         heading: "What is going away",
         paragraphs: [
-          "Islands of Adventure is losing The Lost Continent. Its venues are closing in stages, and Mythos Restaurant will close during 2027. Universal has not announced a last day for Mythos or said what replaces the land.",
-          "Elsewhere in the park, a new table-service restaurant is planned for Jurassic Park on the Thunder Falls Terrace site. It is expected in 2027, with no name or opening date yet.",
+          "Islands of Adventure is losing The Lost Continent. Its venues are closing in stages, and Mythos Restaurant will close during 2027. Universal has not announced a final day for Mythos or confirmed what will replace the land, so if a sit-down lunch at Mythos is on your list, check operating status before your trip rather than assuming it will still be open in the second half of the year.",
+          "Elsewhere in Islands of Adventure, a new table-service restaurant is planned for Jurassic Park on the Thunder Falls Terrace site. It is expected in 2027, with no announced name or opening date yet. Together, the two projects mean dining capacity on that side of the park will stay in transition for much of the year, making advance reservations or mobile ordering more useful on busy weekends.",
         ],
       },
       {
         heading: "Refurbishments early in the year",
         paragraphs: [
-          "Several rides close for maintenance in January and February, which is normal for the quieter weeks. The [closures page](/closures) lists each one with its dates, and the [trip planner](/plan) flags any that fall during your stay.",
-          "Islands of Adventure is the park most affected. For part of January, Jurassic Park River Adventure and Popeye & Bluto's Bilge-Rat Barges are due to be closed at the same time, which leaves few water rides running.",
+          "Several rides close for maintenance in January and February, which is normal for the quieter weeks and cooler temperatures. The [closures page](/closures) lists each announced refurbishment with its dates, and the [trip planner](/plan) flags any closure that overlaps your stay.",
+          "Islands of Adventure is the park most affected early in 2027. For part of January, Jurassic Park River Adventure and Popeye & Bluto's Bilge-Rat Barges are due to be closed at the same time, and Dudley Do-Right's Ripsaw Falls takes its own short February window. Volcano Bay is also closed through winter and scheduled to reopen on or before April 1, 2027, so winter and early spring-break visitors should price 2-Park or 3-Park (with Epic) tickets rather than paying for water-park admission they cannot use.",
         ],
       },
       {
         heading: "Already open, or not coming in 2027",
         paragraphs: [
-          "The Horror Make-Up Show at Universal Studios Florida returned in December 2026 with new Blumhouse material after a seven-month refurbishment, so it will be new to most 2027 visitors.",
-          "Two projects are easy to mistake for 2027 openings. The indoor coaster under construction in Epic Universe's Dark Universe has no announced year. Category 10, the Luke Combs venue at CityWalk, was announced for late 2027, but some reports now point to 2028.",
+          "The Horror Make-Up Show at Universal Studios Florida returned in December 2026 with new Blumhouse material after a seven-month refurbishment, so it will feel new to most 2027 visitors and remains one of the easiest midday air-conditioned breaks in the park.",
+          "Two widely discussed projects are easy to mistake for 2027 openings. The indoor coaster under construction in Epic Universe's Dark Universe has no announced opening year. Category 10, the Luke Combs music venue at CityWalk, was announced for late 2027, but recent construction timelines point toward 2028.",
         ],
       },
     ],
     faq: [
       {
         question: "When does Fast & Furious: Hollywood Drift open in Orlando?",
-        answer: "Universal has confirmed 2027 but has not announced a date.",
+        answer: "Universal has confirmed 2027 but has not announced an opening date.",
       },
       {
         question: "Is Rip Ride Rockit still open?",
@@ -479,6 +487,11 @@ export const PARK_GUIDES: GuideContent[] = [
         question: "Will Volcano Bay be open for spring break 2027?",
         answer:
           "Not for most of it. Universal says it will reopen on or before April 1, 2027, so March trips should be planned without it.",
+      },
+      {
+        question: "Do Pass Members need a reservation for Epic Universe in 2027?",
+        answer:
+          "Yes. Starting January 4, 2027, every Epic-inclusive Annual Pass tier requires an advance park reservation for Epic Universe, with up to two active reservations allowed at once.",
       },
     ],
     related: ["cheapest-time-to-visit-universal-orlando", "volcano-bay-what-to-know", "epic-universe-first-visit"],

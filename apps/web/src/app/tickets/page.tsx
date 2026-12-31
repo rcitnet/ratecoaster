@@ -75,14 +75,14 @@ export default async function TicketsPage({
 
       <div className="rc-panel"><h3>Ticket use and expiration</h3>
         <p>Single-day admission is for the selected date. Park-to-Park allows same-day travel between the parks named on the ticket. Express and separately ticketed events cost extra.</p>
-        {selectedProduct?.slug === "uor-3-day-park-to-park" && <p>Standard <a href="https://www.themeparkdirect.com/products/3-day-park-to-park-ticket">3-day Park-to-Park</a> use spans five consecutive calendar days{chosen && " · " + chosen + " through " + addIsoDays(chosen,4)}.</p>}
-        <p>Promotions can have different expiry rules. Verify the dates and parks in <a href="https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets">Universal’s ticket terms</a> before buying.</p>
+        {selectedProduct?.slug === "uor-3-day-park-to-park" && <p>Standard 3-day Park-to-Park tickets are valid across five consecutive calendar days{chosen && " · " + chosen + " through " + addIsoDays(chosen,4)}.</p>}
+        <p>Promotions can have different expiry rules. Verify the dates and parks in <a href="https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets" target="_blank" rel="noreferrer noopener">Universal’s ticket terms</a> before buying.</p>
       </div>
       <div className="refresh-section-head"><div><h2>Find your ticket.</h2><p>Select a park ticket and guest age to compare the calendar.</p></div></div>
 
       <div className="chips">
         {products.map((p) => (
-          <a key={p.slug} href={`/tickets?destination=${destination}&product=${p.slug}&guest=${guestCategory}${chosen ? "&date="+chosen : ""}`}
+          <a key={p.slug} rel="nofollow" href={`/tickets?destination=${destination}&product=${p.slug}&guest=${guestCategory}${chosen ? "&date="+chosen : ""}`}
              className={`chip ${selected === p.slug ? "on" : ""}`}>
             {p.name}
           </a>
@@ -93,6 +93,7 @@ export default async function TicketsPage({
         {(["adult", "child"] as const).map((category) => (
           <a
             key={category}
+            rel="nofollow"
             href={`/tickets?destination=${destination}&product=${selected ?? ""}&guest=${category}${chosen ? "&date="+chosen : ""}`}
             className={`chip ${guestCategory === category ? "on" : ""}`}
             aria-pressed={guestCategory === category}
@@ -177,10 +178,10 @@ export default async function TicketsPage({
 
           <div className="refresh-section-head calendar-section-head"><div><p className="refresh-eyebrow">Your dates, at a glance</p><h2>Ticket prices by date</h2></div><span className="calendar-key"><i /> Lower priced <i className="calendar-key-high" /> Higher priced</span></div>
           <nav className="rc-months" aria-label="Calendar month">{months.map((m) =>
-            <a href={link + "&month=" + m + "#prices"} className={"chip" + (month===m ? " on" : "")} key={m}>{m}</a>)}</nav>
+            <a rel="nofollow" href={link + "&month=" + m + "#prices"} className={"chip" + (month===m ? " on" : "")} key={m}>{m}</a>)}</nav>
           <div id="prices" className="cal" aria-label="Ticket prices by date">
             {calendarDays.filter((d) => d.validDate.slice(0,7)===month).map((day) => (
-              <a href={link+"&date="+day.validDate+"#watch"} aria-label={day.validDate+" · "+(day.available ? centsToDisplay(day.displayCents) : "Sold out")+" · Select date"} key={day.validDate} title={day.observedAt ? "Checked "+day.observedAt : undefined}
+              <a rel="nofollow" href={link+"&date="+day.validDate+"#watch"} aria-label={day.validDate+" · "+(day.available ? centsToDisplay(day.displayCents) : "Sold out")+" · Select date"} key={day.validDate} title={day.observedAt ? "Checked "+day.observedAt : undefined}
                    className={`cal-day ${day.band === "low" ? "cal-low" : day.band === "high" ? "cal-high" : ""} ${day.isWindowLow ? "cal-best" : ""}`}>
                 <div className="cal-dow">{dayOfWeekLabel(day.validDate)}</div>
                 <div className="tiny muted">{dayNumber(day.validDate)}</div>

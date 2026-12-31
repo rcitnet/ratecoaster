@@ -131,6 +131,7 @@ export default async function ExpressPage({
           {filteredProducts.map((product) => (
             <a
               key={product.slug}
+              rel="nofollow"
               href={`/express-pass?product=${product.slug}${filterSuffix}${chosen ? "&date="+chosen : ""}`}
               className={`chip ${selected?.slug === product.slug ? "on" : ""}`}
             >
@@ -193,7 +194,7 @@ export default async function ExpressPage({
 
           <div className="refresh-section-head calendar-section-head"><div><p className="refresh-eyebrow">Plan ahead</p><h2>Express prices by date</h2></div><span className="calendar-key"><i /> Lower priced <i className="calendar-key-high" /> Higher priced</span></div>
           <nav className="rc-months" aria-label="Calendar month">{months.map((m) =>
-            <a href={link + "&month=" + m + "#prices"} className={"chip" + (month===m ? " on" : "")} key={m}>{m}</a>)}</nav>
+            <a rel="nofollow" href={link + "&month=" + m + "#prices"} className={"chip" + (month===m ? " on" : "")} key={m}>{m}</a>)}</nav>
           <div id="prices" className="cal" aria-label="Express Pass prices by date">
             {prices.filter((d) => d.validDate.slice(0,7)===month).map((price) => {
               const total = price.totalCents;
@@ -201,7 +202,7 @@ export default async function ExpressPage({
                 : total <= median * 0.9 ? "cal-low"
                   : total >= median * 1.25 ? "cal-high" : "";
               return (
-                <a href={link + "&date=" + price.validDate + "#watch"} aria-label={price.validDate+" · "+(price.available ? centsToDisplay(total) : "Sold out")+" · Select date"} title={"Checked "+price.observedAt}
+                <a rel="nofollow" href={link + "&date=" + price.validDate + "#watch"} aria-label={price.validDate+" · "+(price.available ? centsToDisplay(total) : "Sold out")+" · Select date"} title={"Checked "+price.observedAt}
                   key={`${price.productSlug}-${price.validDate}`}
                   className={`cal-day ${band} ${price.available && total === low ? "cal-best" : ""}`}
                 >

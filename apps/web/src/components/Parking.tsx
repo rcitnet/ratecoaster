@@ -21,8 +21,14 @@ export function Parking({ slug }: { slug: string }) {
   return (
     <p className="tiny muted">
       Overnight self-parking · <b>${fee}</b> per vehicle plus tax. Extra adults and rollaways may cost more.{" "}
-      <a href={photos[slug as keyof typeof photos].page.replace("/photos-videos", "")}>Loews fees ↗</a> ·
-      Dec 2026
+      <a
+        href={photos[slug as keyof typeof photos].page.replace("/photos-videos", "")}
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        Loews fees ↗
+      </a>{" "}
+      · Dec 2026
     </p>
   );
 }

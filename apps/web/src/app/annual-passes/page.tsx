@@ -1,3 +1,4 @@
+import { parkLocalDate } from "@ratecoaster/shared";
 import { AdSlot } from "@/components/AdSlot";
 import {
   AnnualPassExplorer,
@@ -5,7 +6,8 @@ import {
 } from "@/components/AnnualPassExplorer";
 import { PageExplainer } from "@/components/PageExplainer";
 import { PageIntro } from "@/components/PageIntro";
-import { EMPTY_GATE, getPublicClient, safe } from "@/lib/api";
+import { getPublicClient, safe } from "@/lib/api";
+import { orlandoRateWindows } from "@/lib/rate-windows";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -28,7 +30,8 @@ function median(values: number[]): number | null {
 
 async function loadMarketBenchmarks(): Promise<AnnualPassMarketBenchmarks> {
   const client = getPublicClient(300);
-  const [epicCalendar, threeDayCalendar, aphRates] = await Promise.all([
+  const today = parkLocalDate("America/New_York");
+  const [epicCalendar, threeDayCalendar, aphWindows] = await Promise.all([
     safe(
       client.ticketCalendar({ productSlug: "uor-1-day-epic-universe", guestCategory: "adult" }),
       []
@@ -37,10 +40,7 @@ async function loadMarketBenchmarks(): Promise<AnnualPassMarketBenchmarks> {
       client.ticketCalendar({ productSlug: "uor-3-day-park-to-park", guestCategory: "adult" }),
       []
     ),
-    safe(
-      client.listRates({ destination: "universal-orlando", rateCode: "APH", limit: 3000 }),
-      { items: [], attribution: [], gate: EMPTY_GATE }
-    ),
+    safe(Promise.all(orlandoRateWindows(client, today, "APH")), []),
   ]);
 
   const epicPrices = epicCalendar
@@ -49,7 +49,8 @@ async function loadMarketBenchmarks(): Promise<AnnualPassMarketBenchmarks> {
   const threeDayPrices = threeDayCalendar
     .filter((day) => day.available && (day.totalCents ?? day.priceCents) !== null)
     .map((day) => (day.totalCents ?? day.priceCents)!);
-  const aphSavings = aphRates.items
+  const aphSavings = aphWindows
+    .flat()
     .filter((rate) => rate.available && rate.savingsCents !== null && rate.savingsCents > 0)
     .map((rate) => rate.savingsCents!);
 

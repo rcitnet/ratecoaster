@@ -29,24 +29,36 @@ export function ParkDays({
     <section className="rc-panel" id="hours">
       <h2>Park hours, events &amp; pass blockouts</h2>
       <p>
-        Eastern time · <a href={hoursUrl}>Universal park hours &amp; closures</a> ·{" "}
-        <a href={official + "/early-park-admission"}>Early admission</a> ·{" "}
-        <a href={blocksUrl}>Check your pass</a>
+        Eastern time ·{" "}
+        <a href={hoursUrl} target="_blank" rel="noreferrer noopener">
+          Universal park hours &amp; closures
+        </a>{" "}
+        ·{" "}
+        <a href={official + "/early-park-admission"} target="_blank" rel="noreferrer noopener">
+          Early admission
+        </a>{" "}
+        ·{" "}
+        <a href={blocksUrl} target="_blank" rel="noreferrer noopener">
+          Official blockout calendar
+        </a>
       </p>
       <p className="tiny muted">
         Hours from ThemeParks.wiki. A dash means unconfirmed. Early entry varies by date, attraction and
-        eligibility. Known restrictions from the{" "}
-        <a href="https://whistlewhileyouwork.com/guides/universal-orlando-annual-pass/">
-          December 2026 pass calendar summary
-        </a>{" "}
-        are partial. A blank date does not guarantee entry. Bronze excludes Studios concert dates. Epic
-        visits require reservations.
+        eligibility. Pass blockout flags reflect Universal&apos;s published December 2026 pass calendar
+        windows and are partial—a blank date does not guarantee entry. Bronze excludes Studios concert
+        dates, and Epic Universe visits require advance reservations.
       </p>
       {park === "universal-studios-florida" &&
         events.map((event) => (
           <p key={event.slug}>
-            <a href={official + "/things-to-do/events/" + event.slug}>{event.label}</a> · {event.start} –{" "}
-            {event.end}
+            <a
+              href={official + "/things-to-do/events/" + event.slug}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {event.label}
+            </a>{" "}
+            · {event.start} – {event.end}
           </p>
         ))}
       <div className="table-wrap rc-schedule">

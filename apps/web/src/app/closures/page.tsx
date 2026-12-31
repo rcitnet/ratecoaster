@@ -5,6 +5,7 @@ import {
   parkLocalDate,
   type Closure,
 } from "@ratecoaster/shared";
+import { PageExplainer } from "@/components/PageExplainer";
 import { PageIntro } from "@/components/PageIntro";
 import { formatLongDate } from "@/lib/api";
 import { breadcrumbSchema, jsonLd, pageMetadata } from "@/lib/seo";
@@ -78,9 +79,18 @@ export default function ClosuresPage() {
 
       <div className="notice" style={{ marginTop: 32 }}>
         <b>Dates move.</b> Universal changes this schedule often, and rides also close without notice
-        for weather or repairs. Check <a href="https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/park-hours"><b>Universal’s park hours and closures</b></a> just before you travel, and
-        the <a href="/waits"><b>live wait times</b></a> on the day.
+        for weather or repairs. Check{" "}
+        <a
+          href="https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/park-hours"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          <b>Universal’s park hours and closures</b>
+        </a>{" "}
+        just before you travel, and the <a href="/waits"><b>live wait times</b></a> on the day.
       </div>
+
+      <PageExplainer page="closures" />
     </main>
   );
 }

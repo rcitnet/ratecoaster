@@ -1,7 +1,9 @@
 import { orlandoRateWindows } from "@/lib/rate-windows";
 import { parkLocalDate, centsToDisplay, RATE_CODE_LABELS, type CurrentRate } from "@ratecoaster/shared";
 import { getPublicClient, relativeTime, safe, formatLongDate } from "@/lib/api";
-import { pageMetadata } from "@/lib/seo";
+import { PageExplainer } from "@/components/PageExplainer";
+import { PageIntro } from "@/components/PageIntro";
+import { breadcrumbSchema, jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Orlando hotel price drops and passholder deals",
@@ -47,12 +49,28 @@ export default async function Deals() {
   ];
   return (
     <main className="section page-refresh">
-      <p className="refresh-eyebrow">Universal Orlando · Updated throughout the week</p>
-      <h1>Hotel deals worth checking</h1>
-      <p>
-        Lowest available room per hotel, night and rate plan for two adults. Before taxes and fees.{" "}
-        <a href="/hotels">Compare all nights →</a>
-      </p>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            breadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Hotel deals", path: "/deals" },
+            ])
+          ),
+        }}
+      />
+      <PageIntro
+        eyebrow="Universal Orlando · Updated throughout the week"
+        title="Hotel deals worth checking."
+        action={{ href: "/hotels", label: "Compare all 365 nights" }}
+      >
+        <p className="lede" style={{ marginTop: 12 }}>
+          Recent Universal Orlando room price drops, new recorded lows, and newly released Annual
+          Passholder (APH) nights. Rates show the lowest available room per hotel, night and rate
+          plan for two adults before taxes and fees.
+        </p>
+      </PageIntro>
       {feeds.some((f) => !f) && <p className="notice">Some pricing data is temporarily unavailable.</p>}
       {sections.map(([title, copy, items]) => (
         <section key={title} className="rc-panel">
@@ -91,6 +109,7 @@ export default async function Deals() {
           ))}
         </section>
       ))}
+      <PageExplainer page="deals" />
     </main>
   );
 }
