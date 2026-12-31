@@ -1,6 +1,7 @@
-import { centsToDisplay, type RateCoasterClient } from "@ratecoaster/shared";
+import { centsToDisplay, parkLocalDate, type RateCoasterClient } from "@ratecoaster/shared";
 import type { ReactNode } from "react";
-import { EMPTY_GATE, getPublicClient, relativeTime, safe } from "@/lib/api";
+import { getPublicClient, relativeTime, safe } from "@/lib/api";
+import { orlandoRateWindows } from "@/lib/rate-windows";
 import type { GuideLiveKey } from "@/lib/guides";
 
 /**
@@ -75,11 +76,11 @@ function addDays(date: string, days: number): string {
 }
 
 async function orlandoRates(client: RateCoasterClient, rateCode: "STANDARD" | "APH"): Promise<Rates> {
-  const result = await safe(
-    client.listRates({ destination: ORLANDO, rateCode, limit: 6000 }),
-    { items: [], attribution: [], gate: EMPTY_GATE } as Awaited<ReturnType<RateCoasterClient["listRates"]>>
-  );
-  return result.items.filter((rate) => rate.available);
+  const today = parkLocalDate("America/New_York");
+  // A missing quarter could skew the annual lows and medians. Omit the
+  // figures if any request fails, as with the original single request.
+  const windows = await safe(Promise.all(orlandoRateWindows(client, today, rateCode)), []);
+  return windows.flat().filter((rate) => rate.available);
 }
 
 function Shell({

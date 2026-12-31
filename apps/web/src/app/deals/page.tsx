@@ -1,4 +1,4 @@
-import { addIsoDays } from "@/lib/trip-form";
+import { orlandoRateWindows } from "@/lib/rate-windows";
 import { parkLocalDate, centsToDisplay, RATE_CODE_LABELS, type CurrentRate } from "@ratecoaster/shared";
 import { getPublicClient, relativeTime, safe, formatLongDate } from "@/lib/api";
 import { pageMetadata } from "@/lib/seo";
@@ -13,23 +13,10 @@ export const revalidate = 300;
 export default async function Deals() {
   const client = getPublicClient(300);
   const today = parkLocalDate("America/New_York");
-  // Each fetch fits in the same cache budget as the quarterly hotel grid.
   const feeds = await Promise.all(
     (["STANDARD", "APH"] as const).flatMap((rateCode) =>
-      [0, 90, 180, 270].map((offset) =>
-        safe(
-          client
-            .listRates({
-              destination: "universal-orlando",
-              rateCode,
-              limit: 1500,
-              firstSeen: rateCode === "APH" ? "1" : undefined,
-              from: addIsoDays(today, offset),
-              to: addIsoDays(today, offset === 270 ? 364 : offset + 89),
-            })
-            .then((r) => r.items),
-          null,
-        ),
+      orlandoRateWindows(client, today, rateCode, rateCode === "APH").map((feed) =>
+        safe(feed, null),
       ),
     ),
   );
