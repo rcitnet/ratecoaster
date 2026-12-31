@@ -154,7 +154,10 @@ ratesRouter.get("/", async (c) => {
     .orderBy(
       asc(rateCurrent.propertyId),
       asc(rateCurrent.stayDate),
-      asc(rateCurrent.nightlyCents)
+      asc(rateCurrent.nightlyCents),
+      // Keep the same comparison room when tied prices span different query
+      // windows. Equal passholder rates can have different standard rates.
+      asc(rateCurrent.roomTypeId)
     );
 
   const paged = target
