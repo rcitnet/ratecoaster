@@ -59,9 +59,10 @@ import {
 } from "../routes/trips.js";
 
 describe("public pricing window", () => {
-  test("shows anonymous visitors the complete collected year", () => {
+  test("shows anonymous visitors the complete collected year while gating raw price history", () => {
     assert.equal(ENTITLEMENTS.anonymous.lookaheadDays, 365);
-    assert.equal(ENTITLEMENTS.anonymous.priceHistory, true);
+    assert.equal(ENTITLEMENTS.anonymous.priceHistory, false);
+    assert.equal(ENTITLEMENTS.free.priceHistory, true);
     assert.equal(ENTITLEMENTS.anonymous.advancedInsights, true);
   });
 });

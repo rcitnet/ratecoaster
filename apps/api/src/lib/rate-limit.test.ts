@@ -56,3 +56,52 @@ test("IP middleware trusts Caddy's final forwarded address and returns 429 heade
   const body = await blocked.json() as { error: { code: string } };
   assert.equal(body.error.code, "rate_limited");
 });
+
+test("IP middleware uses CF-Connecting-IP only when TRUST_CLOUDFLARE_HEADERS=1", async () => {
+  const prev = process.env.TRUST_CLOUDFLARE_HEADERS;
+  try {
+    const app = new Hono();
+    const store = new MemoryRateLimitStore();
+    app.use("*", rateLimitByIp({ namespace: "cf-test", limit: 1, windowMs: 60_000, store }));
+    app.get("/", (c) => c.json({ ok: true }));
+
+    delete process.env.TRUST_CLOUDFLARE_HEADERS;
+    // Ignored when unset: both requests share the X-Forwarded-For bucket.
+    assert.equal(
+      (await app.request("/", {
+        headers: { "x-forwarded-for": "172.68.1.10", "cf-connecting-ip": "203.0.113.1" },
+      })).status,
+      200
+    );
+    assert.equal(
+      (await app.request("/", {
+        headers: { "x-forwarded-for": "172.68.1.10", "cf-connecting-ip": "203.0.113.2" },
+      })).status,
+      429
+    );
+
+    process.env.TRUST_CLOUDFLARE_HEADERS = "1";
+    // Honored when enabled: distinct visitor IPs behind the same Cloudflare edge get separate buckets.
+    assert.equal(
+      (await app.request("/", {
+        headers: { "x-forwarded-for": "172.68.1.10", "cf-connecting-ip": "203.0.113.10" },
+      })).status,
+      200
+    );
+    assert.equal(
+      (await app.request("/", {
+        headers: { "x-forwarded-for": "172.68.1.10", "cf-connecting-ip": "203.0.113.11" },
+      })).status,
+      200
+    );
+    assert.equal(
+      (await app.request("/", {
+        headers: { "x-forwarded-for": "172.68.1.10", "cf-connecting-ip": "203.0.113.10" },
+      })).status,
+      429
+    );
+  } finally {
+    if (prev === undefined) delete process.env.TRUST_CLOUDFLARE_HEADERS;
+    else process.env.TRUST_CLOUDFLARE_HEADERS = prev;
+  }
+});

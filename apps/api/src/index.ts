@@ -93,11 +93,14 @@ if (DEMO) {
  * Operational truth for the whole pipeline: which collectors exist, which are
  * configured, and when each last produced data.
  *
- * This is public on purpose. A price tracker's core promise is freshness, and
- * "last updated 4 minutes ago" next to a rate is worth more to a user than any
- * amount of design polish. It is also the fastest way for you to notice that a
- * parser broke.
+ * Gated behind requireAdmin in production so operational run cadences and
+ * record counts are only visible to staff (never advertised to scrapers).
  */
+if (!DEMO) {
+  const { requireAdmin } = await import("./lib/admin.js");
+  app.use("/v1/status", requireAdmin);
+}
+
 app.get("/v1/status", async (c) => {
   const db = getDb();
   const runs = await db
@@ -151,11 +154,19 @@ if (!DEMO) {
 }
 
 // Public price reads are intentionally generous for normal browsing, while
-// putting a firm ceiling on scripts that would otherwise occupy the small DB
-// connection pool indefinitely.
+// putting a firm ceiling on scripts that would otherwise scrape bulk datasets
+// or occupy the small DB connection pool indefinitely.
 app.use(
   "/v1/trips/quote",
   rateLimitByIp({ namespace: "trip-quote", limit: 30, windowMs: 60_000 })
+);
+app.use(
+  "/v1/planner/*",
+  rateLimitByIp({ namespace: "planner", limit: 30, windowMs: 60_000 })
+);
+app.use(
+  "/v1/rates/:slug/history",
+  rateLimitByIp({ namespace: "rate-history", limit: 30, windowMs: 60_000 })
 );
 const ratesReadLimit = rateLimitByIp({
   namespace: "rates-read",
@@ -164,6 +175,25 @@ const ratesReadLimit = rateLimitByIp({
 });
 app.use("/v1/rates", ratesReadLimit);
 app.use("/v1/rates/*", ratesReadLimit);
+const publicCatalogReadLimit = rateLimitByIp({
+  namespace: "catalog-read",
+  limit: 60,
+  windowMs: 60_000,
+});
+app.use("/v1/tickets", publicCatalogReadLimit);
+app.use("/v1/tickets/*", publicCatalogReadLimit);
+app.use("/v1/express-pass", publicCatalogReadLimit);
+app.use("/v1/express-pass/*", publicCatalogReadLimit);
+app.use("/v1/deals", publicCatalogReadLimit);
+app.use("/v1/deals/*", publicCatalogReadLimit);
+app.use("/v1/properties", publicCatalogReadLimit);
+app.use("/v1/properties/*", publicCatalogReadLimit);
+app.use("/v1/waits", publicCatalogReadLimit);
+app.use("/v1/waits/*", publicCatalogReadLimit);
+app.use("/v1/flights", publicCatalogReadLimit);
+app.use("/v1/flights/*", publicCatalogReadLimit);
+app.use("/v1/site", publicCatalogReadLimit);
+app.use("/v1/site/*", publicCatalogReadLimit);
 app.use(
   "/v1/crowds/*",
   rateLimitByIp({ namespace: "crowd-calendar", limit: 30, windowMs: 60_000 })

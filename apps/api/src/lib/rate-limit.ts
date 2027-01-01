@@ -101,8 +101,10 @@ function isLoopback(address: string | null): boolean {
 
 /**
  * Trust proxy headers only when the direct peer is the local reverse proxy.
- * Using the last X-Forwarded-For entry matches Caddy's appended client address
- * and avoids letting a public direct caller choose an arbitrary bucket.
+ * When behind Cloudflare with origin firewall lockdown enabled
+ * (`TRUST_CLOUDFLARE_HEADERS=1`), prefer `CF-Connecting-IP`; otherwise use the
+ * last `X-Forwarded-For` entry appended by Caddy so public callers cannot spoof
+ * arbitrary rate-limit buckets.
  */
 export function clientIp(c: Context): string {
   let peer: string | null = null;
@@ -114,6 +116,11 @@ export function clientIp(c: Context): string {
   }
 
   if (!peer || isLoopback(peer)) {
+    if (process.env.TRUST_CLOUDFLARE_HEADERS === "1") {
+      const cfIp = normalizedIp(c.req.header("cf-connecting-ip"));
+      if (cfIp) return cfIp;
+    }
+
     const forwarded = c.req.header("x-forwarded-for")
       ?.split(",")
       .map((part) => normalizedIp(part))

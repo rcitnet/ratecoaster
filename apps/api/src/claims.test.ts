@@ -107,6 +107,22 @@ test("the admin router protects itself when mounted independently", async () => 
   assert.equal(response.status, 404);
 });
 
+test("operational status and raw hotel history are not anonymously open", async () => {
+  const prevEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "test";
+  try {
+    const { default: app } = await import("./index.js");
+    const statusRes = await app.request("/v1/status");
+    assert.equal(statusRes.status, 404);
+
+    const historyRes = await app.request("/v1/rates/cabana-bay/history?stayDate=2027-02-01");
+    assert.equal(historyRes.status, 402);
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+  }
+});
+
 /**
  * The typed client is the other half of the trap.
  *

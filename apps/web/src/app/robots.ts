@@ -14,14 +14,40 @@ import { SITE_URL } from "@/lib/seo";
  * private routes below ALSO carry `noindex` in their own metadata. Belt and
  * braces, because the two directives fix different failures.
  */
+const BLOCKED_SCRAPER_BOTS = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Bytespider",
+  "CCBot",
+  "Google-Extended",
+  "Meta-ExternalAgent",
+  "Amazonbot",
+  "Applebot-Extended",
+  "DotBot",
+  "AhrefsBot",
+  "SemrushBot",
+  "MJ12bot",
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
+      {
+        userAgent: BLOCKED_SCRAPER_BOTS,
+        disallow: "/",
+      },
       {
         userAgent: "*",
         allow: "/",
         disallow: [
           "/admin",
+          "/account",
+          "/auth/",
+          "/join",
           // Affiliate hops. No content, and crawling them would register clicks
           // that no human made.
           "/go/",

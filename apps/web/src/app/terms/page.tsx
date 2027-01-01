@@ -12,7 +12,7 @@ export default function TermsPage() {
     <main className="section legal-page page-refresh">
       <p className="eyebrow">Legal</p>
       <h1>Terms of Service</h1>
-      <p className="muted">Effective August 19, 2026</p>
+      <p className="muted">Effective January 1, 2027</p>
 
       <p className="lede">
         These terms govern your use of RateCoaster. By accessing or using the site, you agree to these
@@ -58,15 +58,29 @@ export default function TermsPage() {
         purchase directly with the merchant.
       </p>
 
-      <h2>Acceptable use</h2>
-      <p>You may not:</p>
+      <h2>Acceptable use and anti-scraping</h2>
+      <p>You may use RateCoaster only for personal, non-commercial trip planning unless we grant you a separate written license. You may not:</p>
       <ul>
         <li>Use RateCoaster for unlawful, fraudulent, deceptive, or abusive activity.</li>
         <li>Attempt to access another user&apos;s account or restricted administrative systems.</li>
-        <li>Interfere with the site, bypass access controls, or introduce malicious code.</li>
-        <li>Use automated requests at a volume that disrupts or unreasonably burdens the service.</li>
-        <li>Copy, resell, or republish substantial portions of the service in a misleading manner.</li>
+        <li>Interfere with the site, bypass rate limits, authentication gates, or technical access controls, or introduce malicious code.</li>
+        <li>
+          Scrape, spider, harvest, crawl (other than standard public search engines strictly complying
+          with our <code>robots.txt</code>), or use any automated script, bot, browser automation, or
+          scheduled job to extract pricing, wait-time, crowd, or historical data from RateCoaster at
+          any request volume.
+        </li>
+        <li>
+          Bulk-copy, archive, resell, sublicense, republish, distribute (including via downloadable
+          files, CSVs, APIs, or feeds), train AI or machine-learning models on, or build competing
+          datasets or commercial products from RateCoaster&apos;s compiled data without our prior
+          written permission.
+        </li>
       </ul>
+      <p>
+        For commercial data-licensing inquiries, contact{" "}
+        <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a>.
+      </p>
 
       <h2>Third-party services and links</h2>
       <p>

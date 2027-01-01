@@ -74,8 +74,8 @@ export default async function AccountPage() {
           <div className="hero-kicker">Always free</div>
           <h2>No upgrade required</h2>
           <p>
-            The full 365-day calendar, every room type, price history, and planning comparisons are
-            public. Accounts exist for saved trips and alerts — not to hide prices.
+            The full 365-day calendar, every room type, and planning comparisons are public. Free
+            accounts unlock step-chart price history, saved trips, and rate-drop alerts.
           </p>
         </div>
       </div>

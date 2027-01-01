@@ -4,11 +4,39 @@
 # Caddy gets and renews the HTTPS certificate automatically. There is no
 # certbot step and no renewal cron job to forget about.
 
+# Public API allowlist shared by apex and www.
+#
+# Public read endpoints (/v1/tickets/*, /v1/rates, /v1/express-pass*,
+# /v1/deals, /v1/properties, /v1/waits/*, /v1/crowds/*, /v1/flights*,
+# /v1/planner/*, /v1/trips/*, /v1/site/*, /v1/outbound/*, /v1/status) are read
+# locally by Next.js SSR over 127.0.0.1:8787 and blocked externally so scrapers
+# cannot pull bulk JSON calendars.
+#
+# Only browser-required, authenticated, and Meta social-card endpoints are
+# proxied publicly. When the mobile app launches in the next phase, expose its
+# endpoints behind authentication/app attestation rather than reopening
+# anonymous bulk JSON reads.
+(ratecoaster_api) {
+	@public_api {
+		path /api/v1/auth/* /api/v1/watches /api/v1/watches/* /api/v1/push/* /api/v1/admin /api/v1/admin/* /api/v1/social/* /api/v1/rates/*/history
+	}
+
+	handle @public_api {
+		uri strip_prefix /api
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	@blocked_api path /api /api/*
+	handle @blocked_api {
+		respond "Not found" 404
+	}
+}
+
 # Redirect bare apex web traffic permanently to the canonical www host so search
 # engines and AdSense never see duplicate content on two hostnames, while
 # keeping Android App Links (/.well-known/assetlinks.json, /app/auth) and
-# native mobile API calls (/api/*) working directly on ratecoaster.net without
-# breaking redirects.
+# allowlisted browser/social API calls (/api/*) working directly on
+# ratecoaster.net without breaking redirects.
 ratecoaster.net {
 	handle /.well-known/assetlinks.json {
 		reverse_proxy 127.0.0.1:3000
@@ -18,9 +46,7 @@ ratecoaster.net {
 		reverse_proxy 127.0.0.1:3000
 	}
 
-	handle_path /api/* {
-		reverse_proxy 127.0.0.1:8787
-	}
+	import ratecoaster_api
 
 	handle {
 		redir https://www.ratecoaster.net{uri} permanent
@@ -35,12 +61,7 @@ www.ratecoaster.net {
 	# API lived on api.ratecoaster.net instead, that cookie would be cross-site and
 	# you would be fighting SameSite rules and CORS forever. Same origin means
 	# the cookie simply works.
-	#
-	# handle_path strips the /api prefix, so a browser request to
-	# /api/v1/auth/me arrives at the API as /v1/auth/me.
-	handle_path /api/* {
-		reverse_proxy 127.0.0.1:8787
-	}
+	import ratecoaster_api
 
 	# Everything else is the Next.js website.
 	handle {
@@ -66,3 +87,7 @@ www.ratecoaster.net {
 		}
 	}
 }
+
+# Additional independent sites are enabled by placing one validated file in
+# /etc/caddy/sites-enabled. RateCoaster stays in this file unchanged.
+import /etc/caddy/sites-enabled/*.caddy

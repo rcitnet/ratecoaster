@@ -259,7 +259,6 @@ ratesRouter.get("/", async (c) => {
  * read — no deduplication, no downsampling. Each row is a real price movement.
  */
 ratesRouter.get("/:slug/history", async (c) => {
-  const db = getDb();
   const slug = c.req.param("slug");
   const stayDate = c.req.query("stayDate");
   const parsedHistoryQuery = RateQuery.pick({ rateCode: true, roomTypeId: true }).safeParse(
@@ -270,8 +269,8 @@ ratesRouter.get("/:slug/history", async (c) => {
   }
   const { rateCode, roomTypeId } = parsedHistoryQuery.data;
 
-  // Price history is public. Keeping the feature check here makes that policy
-  // explicit and preserves a safe boundary if retention rules ever change.
+  // Raw hotel price history requires a free signed-in account so anonymous
+  // scrapers cannot harvest full rate_observations series.
   const feature = requireFeature(tierOf(c), "priceHistory");
   if (!feature.allowed) {
     return c.json(
@@ -289,6 +288,8 @@ ratesRouter.get("/:slug/history", async (c) => {
   if (!stayDate) {
     return c.json({ error: { code: "missing_param", message: "stayDate is required" } }, 400);
   }
+
+  const db = getDb();
 
   const [property] = await db.select().from(properties).where(eq(properties.slug, slug)).limit(1);
   if (!property) {

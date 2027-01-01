@@ -47,7 +47,7 @@ export const ENTITLEMENTS: Record<Tier, Entitlements> = {
   anonymous: {
     tier: "anonymous",
     lookaheadDays: 365,
-    priceHistory: true,
+    priceHistory: false,
     alerts: false,
     maxWatches: 0,
     allRoomTypes: true,

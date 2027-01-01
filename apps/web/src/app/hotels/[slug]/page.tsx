@@ -18,6 +18,7 @@ import { WatchButton } from "@/components/WatchButton";
 import { PageIntro } from "@/components/PageIntro";
 import hotelImages from "@/lib/hotel-images.json";
 import { HotelProfileSection, HotelSummary } from "@/components/HotelProfileSection";
+import { HotelPriceHistory } from "@/components/HotelPriceHistory";
 
 export const revalidate = 60;
 
@@ -62,43 +63,6 @@ export async function generateMetadata({
       : `Live 2027 ${property.name} nightly rates for 365 nights with step-chart price history.${express}`,
     path: `/hotels/${slug}`,
   });
-}
-
-/**
- * Inline SVG step chart rather than a charting library.
- *
- * Because observations are only written when a price actually changes, this
- * series already IS a step function — no smoothing, no downsampling, and no
- * 90KB dependency to draw a dozen points.
- */
-function PriceHistory({ points }: { points: Array<{ observedAt: string; nightlyCents: number }> }) {
-  if (points.length < 2) return null;
-  const w = 720, h = 200, pad = 26;
-  const values = points.map((p) => p.nightlyCents);
-  const min = Math.min(...values), max = Math.max(...values);
-  const span = max - min || 1;
-  const start = Date.parse(points[0]!.observedAt);
-  const duration = Date.parse(points.at(-1)!.observedAt) - start || 1;
-  const x = (i: number) => pad + ((Date.parse(points[i]!.observedAt) - start) / duration) * (w - pad * 2);
-  const y = (v: number) => h - pad - ((v - min) / span) * (h - pad * 2);
-
-  let d = `M ${x(0)} ${y(values[0]!)}`;
-  for (let i = 1; i < points.length; i++) {
-    d += ` L ${x(i)} ${y(values[i - 1]!)} L ${x(i)} ${y(values[i]!)}`;
-  }
-  const area = `${d} L ${x(points.length - 1)} ${h - pad} L ${x(0)} ${h - pad} Z`;
-
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label="Price history">
-      <path d={area} fill="#e8ecff" />
-      <path d={d} fill="none" stroke="#3355ee" strokeWidth="3" strokeLinejoin="round" />
-      {points.map((p, i) => (
-        <circle key={p.observedAt} cx={x(i)} cy={y(p.nightlyCents)} r="4" fill="#3355ee"><title>{p.observedAt.slice(0, 10) + " · " + centsToDisplay(p.nightlyCents)}</title></circle>
-      ))}
-      <text x={pad} y={16} fontSize="12" fill="#7d76a3">{centsToDisplay(max)}</text>
-      <text x={pad} y={h - 6} fontSize="12" fill="#7d76a3">{centsToDisplay(min)}</text>
-    </svg>
-  );
 }
 
 export default async function PropertyPage({
@@ -161,17 +125,12 @@ export default async function PropertyPage({
   const hotelUrl = "/hotels/" + slug + "?rateCode=" + rateCode + (selectedDate ? "&stayDate=" + selectedDate : "") +
     (roomTypeId ? "&roomTypeId=" + roomTypeId : "") + contextQuery;
 
-  const history = selectedDate && exactRoom
-    ? await safe(client.rateHistory(slug, selectedDate, rateCode, exactRoom), [])
-    : [];
-
-  const recent = history.filter((point) => point.available && Date.parse(point.observedAt) >= Date.now() - range*86400000);
   const comparable = rate && exactRoom ? rates.items.filter((r) => r.roomTypeId === exactRoom &&
     r.stayDate !== selectedDate && Math.abs(Date.parse(r.stayDate)-Date.parse(rate.stayDate)) <= 56*86400000 &&
     new Date(r.stayDate).getUTCDay() === new Date(rate.stayDate).getUTCDay()) : [];
   const typical = median(comparable.map((r) => r.nightlyCents));
   const delta = rate && typical ? Math.round((rate.nightlyCents/typical-1)*100) : null;
-  const confidence = comparable.length >= 8 && recent.length >= 5 ? "Higher" : comparable.length >= 4 ? "Moderate" : "Low";
+  const confidence = comparable.length >= 8 ? "Higher" : comparable.length >= 4 ? "Moderate" : "Low";
   const cheapest = [...rates.items].sort((a, b) => a.nightlyCents - b.nightlyCents)[0];
   const roomTypeParam = roomTypeId ? `&roomTypeId=${encodeURIComponent(roomTypeId)}` : "";
 
@@ -329,8 +288,14 @@ export default async function PropertyPage({
           <p><b>{confidence} confidence</b> · {confidence === "Low" ? "Watch for more prices." : delta !== null && delta <= -10 ? "Consider booking a refundable rate." : "Set a watch for a lower rate."}</p>
           <small>{comparable.length} other tracked nights for this room, rate and weekday within eight weeks. This compares current prices and cannot predict future changes.</small>
         </> : <p>No rate recorded for this selection.</p>}
-        {recent.length >= 2 ? <><PriceHistory points={recent} /><small>{recent.length} available observations from {recent[0]!.observedAt.slice(0,10)} through {recent.at(-1)!.observedAt.slice(0,10)}. Only changes are recorded.</small></> :
-          <p className="tiny muted">Fewer than two available readings for this room and night in the last {range} days.</p>}
+        <HotelPriceHistory
+          slug={slug}
+          stayDate={selectedDate}
+          rateCode={rateCode}
+          roomTypeId={exactRoom}
+          range={range}
+          returnTo={`${hotelUrl}#history`}
+        />
       </section>
 
       <AdSlot
