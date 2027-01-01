@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/contact";
-import { TRACKING_SINCE } from "@/content/site";
+import { AUTHORS, TRACKING_SINCE } from "@/content/site";
 import { GUIDES } from "@/lib/guides";
 import { breadcrumbSchema, jsonLd, pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -134,12 +134,21 @@ export default function AboutPage() {
 
       <h2>How the guides are written</h2>
       <p>
-        The <a href="/guides">planning guides</a> are written by the RateCoaster team from two
+        The <a href="/guides">planning guides</a> are written by our contributors from two
         sources: the prices this site has recorded, and the rules Universal publishes for its
         tickets, hotels and Express products. Where a guide makes a claim about prices, it is
         either computed from tracked data on the page itself or explained as a method you can
         check against the calendars.
       </p>
+
+      <h3 id="authors">Authors</h3>
+      <ul>
+        {AUTHORS.map((author) => (
+          <li key={author.id} id={author.id}>
+            <b>{author.name}</b> — {author.bio}
+          </li>
+        ))}
+      </ul>
       <ul>
         <li>Each guide shows the date it was published and the date it was last reviewed.</li>
         <li>

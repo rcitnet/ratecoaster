@@ -1,7 +1,7 @@
 import { AdSlot } from "@/components/AdSlot";
 import { HotelPhoto } from "@/components/HotelPhoto";
 import { PageIntro } from "@/components/PageIntro";
-import { AUTHOR_NAME, AUTHOR_PATH, TRACKING_SINCE } from "@/content/site";
+import { AUTHOR_NAME, AUTHOR_PATH, guideAuthor, TRACKING_SINCE } from "@/content/site";
 import { GUIDES, guidesByCategory } from "@/lib/guides";
 import { pageMetadata } from "@/lib/seo";
 
@@ -42,6 +42,7 @@ export default function GuidesPage() {
               <span className="badge badge-blue">{featured.readTime}</span>
               <h2 style={{ fontSize: 24, marginTop: 12 }}>{featured.title}</h2>
               <p className="muted">{featured.summary}</p>
+              <p className="tiny muted" style={{ marginTop: 8 }}>By {guideAuthor(featured.slug).name}</p>
               <span className="refresh-text-link">Read guide →</span>
             </div>
           </a>
@@ -67,6 +68,7 @@ export default function GuidesPage() {
                     <span className="badge badge-blue">{guide.readTime}</span>
                     <h3 style={{ fontSize: 22, marginTop: 12 }}>{guide.title}</h3>
                     <p className="muted">{guide.summary}</p>
+                    <p className="tiny muted" style={{ marginTop: 8 }}>By {guideAuthor(guide.slug).name}</p>
                     <span className="refresh-text-link">Read guide →</span>
                   </div>
                 </a>

@@ -4,7 +4,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { GuideLive } from "@/components/GuideLive";
 import { PageIntro } from "@/components/PageIntro";
 import { RichText } from "@/components/RichText";
-import { AUTHOR_BLURB, AUTHOR_NAME, AUTHOR_PATH } from "@/content/site";
+import { guideAuthor } from "@/content/site";
 import {
   GUIDE_CATEGORIES,
   GUIDES,
@@ -90,6 +90,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const [first, ...rest] = guide.sections;
   const related = relatedGuides(guide);
   const revised = guide.updated !== guide.published;
+  const author = guideAuthor(guide.slug);
 
   return (
     <main className="section legal-page page-refresh guide-article">
@@ -105,8 +106,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               published: guide.published,
               updated: guide.updated,
               wordCount: guide.wordCount,
-              authorName: AUTHOR_NAME,
-              authorPath: AUTHOR_PATH,
+              authorName: author.name,
+              authorPath: author.path,
+              authorType: "Person",
             })
           ),
         }}
@@ -138,7 +140,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       </PageIntro>
 
       <p className="guide-byline">
-        By <a href={AUTHOR_PATH}>{AUTHOR_NAME}</a>
+        By <a href={author.path}>{author.name}</a>
         <span aria-hidden="true"> · </span>
         Published <time dateTime={guide.published}>{longDate(guide.published)}</time>
         {revised ? (
@@ -204,11 +206,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <AdSlot placement="guide-after-article" slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_GUIDES} />
 
       <aside className="guide-author" aria-label="About the author">
-        <p className="refresh-eyebrow">Who wrote this</p>
+        <p className="refresh-eyebrow">About the author</p>
         <p>
-          {AUTHOR_BLURB} Guides are written from the site&apos;s own tracked prices and from
+          {author.bio} Guides are written from the site&apos;s own tracked prices and from
           Universal&apos;s published rules, and are revised when either changes.{" "}
-          <a href={AUTHOR_PATH}><b>About RateCoaster</b></a> ·{" "}
+          <a href={author.path}><b>About {author.name}</b></a> ·{" "}
           <a href="/guides/how-ratecoaster-compares-prices"><b>How the prices are collected</b></a> ·{" "}
           <a href="/contact"><b>Report an error</b></a>
         </p>

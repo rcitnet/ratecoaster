@@ -189,6 +189,7 @@ export function articleSchema(input: {
   wordCount?: number;
   authorName?: string;
   authorPath?: string;
+  authorType?: "Person" | "Organization";
 }) {
   return {
     "@context": "https://schema.org",
@@ -203,7 +204,7 @@ export function articleSchema(input: {
     ...(input.updated ? { dateModified: input.updated } : {}),
     ...(input.wordCount ? { wordCount: input.wordCount } : {}),
     author: {
-      "@type": "Organization",
+      "@type": input.authorType ?? "Organization",
       name: input.authorName ?? SITE_NAME,
       url: absoluteUrl(input.authorPath ?? "/about"),
     },
